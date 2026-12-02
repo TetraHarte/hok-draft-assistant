@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "HoK Solo Draft Assistant",
+  "version": "0.17.5",
+  "description": "Honor of Kings draft assistant with the 119-hero multi-lane roster, Roam flex profiles, adaptive builds, Hero Power tracking, and offline support.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "downloads"
+  ],
+  "action": {
+    "default_title": "Open HoK Solo Draft Assistant"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
