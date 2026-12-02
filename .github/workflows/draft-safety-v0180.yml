@@ -1,9 +1,11 @@
 name: HoK v0.18.0 draft-safety regression
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/v0.18.0-draft-safety-dunshan]
   push:
-    branches: [feature/v0.18.0-draft-safety-dunshan]
+    branches:
+      - feature/v0.18.0-draft-safety-dunshan
+      - feature/android-pwa-v0180
 permissions:
   contents: read
 jobs:
