@@ -8,6 +8,13 @@ on:
       - "chrome-extension-v0161/**"
       - "tests/extension-package.test.cjs"
       - ".github/workflows/package-hok-extension-v0175.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "chrome-extension-v0161/**"
+      - "tests/extension-package.test.cjs"
+      - ".github/workflows/package-hok-extension-v0175.yml"
 
 permissions:
   contents: read
