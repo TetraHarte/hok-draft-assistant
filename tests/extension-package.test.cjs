@@ -8,9 +8,10 @@ const dir = path.join(root, "chrome-extension-v0161");
 const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
 const html = fs.readFileSync(path.join(dir, "app.html"), "utf8");
 const app = fs.readFileSync(path.join(dir, "app.js"), "utf8");
+const webApp = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const background = fs.readFileSync(path.join(dir, "background.js"), "utf8");
 
-test("extension manifest identifies the published v0.17.5 release", () => {
+test("extension manifest identifies the published v0.17.6 release", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "HoK Solo Draft Assistant");
   assert.equal(manifest.version, "0.17.5");
@@ -18,7 +19,7 @@ test("extension manifest identifies the published v0.17.5 release", () => {
   assert.equal(manifest.background.service_worker, "background.js");
 });
 
-test("extension page references local app assets and shows v0.17.5", () => {
+test("extension page references local app assets and shows v0.17.6", () => {
   assert.match(html, /HoK Solo Draft Assistant v0\.17\.5/);
   assert.match(html, /v0\.17\.5 • Chrome Extension/);
   assert.match(html, /app\.js\?v=0175-flex-lanes/);
@@ -40,4 +41,25 @@ test("every local extension asset referenced by app.html exists", () => {
   for (const ref of refs) {
     assert.ok(fs.existsSync(path.join(dir, ref.replace(/^\.\//, ""))), `missing local asset: ${ref}`);
   }
+});
+
+test("web and extension engines share the 120-hero roster including Dunshan", () => {
+  const readRoster = (source) => {
+    const match = source.match(/const HEROES=(\\[[\\s\\S]*?\\]);\\s*const META_SNAPSHOT/);
+    assert.ok(match, "hero roster data must be present");
+    return JSON.parse(match[1]);
+  };
+  const extensionRoster = readRoster(app);
+  const webRoster = readRoster(webApp);
+  assert.equal(extensionRoster.length, 120);
+  assert.deepEqual(extensionRoster, webRoster);
+  assert.deepEqual(extensionRoster.find((hero) => hero.n === "Dunshan"), {
+    n: "Dunshan",
+    lane: "Roam",
+    tier: "B",
+    archetype: "Defensive Support",
+    aliases: []
+  });
+  assert.match(html, /120-hero multi-lane roster/);
+  assert.match(html, /<\\/span> \\/ 120/);
 });
