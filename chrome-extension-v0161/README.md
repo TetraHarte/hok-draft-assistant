@@ -6,7 +6,7 @@ This is the standalone Chrome extension build of the **published HoK Solo Draft 
 
 - Updated the extension's manifest and visible app version to **0.17.6**.
 - Replaced the old v0.16.1/v0.16.2 app code with the published **v0.17.6** HoK app.
-- Includes the 120-hero Global roster, including Dunshan (Tank/Support, Roam), and 42 heroes with multiple eligible roles (46 secondary/tertiary lane entries).
+- Includes the 120-hero Global roster, including Dunshan (Support/Tank, Roam, Vanguard Tank) at **S tier per HoK Hub’s November 2026 ranking** ([source](https://hub-game.com/hok/en/heroes/dunshan)). The source’s HoK Camp snapshot predates the November 17 Dunshan buff, so post-buff performance remains under review. The roster has 42 heroes with multiple eligible roles (46 secondary/tertiary lane entries).
 - Includes v0.17.3 Roam-specific scoring/build profiles and the v0.17.6 multi-lane roster expansion.
 - Includes the v0.17.1 clean draft layout, contextual high-rank draft-slot entry, Quick Decision, adaptive builds, Hero Power tracking, and account/backup tools.
 - Keeps the existing extension storage integration and Chrome permissions.
