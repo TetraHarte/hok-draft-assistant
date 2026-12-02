@@ -1,6 +1,13 @@
-# HoK Solo Draft Assistant v0.17.5 — Multi-Lane Roster Expansion
+# HoK Solo Draft Assistant v0.17.6 — Multi-Lane Roster Expansion
 
 Free browser-based draft assistant for Honor of Kings (HoK), with a separate Mobile Legends: Bang Bang (MLBB) workspace. Runs as a desktop web app or an installable iPhone PWA.
+
+## Changes in v0.17.6 — Dunshan roster update
+
+- Added **Dunshan** to the Global hero roster as a **Tank/Support** with **Roam** as his primary lane and the assistant archetype **Defensive Support**. His initial assistant tier is B pending further playtesting.
+- Increased the roster from **119 to 120 heroes** and corrected the web app's roster counter, which was still displaying 118.
+- Updated the web app, iPhone PWA cache, and Chrome extension package to **v0.17.6**. No saved-account schema or ownership data was reset; accounts can mark Dunshan as owned under **Roster**.
+- Release confirmation: [Honor of Kings official Dunshan announcement](https://press.levelinfinite.com/en-GB/HONOR-OF-KINGS-CELEBRATES-ITS-ANNIVERSARY-WITH-DUNSHAN-AND-IN-GAME-REW).
 
 ## Changes in v0.17.5 — Secondary and tertiary lanes
 
