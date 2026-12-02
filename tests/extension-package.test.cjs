@@ -56,9 +56,9 @@ test("the 120-hero roster includes Dunshan as a Roam defensive support", () => {
   assert.deepEqual(extensionRoster.find((hero) => hero.n === "Dunshan"), {
     n: "Dunshan",
     lane: "Roam",
-    tier: "B",
-    archetype: "Defensive Support",
-    aliases: []
+    tier: "S",
+    archetype: "Vanguard Tank",
+    aliases: ["Shield Eternal", "盾山"]
   });
 });
 
