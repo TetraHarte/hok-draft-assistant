@@ -14,7 +14,7 @@ const PATCH={
  "Zilong":{direction:"Adjusted",impact:"Recheck engage, damage and Jungle reliability"},
  "Lian Po":{direction:"Adjusted",impact:"Recheck frontline reliability"},
  "Dun":{direction:"Adjusted",impact:"Recheck Clash/Roam initiation and durability"},
- "Dunshan":{direction:"New hero",impact:"Provisional Roam tank; validate projectile block, displacement and tower protection"}
+ "Dunshan":{direction:"New hero · HoK Hub S-tier",impact:"Vanguard Tank Roam; provisional post-release evaluation, validate projectile block, displacement and tower protection"}
 };
 const has=(h,t)=>(h.traits||[]).includes(t);
 const numberWith=(a,t)=>a.filter(x=>has(x,t)).length;
