@@ -37,7 +37,9 @@ test("120 unique heroes, Dunshan aliases and provisional Roam equipment",()=>{
  assert.equal(a.HEROES.length,120);
  assert.equal(new Set(a.HEROES.map(h=>h.n)).size,120);
  assert.equal(a.hero("Dunshan").lane,"Roam");
- assert.equal(a.hero("Dunshan").tier,"C");
+ assert.equal(a.hero("Dunshan").tier,"S");
+ assert.equal(a.hero("Dunshan").archetype,"Vanguard Tank");
+ assert.deepEqual(Array.from(a.hero("Dunshan").aliases),["Shield Eternal","盾山"]);
  assert.equal(a.campNameToLocal("盾山"),"Dunshan");
  assert.equal(a.campNameToLocal("Umbrossa"),"Umbrosa");
  setup();
