@@ -1,6 +1,14 @@
 # HoK Solo Draft Assistant v0.18.0 — Conservative Draft Safety & Dunshan
 
-Free browser-based Honor of Kings drafting tool for desktop and iPhone PWA; Mobile Legends remains a separate, unchanged workspace.
+Free browser-based Honor of Kings drafting tool for desktop, Android and iPhone PWA; Mobile Legends remains a separate, unchanged workspace.
+
+## Android / Samsung Galaxy PWA
+
+- The assistant can be installed on a Samsung phone as a standalone PWA; no APK or native Android build is required.
+- The app uses the existing web engine, 120-hero roster, v0.18.0 draft-safety module, manifest and offline service worker.
+- Recommended browser: Chrome for Android. Samsung Internet can add the app to the Home Screen; depending on version, this may be a browser shortcut rather than a standalone PWA.
+- Install and data-transfer instructions: [ANDROID_INSTALL.md](./ANDROID_INSTALL.md).
+- Browser/device storage is separate. Export the account backup before moving from desktop, iPhone, Chrome or Samsung Internet, then validate and restore it on the Samsung phone.
 
 ## v0.18.0 review branch (not merged)
 

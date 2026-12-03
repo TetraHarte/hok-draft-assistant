@@ -113,6 +113,6 @@ test("Saved-account schema and PWA cache version remain compatible",()=>{
  assert.match(app,/const STORAGE="hokDraftAssistantV01";/);
  assert.match(html,/v0\.18\.0/);
  assert.match(html,/app\.js\?v=0180-dunshan/);
- assert.match(sw,/solo-draft-v0180-dunshan/);
+ assert.match(sw,/solo-draft-v0180-android-pwa/);
  assert.match(sw,/app\.js\?v=0180-dunshan/);
 });
