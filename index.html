@@ -235,6 +235,53 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 .slot-entry-match:hover,.slot-entry-match:focus-visible{border-color:#68b5ff;background:#1d3d5f}
 .slot-entry-match small{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:3px}
 @media(max-width:560px){.draft-slot-tools{gap:5px}.draft-slot-tools #allySectionHint{font-size:10px}.draft-slot-tools #clearDraft{padding:5px 8px}.slot-entry-matches{grid-template-columns:1fr}}
+/* v0.18.0 Android touch-first draft panel */
+.touch-draft-panel{border:1px solid #3c6488;background:linear-gradient(180deg,#10243a,#0a1728);border-radius:14px;padding:12px;margin:10px 0 12px;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.touch-draft-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.touch-draft-head strong{display:block;color:#fff;font-size:15px}
+.touch-draft-head small{display:block;color:#afc3da;font-size:11px;line-height:1.35;margin-top:3px}
+.touch-draft-head-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
+.touch-draft-target{display:block;border:1px solid #426b91;border-radius:999px;padding:5px 8px;color:#cde4fa;font-size:10px;font-weight:850;white-space:nowrap}
+.touch-draft-head-actions .btn{min-height:36px;padding:6px 9px;font-size:11px}
+.touch-draft-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:9px}
+.touch-draft-tab{min-height:44px;padding:8px 5px;font-size:12px}
+.touch-draft-tab.active{background:#244e74;border-color:#72b8ed;color:#fff}
+.touch-draft-filters{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 7px;margin-bottom:4px;-webkit-overflow-scrolling:touch}
+.touch-lane-filter{flex:0 0 auto;min-height:38px;padding:7px 10px;font-size:11px}
+.touch-lane-filter.active{border-color:#72b8ed;background:#1c3d5c}
+.touch-draft-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.touch-pick-card,.touch-hero-card{width:100%;min-width:0;min-height:82px;border:1px solid #365575;border-radius:11px;background:#0a1727;color:#f3f7fd;text-align:left;padding:10px;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.touch-pick-card:active,.touch-hero-card:active{transform:scale(.985);background:#163452}
+.touch-pick-card.touch-pick-best{border-color:#76c8a2;background:#0d211e}
+.touch-pick-top{display:flex;justify-content:space-between;gap:6px;color:#a9d9ff;font-size:10px}
+.touch-pick-top b:last-child{color:#7ce5ba;font-size:12px}
+.touch-pick-card strong,.touch-hero-card strong{font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.touch-pick-meta,.touch-hero-card span{font-size:10px;color:#b8cce2;line-height:1.3}
+.touch-pick-foot,.touch-hero-card small{margin-top:auto;font-size:10px;font-weight:800;color:#8fdeb9}
+.touch-hero-card.touch-hero-current{border-color:#76c8a2;background:#102d28}
+.touch-draft-pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:9px}
+.touch-draft-pager button{min-width:90px;min-height:42px}
+.touch-draft-pager span{font-size:11px;color:#b9cce0;min-width:80px;text-align:center}
+.touch-draft-empty{grid-column:1/-1;border:1px dashed #48617d;border-radius:10px;padding:14px;color:#b9cce0;font-size:12px;text-align:center}
+.draft-summary-my-pick{border-top:1px solid #263f5d;margin-top:8px;padding-top:7px;color:#c8d9eb;font-size:11px}
+.draft-summary-my-pick strong{color:#fff}
+.quick-entry-note{font-size:11px;color:#c3d5e8;margin-top:8px;line-height:1.4}
+.touch-keyboard-fallback{margin-top:7px;font-size:11px;color:#9fb5ce}
+.touch-keyboard-fallback summary{cursor:pointer;min-height:34px;padding:7px 0;font-weight:750}
+@media(max-width:760px){
+ .touch-draft-panel{padding:10px}
+ .touch-draft-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .touch-pick-card,.touch-hero-card{min-height:76px;padding:9px}
+ .touch-pick-card strong,.touch-hero-card strong{font-size:14px}
+ .touch-draft-tab{min-height:48px;font-size:12px}
+ .touch-draft-head{align-items:flex-start}
+}
+@media(max-width:380px){
+ .touch-draft-tabs{gap:4px}
+ .touch-draft-tab{font-size:11px;padding:7px 3px}
+ .touch-draft-head-actions .btn{font-size:10px}
+ .touch-pick-card,.touch-hero-card{padding:8px}
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="./icons/icon-180.png"/>
@@ -347,10 +394,23 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
   <div class="quick-note" id="quickNote">Ready when you are.</div>
   <div class="quick-choice-grid" id="quickChoices"></div>
   <div class="quick-uncertainty" id="quickUncertainty"></div>
-  <div class="quick-entry"><label for="quickAllyInput">Fast teammate entry</label><input id="quickAllyInput" type="text" autocomplete="off" placeholder="Type 2+ letters, tap hero, repeat" /></div>
-  <div class="quick-matches" id="quickAllyMatches"></div>
+  <div class="quick-entry-note">Add teammates without typing: open the tap panel below Draft Plan, choose <strong>Allies</strong>, then tap each hero.</div>
+  <details class="touch-keyboard-fallback"><summary>Optional keyboard fallback</summary><div class="quick-entry"><label for="quickAllyInput">Manual teammate entry</label><input id="quickAllyInput" type="text" autocomplete="off" placeholder="Type 2+ letters, tap hero, repeat" /></div><div class="quick-matches" id="quickAllyMatches"></div></details>
 </div>
-<div class="panel"><div class="section-title"><span>Solo Queue Recommendations</span><button type="button" class="btn primary" id="analyzeBtn">Analyze</button></div><div id="teamIssues"></div><div id="draftSummary"></div><div id="recommendations"><div class="muted">Recommendations update automatically as teammate selections change.</div></div><div class="source-note">Gold/Platinum Blind Pick intentionally ignores hidden enemy draft data. Diamond–Grandmaster uses direct matchup signals. Hero Power remains a capped comfort signal. Build previews are draft-aware heuristics and should be adapted to the actual match.</div></div>
+<div class="panel"><div class="section-title"><span>Solo Queue Recommendations</span><button type="button" class="btn primary" id="analyzeBtn">Analyze</button></div><div id="teamIssues"></div><div id="draftSummary"></div>
+<div class="touch-draft-panel" id="touchDraftPanel">
+  <div class="touch-draft-head"><div><strong>Tap-to-Select Draft</strong><small id="touchDraftHint">Choose a hero card below. No typing required during draft.</small></div><div class="touch-draft-head-actions"><span class="touch-draft-target" id="touchDraftTarget">Choose your hero</span><button type="button" class="btn" id="clearMyPick" hidden>Clear My Slot</button></div></div>
+  <div class="touch-draft-tabs" id="touchDraftTabs">
+    <button type="button" class="btn touch-draft-tab active" data-touch-mode="myPick">My Slot</button>
+    <button type="button" class="btn touch-draft-tab" data-touch-mode="allies">Allies</button>
+    <button type="button" class="btn touch-draft-tab" data-touch-mode="enemies">Enemies</button>
+    <button type="button" class="btn touch-draft-tab" data-touch-mode="bans">Bans</button>
+  </div>
+  <div class="touch-draft-filters hidden" id="touchDraftFilters"></div>
+  <div class="touch-draft-cards" id="touchDraftCards" aria-live="polite"></div>
+  <div class="touch-draft-pager hidden" id="touchDraftPager"><button type="button" class="btn" id="touchDraftPrev">Previous</button><span id="touchDraftPageInfo">1 / 1</span><button type="button" class="btn" id="touchDraftNext">Next</button></div>
+</div>
+<div id="recommendations"><div class="muted">Recommendations update automatically as teammate selections change.</div></div><div class="source-note">Gold/Platinum Blind Pick intentionally ignores hidden enemy draft data. Diamond–Grandmaster uses direct matchup signals. Hero Power remains a capped comfort signal. Build previews are draft-aware heuristics and should be adapted to the actual match.</div></div>
 <div class="panel"><div class="section-title"><span>Explore every owned hero</span><span class="muted">Eligible for selected role</span></div>
 <label for="heroExplorer">Inspect any available owned hero, including those below the top five</label>
 <select id="heroExplorer"></select><div id="heroExplorerResult" class="source-note" aria-live="polite"></div></div>

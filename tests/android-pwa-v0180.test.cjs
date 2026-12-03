@@ -40,7 +40,7 @@ test("mobile shell identifies Android, Samsung Internet and Chrome and offers a 
 });
 
 test("Android PWA keeps offline support and documents safe account backup migration", () => {
-  assert.match(sw, /solo-draft-v0180-android-pwa/);
+  assert.match(sw, /solo-draft-v0180-android-touch-pwa/);
   assert.match(sw, /manifest\.webmanifest/);
   assert.match(sw, /draft-safety\.js\?v=0180-dunshan/);
   assert.match(sw, /app\.js\?v=0180-dunshan/);
