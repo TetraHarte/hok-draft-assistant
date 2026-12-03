@@ -12,7 +12,7 @@ let extensionSyncState={state:"READY",updatedAt:Date.now(),message:"Ready"};
 const DEFAULT_OWNED=["Dun","Allain","Lian Po","Kaizer","Marco Polo","Hou Yi","Lady Sun","Angela","Daji","Wang Zhaojun","Lam","Zhang Fei","Biron","Sun Ce"];
 let state;
 try{state=JSON.parse(localStorage.getItem(STORAGE)||"null")}catch(e){state=null}
-if(!state||!Array.isArray(state.accounts)||!state.accounts.length)state={accounts:[{id:"main",name:"Main Account",owned:[...DEFAULT_OWNED]}],active:"main",role:"Clash Lane",rank:"Platinum",allies:[null,null,null,null,null],enemies:[null,null,null,null,null],bans:[null,null,null,null,null]};
+if(!state||!Array.isArray(state.accounts)||!state.accounts.length)state={accounts:[{id:"main",name:"Main Account",owned:[...DEFAULT_OWNED]}],active:"main",role:"Clash Lane",rank:"Platinum",myPick:null,allies:[null,null,null,null,null],enemies:[null,null,null,null,null],bans:[null,null,null,null,null]};
 if(!state.rank)state.rank="Platinum";
 for(const k of ["allies","enemies","bans"]){if(!Array.isArray(state[k])||state[k].length!==5)state[k]=[null,null,null,null,null];state[k]=state[k].map(x=>x==="Princess Frost"?"Wang Zhaojun":x)}
 for(const a of state.accounts){
@@ -23,13 +23,14 @@ for(const a of state.accounts){
   if(!Array.isArray(a.syncHistory))a.syncHistory=[];
   if(!a.workspace||typeof a.workspace!=="object"){
     const legacyActive=a.id===state.active;
-    a.workspace={rank:legacyActive?state.rank:"Platinum",role:legacyActive?(state.role||"Clash Lane"):"Clash Lane",allies:legacyActive?[...state.allies]:[null,null,null,null,null],enemies:legacyActive?[...state.enemies]:[null,null,null,null,null],bans:legacyActive?[...state.bans]:[null,null,null,null,null]};
+    a.workspace={rank:legacyActive?state.rank:"Platinum",role:legacyActive?(state.role||"Clash Lane"):"Clash Lane",myPick:legacyActive?(state.myPick||null):null,allies:legacyActive?[...state.allies]:[null,null,null,null,null],enemies:legacyActive?[...state.enemies]:[null,null,null,null,null],bans:legacyActive?[...state.bans]:[null,null,null,null,null]};
   }
   if(!["Gold","Platinum","Diamond","Master","Grandmaster"].includes(a.workspace.rank))a.workspace.rank="Platinum";
   if(!["Clash Lane","Jungle","Mid Lane","Farm Lane","Roam"].includes(a.workspace.role))a.workspace.role="Clash Lane";
   for(const k of ["allies","enemies","bans"]){if(!Array.isArray(a.workspace[k])||a.workspace[k].length!==5)a.workspace[k]=[null,null,null,null,null];}
+  if(typeof a.workspace.myPick!=="string")a.workspace.myPick=null;
 }
-{const activeProfile=state.accounts.find(a=>a.id===state.active)||state.accounts[0];state.active=activeProfile.id;state.rank=activeProfile.workspace.rank;state.role=activeProfile.workspace.role;state.allies=[...activeProfile.workspace.allies];state.enemies=[...activeProfile.workspace.enemies];state.bans=[...activeProfile.workspace.bans];}
+{const activeProfile=state.accounts.find(a=>a.id===state.active)||state.accounts[0];state.active=activeProfile.id;state.rank=activeProfile.workspace.rank;state.role=activeProfile.workspace.role;state.myPick=activeProfile.workspace.myPick||null;state.allies=[...activeProfile.workspace.allies];state.enemies=[...activeProfile.workspace.enemies];state.bans=[...activeProfile.workspace.bans];}
 if(Number(state.schemaVersion||0)<DATA_SCHEMA_VERSION){
   try{localStorage.setItem(PRE_MIGRATION_KEY,JSON.stringify({savedAt:Date.now(),fromVersion:Number(state.schemaVersion||0),state}))}catch(e){}
   state.schemaVersion=DATA_SCHEMA_VERSION;
@@ -44,6 +45,7 @@ for(const a of state.accounts){
 }
 
 let picker={group:"allies",index:0},rosterFilter="All",powerLaneFilter="All",powerSort="highest";
+let touchDraftMode="myPick",touchDraftLane="All",touchDraftPage=0,touchDraftTarget=null;
 const PHASES={intention:{seconds:20,total:"Pre-ban: ~15–20s",label:"intention",title:"Intention — decide your likely role/hero pool",text:"Use this window to set your role, confirm your account roster, and identify 2–3 safe candidates before bans begin."},ban:{seconds:30,total:"Ban phase: ~60–90s total",label:"ban turn",title:"Ban Turn — remove the biggest draft threat",text:"Use the enemy/ally context already entered. A ban turn is short, so prioritize high-impact threats rather than searching the full roster."},pick:{seconds:20,total:"Pick phase: up to ~200s total",label:"pick turn",title:"Pick Turn — make the decision, not the whole analysis",text:"Enter visible picks continuously. When your turn starts, the assistant should already have your best owned options ranked."},adjustment:{seconds:20,total:"Adjustment: 20s",label:"adjustment",title:"Adjustment — finalize the loadout and swaps",text:"Use the final window for teammate swaps, Arcana, and Challenger Spell checks. Hero recommendations are effectively locked at this point."}};
 function isBlindRank(){return state.rank==="Gold"||state.rank==="Platinum"}
 function isDraftRank(){return !isBlindRank()}
@@ -72,8 +74,8 @@ function applyUiScale(value){
   try{localStorage.setItem(UI_SCALE_KEY,v)}catch(e){}
 }
 const acct=()=>state.accounts.find(a=>a.id===state.active)||state.accounts[0];
-function snapshotWorkspace(){const a=acct();if(!a)return;a.workspace={rank:state.rank,role:state.role,allies:[...state.allies],enemies:[...state.enemies],bans:[...state.bans]}}
-function loadWorkspace(a){if(!a)return;if(typeof quickReset==="function")quickReset();const w=a.workspace||{};state.rank=w.rank||"Platinum";state.role=w.role||"Clash Lane";state.allies=Array.isArray(w.allies)?[...w.allies]:[null,null,null,null,null];state.enemies=Array.isArray(w.enemies)?[...w.enemies]:[null,null,null,null,null];state.bans=Array.isArray(w.bans)?[...w.bans]:[null,null,null,null,null]}
+function snapshotWorkspace(){const a=acct();if(!a)return;a.workspace={rank:state.rank,role:state.role,myPick:state.myPick||null,allies:[...state.allies],enemies:[...state.enemies],bans:[...state.bans]}}
+function loadWorkspace(a){if(!a)return;if(typeof quickReset==="function")quickReset();const w=a.workspace||{};state.rank=w.rank||"Platinum";state.role=w.role||"Clash Lane";state.myPick=w.myPick||null;state.allies=Array.isArray(w.allies)?[...w.allies]:[null,null,null,null,null];state.enemies=Array.isArray(w.enemies)?[...w.enemies]:[null,null,null,null,null];state.bans=Array.isArray(w.bans)?[...w.bans]:[null,null,null,null,null];touchDraftMode="myPick";touchDraftTarget=null;touchDraftLane="All";touchDraftPage=0}
 const save=()=>{snapshotWorkspace();try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){}};
 function pushDiag(type,message,extra={}){
   const a=acct?.(); if(!a)return;
@@ -1093,7 +1095,7 @@ async function importCampHarFile(file){
 function renderSlots(){for(const g of ["allies","enemies","bans"]){const root=$(g==="allies"?"allySlots":g==="enemies"?"enemySlots":"banSlots");const arr=(g==="allies"&&isBlindRank())?state[g].slice(0,4):state[g];root.innerHTML=arr.map((n,i)=>{const h=hero(n),emptyLabel=(g==="allies"&&isBlindRank())?`teammate ${i+1}`:`${g.slice(0,-1)} ${i+1}`;return `<button type="button" class="slot ${n?"filled":""}" data-slot-group="${g}" data-slot-index="${i}">${n?`<span class="x" data-clear="1">×</span><div>${esc(displayName(h))}<small>${esc(h?.lane||"")}</small></div>`:emptyLabel}</button>`}).join("")}}
 /* v0.17.1: Hero Picker removed; draft slots retain on-demand hero search. */
 function renderModes(){if(isBlindRank()&&picker.group!=="allies")picker={group:"allies",index:0};if(isBlindRank())closeSlotEntry()}
-function available(n){const used=isBlindRank()?visibleAllies():[...state.allies,...state.enemies,...state.bans];return !used.includes(n)}
+function available(n){const used=isBlindRank()?visibleAllies():[...state.allies,...state.enemies,...state.bans];return !used.includes(n)&&state.myPick!==n}
 function closeSlotEntry(){const panel=$("slotEntryPanel");if(!panel)return;panel.classList.add("hidden");$("slotEntrySearch").value="";$("slotEntryMatches").replaceChildren()}
 function renderSlotMatches(){
  const root=$("slotEntryMatches"),q=$("slotEntrySearch").value.trim().toLowerCase();
@@ -1103,12 +1105,12 @@ function renderSlotMatches(){
  root.innerHTML=matches.length?matches.map(h=>`<button type="button" class="slot-entry-match" data-slot-hero="${esc(h.n)}">${esc(displayName(h))}<small>${esc(laneLabel(h))} · ${esc(h.archetype)}</small></button>`).join(""):'<span class="muted">No available heroes match.</span>';
 }
 function openSlotEntry(group,index){
- if(isBlindRank()){closeSlotEntry();$("quickAllyInput").focus();return}
- if(!["allies","enemies","bans"].includes(group)||!Number.isInteger(index)||index<0||index>=state[group].length)return;
- picker={group,index};const kind={allies:"ally",enemies:"enemy",bans:"ban"}[group];
- $("slotEntryTitle").textContent="Choose "+kind+" "+(index+1);
- $("slotEntryPanel").classList.remove("hidden");
- $("slotEntrySearch").value="";renderSlotMatches();$("slotEntrySearch").focus();
+ if(isBlindRank()&&group!=="allies")return;
+ const limit=group==="allies"&&isBlindRank()?4:5;
+ if(!["allies","enemies","bans"].includes(group)||!Number.isInteger(index)||index<0||index>=limit)return;
+ picker={group,index};touchDraftMode=group;touchDraftTarget={group,index};touchDraftLane="All";touchDraftPage=0;
+ closeSlotEntry();renderTouchDraftPanel();
+ $("touchDraftPanel")?.scrollIntoView?.({behavior:"smooth",block:"start"});
 }
 function selectSlotHero(name){
  if(!available(name))return;
@@ -1300,7 +1302,7 @@ function safetyFor(h){
 }
 function eligibleOwnedPool(){
   const owned=new Set(acct().owned);
-  const blocked=new Set(isBlindRank()?visibleAllies().filter(Boolean):[...state.allies,...state.enemies,...state.bans].filter(Boolean));
+  const blocked=new Set([...(isBlindRank()?visibleAllies():[...state.allies,...state.enemies,...state.bans]),state.myPick].filter(Boolean));
   return HEROES.filter(h=>owned.has(h.n)&&heroPlaysLane(h,state.role)&&!blocked.has(h.n))
     .map(h=>({h,b:scoreBreakdown(h),safety:safetyFor(h)}))
     .sort((a,b)=>b.b.total-a.b.total);
@@ -1417,7 +1419,56 @@ function pickType(h,b){if(state.role==="Roam"){const v=safetyFor(h);if(v.status=
 function reason(h,b){const tr=candidateTraits(h),issues=allyIssues(),enemy=enemyProfile(),bits=[],stats=candidateStats(h),solo=stats[0],carry=stats[1],m=b||scoreBreakdown(h);if(isNonRoamFlex(h))bits.push("documented "+state.role+" flex; provisional off-role strength");if(m.comfort?.score>=7)bits.push("strong account comfort at "+formatPower(m.comfort.current)+" Hero Power");else if(m.comfort?.score>=4)bits.push("account familiarity boost from "+formatPower(m.comfort.current)+" Hero Power");if(isBlindRank()&&solo>=4)bits.push("safe blind-pick profile");if(m.match.laneStrong.length)bits.push("lane matchup edge into "+m.match.laneStrong.slice(0,2).map(n=>displayName(hero(n))).join(" + "));else if(m.match.strong.length)bits.push("direct matchup edge into "+m.match.strong.slice(0,2).map(n=>displayName(hero(n))).join(" + "));if(m.syn.explicit.length)bits.push("documented synergy with "+m.syn.explicit.slice(0,2).map(n=>displayName(hero(n))).join(" + "));if(solo>=5)bits.push("high solo-queue independence");else if(solo>=4)bits.push("reliable without coordinated teammates");if(issues.includes("No frontline")&&tr.includes("frontline"))bits.push("repairs your frontline");if(issues.includes("Low crowd control")&&tr.includes("cc"))bits.push("adds needed CC");if(issues.includes("No reliable engage")&&tr.includes("engage"))bits.push("adds initiation");if(issues.includes("Backline lacks peel")&&tr.includes("peel"))bits.push("protects your backline");if(enemy.includes("Heavy dive")&&(tr.includes("frontline")||tr.includes("peel")||tr.includes("cc")))bits.push("better into enemy dive");if(carry>=5)bits.push("high carry ceiling");if(isRoamFlex(h))bits.push("Roam role: "+candidateFocus(h).toLowerCase());else if(h.tier==="S"||h.tier==="A")bits.push(h.tier+"-tier meta baseline");return(bits.slice(0,3).join("; ")||"solid role fit for this draft")+"."}
 function detailTags(h,b){let html="";if(b.match.strong.length)html+=`<div class="recommendation-label">Direct matchup edges</div><div class="tags">${b.match.strong.map(n=>`<span class="tag match-good">✓ ${esc(displayName(hero(n)))}</span>`).join("")}</div>`;if(b.match.danger.length)html+=`<div class="recommendation-label">Enemy threats to this pick</div><div class="tags">${b.match.danger.map(n=>`<span class="tag match-bad">⚠ ${esc(displayName(hero(n)))}</span>`).join("")}</div>`;if(b.syn.explicit.length||b.syn.labels.length)html+=`<div class="recommendation-label">Synergy</div><div class="tags">${b.syn.explicit.map(n=>`<span class="tag syn-good">★ ${esc(displayName(hero(n)))}</span>`).join("")}${b.syn.labels.map(n=>`<span class="tag syn-good">+ ${esc(n)}</span>`).join("")}</div>`;if(b.comfort?.current!=null)html+=`<div class="recommendation-label">Your account</div><div class="tags"><span class="tag ${b.comfort.score>=7?"comfort-good":"comfort-mid"}">◆ ${formatPower(b.comfort.current)} Hero Power • +${Math.round(b.comfortPart)} comfort</span></div>`;if(b.match.laneDanger.length)html+=`<div class="warning-line">Lane warning: ${b.match.laneDanger.map(n=>esc(displayName(hero(n)))).join(" + ")} has direct evidence into this pick.</div>`;return html}
 function draftPlan(){const issues=allyIssues(),enemy=enemyProfile(),allies=visibleAllies().filter(Boolean).length,enemies=isBlindRank()?0:state.enemies.filter(Boolean).length;const priority=issues.length?issues.slice(0,2).join(" + "):"No urgent team repair";const threat=isBlindRank()?"Hidden in blind pick":(enemy.length?enemy.slice(0,2).join(" + "):"Enemy draft still unclear");let info=isBlindRank()?"Blind selection":"Early draft";if(!isBlindRank()){if(allies+enemies>=7)info="Late draft";else if(allies+enemies>=4)info="Mid draft"}return{priority,threat,info,allies,enemies}}
-function renderDraftSummary(){const p=draftPlan();const third=isBlindRank()?`${p.allies} of 4 teammate choices entered`:`${p.allies} ally / ${p.enemies} enemy picks entered`;$('draftSummary').innerHTML=`<div class="draft-summary"><div class="draft-summary-title">${isBlindRank()?"Blind-pick plan":"Draft plan"}</div><div class="draft-summary-grid"><div class="summary-cell"><strong>${esc(p.priority)}</strong><span>ally priority</span></div><div class="summary-cell"><strong>${esc(p.threat)}</strong><span>${isBlindRank()?"enemy information":"enemy read"}</span></div><div class="summary-cell"><strong>${esc(p.info)}</strong><span>${esc(third)}</span></div></div></div>`}
+function renderDraftSummary(){
+ const p=draftPlan(),third=isBlindRank()?p.allies+" of 4 teammate choices entered":p.allies+" ally / "+p.enemies+" enemy picks entered";
+ const picked=state.myPick?esc(displayName(hero(state.myPick)))+" · "+esc(laneLabel(hero(state.myPick))):"Not selected";
+ $("draftSummary").innerHTML='<div class="draft-summary"><div class="draft-summary-title">'+(isBlindRank()?"Blind-pick plan":"Draft plan")+'</div><div class="draft-summary-grid"><div class="summary-cell"><strong>'+esc(p.priority)+'</strong><span>ally priority</span></div><div class="summary-cell"><strong>'+esc(p.threat)+'</strong><span>'+(isBlindRank()?"enemy information":"enemy read")+'</span></div><div class="summary-cell"><strong>'+esc(p.info)+'</strong><span>'+esc(third)+'</span></div></div><div class="draft-summary-my-pick"><strong>My slot:</strong> '+picked+'</div></div>';
+}
+const TOUCH_DRAFT_LANES=["All","Clash Lane","Jungle","Mid Lane","Farm Lane","Roam"];
+const TOUCH_PAGE_SIZE=12;
+function touchNextTarget(group){const limit=group==="allies"&&isBlindRank()?4:5;const index=state[group].slice(0,limit).findIndex(n=>!n);return index<0?null:{group,index}}
+function renderTouchDraftPanel(){
+ const panel=$("touchDraftPanel");if(!panel)return;
+ if(isBlindRank()&&(touchDraftMode==="enemies"||touchDraftMode==="bans")){touchDraftMode="allies";touchDraftTarget=null}
+ document.querySelectorAll("[data-touch-mode]").forEach(b=>{const mode=b.dataset.touchMode,hide=isBlindRank()&&(mode==="enemies"||mode==="bans");b.hidden=hide;b.classList.toggle("active",mode===touchDraftMode);});
+ const filters=$("touchDraftFilters"),cards=$("touchDraftCards"),pager=$("touchDraftPager"),prev=$("touchDraftPrev"),next=$("touchDraftNext"),pageInfo=$("touchDraftPageInfo");
+ const clear=$("clearMyPick");if(clear)clear.hidden=!state.myPick;
+ if(touchDraftMode==="myPick"){
+  filters.classList.add("hidden");pager.classList.add("hidden");
+  const pool=recommendationPool(),cap=urgencyLevel()==="emergency"?1:urgencyLevel()==="commit"?3:5;
+  cards.innerHTML=pool.slice(0,cap).map((x,i)=>{const h=x.h,b=x.b,type=pickType(h,b),conf=confidenceInfo(h,b);return '<button type="button" class="touch-pick-card '+(i===0?"touch-pick-best":"")+'" data-touch-pick="'+esc(h.n)+'"><span class="touch-pick-top"><b>#'+(i+1)+' · '+esc(type.label)+'</b><b>'+Math.round(b.total)+'</b></span><strong>'+esc(displayName(h))+'</strong><span class="touch-pick-meta">'+esc(laneLabel(h))+' · '+esc(h.archetype)+'</span><span class="touch-pick-foot">'+esc(conf.level)+' confidence · Tap to set as My Slot</span></button>'}).join("")||'<div class="touch-draft-empty">No unselected owned recommendations are available for this role. Check your roster or clear My Slot.</div>';
+  $("touchDraftTarget").textContent=state.myPick?"Current: "+displayName(hero(state.myPick)):"Choose your hero";
+  $("touchDraftHint").textContent=state.myPick?"Your selected hero is saved to this account. Tap another recommendation to change it.":"Ranked suggestions from your owned heroes. Tap a card to set your own pick; no typing required.";
+  return;
+ }
+ const group=touchDraftMode;
+ if(!["allies","enemies","bans"].includes(group))return;
+ if(!touchDraftTarget||touchDraftTarget.group!==group)touchDraftTarget=touchNextTarget(group);
+ const target=touchDraftTarget,existing=target?state[group][target.index]:null;
+ filters.classList.remove("hidden");
+ filters.innerHTML=TOUCH_DRAFT_LANES.map(l=>'<button type="button" class="btn touch-lane-filter '+(touchDraftLane===l?"active":"")+'" data-touch-lane="'+esc(l)+'">'+(l==="All"?"All lanes":esc(l.replace(" Lane","")))+'</button>').join("");
+ let list=HEROES.filter(h=>(touchDraftLane==="All"||heroPlaysLane(h,touchDraftLane))&&(available(h.n)||h.n===existing));
+ if(group==="bans")list=[...list].sort((a,b)=>({S:0,A:1,B:2,C:3}[a.tier]-({S:0,A:1,B:2,C:3}[b.tier]))||a.n.localeCompare(b.n));
+ const pages=Math.max(1,Math.ceil(list.length/TOUCH_PAGE_SIZE));touchDraftPage=Math.max(0,Math.min(touchDraftPage,pages-1));
+ const shown=list.slice(touchDraftPage*TOUCH_PAGE_SIZE,(touchDraftPage+1)*TOUCH_PAGE_SIZE);
+ const action={allies:"Add ally",enemies:"Add enemy",bans:"Ban"}[group];
+ cards.innerHTML=shown.map(h=>'<button type="button" class="touch-hero-card '+(h.n===existing?"touch-hero-current":"")+'" data-touch-hero="'+esc(h.n)+'"><strong>'+esc(displayName(h))+'</strong><span>'+esc(laneLabel(h))+' · '+h.tier+'-tier</span><small>'+(h.n===existing?"Current slot":"Tap to "+action.toLowerCase())+'</small></button>').join("")||'<div class="touch-draft-empty">No available heroes in this lane filter.</div>';
+ $("touchDraftTarget").textContent=target?(existing?"Replace "+group.slice(0,-1)+" "+(target.index+1):"Next "+group.slice(0,-1)+" · Slot "+(target.index+1)):"All "+group+" slots filled";
+ $("touchDraftHint").textContent=target?"Tap a hero card to "+action.toLowerCase()+" in slot "+(target.index+1)+". Tap a filled slot above first to replace it.": "All slots are filled. Tap a filled slot above to choose which one to replace.";
+ pager.classList.toggle("hidden",pages<=1);prev.disabled=touchDraftPage<=0;next.disabled=touchDraftPage>=pages-1;pageInfo.textContent=(touchDraftPage+1)+" / "+pages+" · "+list.length+" heroes";
+}
+function touchSelectHero(name){
+ const h=hero(name);if(!h)return;
+ if(touchDraftMode==="myPick"){
+  if(!acct().owned.includes(h.n)||!heroPlaysLane(h,state.role)){setStatus("My Slot only accepts an owned hero for "+state.role+".");return}
+  state.myPick=h.n;save();liveAnalyze();setStatus(displayName(h)+" saved as your pick.");return;
+ }
+ const group=touchDraftMode;if(!["allies","enemies","bans"].includes(group)||(isBlindRank()&&group!=="allies"))return;
+ const target=touchDraftTarget&&touchDraftTarget.group===group?touchDraftTarget:touchNextTarget(group);
+ if(!target){setStatus("All "+group+" slots are filled. Tap a filled slot above to replace it.");return}
+ const existing=state[group][target.index];if(!available(h.n)&&h.n!==existing){setStatus(displayName(h)+" is already used elsewhere in this draft.");return}
+ state[group][target.index]=h.n;picker={group,index:target.index};touchDraftTarget=touchNextTarget(group);touchDraftPage=0;closeSlotEntry();save();renderSlots();liveAnalyze();setStatus(displayName(h)+" recorded in "+group.slice(0,-1)+" slot "+(target.index+1)+".");
+}
 function analyze(silent=false){const issues=allyIssues(),enemy=enemyProfile(),full=recommendationPool();let pool=full.slice(0,visibleRecommendationCount());
 if(state.role==="Roam"&&pool.length>=3&&visibleAllies().filter(Boolean).length===4){
   const alt=full.find(x=>["recommended","ally-compatible","conditional"].includes(x.safety.status)&&!candidateTraits(x.h).includes("frontline")&&!pool.some(p=>p.h.n===x.h.n));
@@ -1428,13 +1479,13 @@ if(state.role==="Roam"){
  if(roles.status!=="primary"&&roles.status!=="incomplete")issueHtml+='<div class="warning-line">Roam lane coverage: '+esc(roles.reason)+'</div>';
  else if(roles.status==="primary")issueHtml+='<div class="muted">Roam lane coverage: Four distinct primary lanes are possible; assigned roles still need confirmation.</div>';
 }
-if(!isBlindRank()&&enemy.length)issueHtml+=`<div class="issues">${enemy.map(x=>`<span class="issue enemyissue">Enemy: ${esc(x)}</span>`).join("")}</div>`;if(!isBlindRank()){const directEnemies=state.enemies.filter(Boolean).filter(n=>directCountersOf(n).length||(STRONG_AGAINST[n]||[]).length);if(state.enemies.some(Boolean)&&!directEnemies.length)issueHtml+=`<div class="muted" style="margin-bottom:8px">No direct matchup record found for the entered enemy heroes; using composition logic.</div>`}$("teamIssues").innerHTML=issueHtml;renderDraftSummary();$("recommendations").innerHTML=pool.length?pool.map((x,i)=>{const h=x.h,b=x.b,tr=candidateTraits(h),type=pickType(h,b),conf=confidenceInfo(h,b);return `<div class="rec"><div class="rec-head"><div><span class="rank">#${i+1}</span> <strong>${esc(displayName(h))}</strong> <span class="pill tier${candidateTier(h)}">${candidateTier(h)}${isRoamFlex(h)?" Roam fit":isNonRoamFlex(h)?" Flex":""}</span><span class="pick-badge ${type.cls}">${esc(type.label)}</span></div><div><span class="confidence ${conf.cls}">${conf.level} confidence</span> <span class="score">${Math.round(b.total)}</span></div></div><div class="reason">${esc(reason(h,b))}</div><div class="breakdown"><div class="metric"><strong>${Math.round(b.soloPart+b.blindPart)}</strong><span>Solo/Carry</span></div><div class="metric"><strong>${Math.round(b.repairPart)}</strong><span>Team Repair</span></div><div class="metric"><strong>${isBlindRank()?"N/A":((b.match.score>=0?"+":"")+Math.round(b.match.score))}</strong><span>${isBlindRank()?"Enemy Hidden":"Matchup"}</span></div><div class="metric"><strong>+${Math.round(b.syn.score)}</strong><span>Synergy</span></div><div class="metric"><strong>${b.comfort.current!=null?"+"+Math.round(b.comfortPart):"—"}</strong><span>Account Power</span></div></div>${detailTags(h,b)}${safetyNotice(h)}${patchNotice(h)}${i<3?renderBuildPreview(h):""}<div class="tags">${tr.slice(0,5).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div><div class="statline"><span>${esc(laneLabel(h))} • ${esc(h.archetype)}</span><span>${esc(conf.why)}${isBlindRank()?" • blind-pick model":" • "+DIRECT_MATCHUP_EDGE_COUNT+" direct signals"}</span></div></div>`}).join(""):`<div class="muted">No available owned heroes are available for ${esc(state.role)}. Add heroes under Roster or change role.</div>`;renderQuickDecision();renderHeroExplorer();if(!silent)setStatus(isBlindRank()?"Blind-pick recommendations analyzed from your roster and teammate composition.":"Draft analyzed with confidence-aware counters, synergy, and draft repair.")}
-function hasDraftInput(){return isBlindRank()?visibleAllies().some(Boolean):[...state.allies,...state.enemies,...state.bans].some(Boolean)}
+if(!isBlindRank()&&enemy.length)issueHtml+=`<div class="issues">${enemy.map(x=>`<span class="issue enemyissue">Enemy: ${esc(x)}</span>`).join("")}</div>`;if(!isBlindRank()){const directEnemies=state.enemies.filter(Boolean).filter(n=>directCountersOf(n).length||(STRONG_AGAINST[n]||[]).length);if(state.enemies.some(Boolean)&&!directEnemies.length)issueHtml+=`<div class="muted" style="margin-bottom:8px">No direct matchup record found for the entered enemy heroes; using composition logic.</div>`}$("teamIssues").innerHTML=issueHtml;renderDraftSummary();$("recommendations").innerHTML=pool.length?pool.map((x,i)=>{const h=x.h,b=x.b,tr=candidateTraits(h),type=pickType(h,b),conf=confidenceInfo(h,b);return `<div class="rec"><div class="rec-head"><div><span class="rank">#${i+1}</span> <strong>${esc(displayName(h))}</strong> <span class="pill tier${candidateTier(h)}">${candidateTier(h)}${isRoamFlex(h)?" Roam fit":isNonRoamFlex(h)?" Flex":""}</span><span class="pick-badge ${type.cls}">${esc(type.label)}</span></div><div><span class="confidence ${conf.cls}">${conf.level} confidence</span> <span class="score">${Math.round(b.total)}</span></div></div><div class="reason">${esc(reason(h,b))}</div><div class="breakdown"><div class="metric"><strong>${Math.round(b.soloPart+b.blindPart)}</strong><span>Solo/Carry</span></div><div class="metric"><strong>${Math.round(b.repairPart)}</strong><span>Team Repair</span></div><div class="metric"><strong>${isBlindRank()?"N/A":((b.match.score>=0?"+":"")+Math.round(b.match.score))}</strong><span>${isBlindRank()?"Enemy Hidden":"Matchup"}</span></div><div class="metric"><strong>+${Math.round(b.syn.score)}</strong><span>Synergy</span></div><div class="metric"><strong>${b.comfort.current!=null?"+"+Math.round(b.comfortPart):"—"}</strong><span>Account Power</span></div></div>${detailTags(h,b)}${safetyNotice(h)}${patchNotice(h)}${i<3?renderBuildPreview(h):""}<div class="tags">${tr.slice(0,5).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div><div class="statline"><span>${esc(laneLabel(h))} • ${esc(h.archetype)}</span><span>${esc(conf.why)}${isBlindRank()?" • blind-pick model":" • "+DIRECT_MATCHUP_EDGE_COUNT+" direct signals"}</span></div></div>`}).join(""):`<div class="muted">No available owned heroes are available for ${esc(state.role)}. Add heroes under Roster or change role.</div>`;renderQuickDecision();renderHeroExplorer();renderTouchDraftPanel();if(!silent)setStatus(isBlindRank()?"Blind-pick recommendations analyzed from your roster and teammate composition.":"Draft analyzed with confidence-aware counters, synergy, and draft repair.")}
+function hasDraftInput(){return !!state.myPick||(isBlindRank()?visibleAllies().some(Boolean):[...state.allies,...state.enemies,...state.bans].some(Boolean))}
 function liveAnalyze(){analyze(true)}
 
 function urgencyLevel(){if(isBlindRank()||draftPhase!=="pick")return "normal";if(timerRemaining<=5)return "emergency";if(timerRemaining<=10)return "commit";return "normal"}
 function visibleRecommendationCount(){const u=urgencyLevel();return u==="emergency"?1:u==="commit"?3:5}
-function updateRankModeUI(){const blind=isBlindRank();document.body.classList.toggle("blind-mode",blind);document.body.classList.toggle("draft-mode",!blind);$("allySectionTitle").textContent=blind?"Teammates / Intentions":"Allies";$("allySectionHint").textContent=state.role==="Roam"?"Roam check: enter four teammates; leave your own hero unentered":blind?"enter up to 4 visible teammate choices":"tap a slot, then a hero";if(blind){picker={group:"allies",index:Math.min(picker.index,3)};$("blindRankBadge").textContent=state.rank+" • Blind Pick";$("rankModeNote").textContent=state.rank+" profile: no bans, no enemy counter data, higher weight on safe solo-queue picks."}renderModes();renderSlots();refreshSlotEntry()}
+function updateRankModeUI(){const blind=isBlindRank();document.body.classList.toggle("blind-mode",blind);document.body.classList.toggle("draft-mode",!blind);$("allySectionTitle").textContent=blind?"Teammates / Intentions":"Allies";$("allySectionHint").textContent=state.role==="Roam"?"Roam check: enter four teammates; leave your own hero unentered":blind?"tap up to 4 teammate choices":"tap a slot, then choose a hero";if(blind){picker={group:"allies",index:Math.min(picker.index,3)};$("blindRankBadge").textContent=state.rank+" • Blind Pick";$("rankModeNote").textContent=state.rank+" profile: no bans, no enemy counter data, higher weight on safe solo-queue picks.";if(touchDraftMode==="enemies"||touchDraftMode==="bans"){touchDraftMode="allies";touchDraftTarget=null}}renderModes();renderSlots();refreshSlotEntry()}
 function updateClockUI(){const cfg=PHASES[draftPhase],m=Math.floor(timerRemaining/60),s=Math.max(0,timerRemaining%60),u=urgencyLevel();$("timerValue").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("timerLabel").textContent=cfg.label+" remaining";$("phaseTotalLabel").textContent=cfg.total;$("phaseGuideTitle").textContent=cfg.title;$("phaseGuideText").textContent=cfg.text;$("timerBox").className="timer-box"+(u!=="normal"?" "+u:"");$("decisionMode").className="decision-mode"+(u!=="normal"?" "+u:"");$("decisionMode").textContent=u==="emergency"?"Emergency: show top pick only":u==="commit"?"Commit: top 3 only":"Normal decision mode";$("timerStart").textContent=timerRunning?"Pause":"Start";document.querySelectorAll("[data-phase]").forEach(b=>b.classList.toggle("active",b.dataset.phase===draftPhase));const high=["Diamond","Master","Grandmaster"].includes(state.rank);$("clockRankNote").textContent=high?state.rank+" timing profile active":"Timing panel is tuned for Diamond–Grandmaster";if(hasDraftInput())analyze(true)}
 function setDraftPhase(phase){if(!PHASES[phase])return;draftPhase=phase;timerRunning=false;if(timerHandle){clearInterval(timerHandle);timerHandle=null}timerRemaining=PHASES[phase].seconds;updateClockUI()}
 function toggleTimer(){if(isBlindRank())return;if(timerRunning){timerRunning=false;if(timerHandle){clearInterval(timerHandle);timerHandle=null}updateClockUI();return}if(timerRemaining<=0)timerRemaining=PHASES[draftPhase].seconds;timerRunning=true;timerHandle=setInterval(()=>{timerRemaining=Math.max(0,timerRemaining-1);if(timerRemaining<=0){timerRunning=false;clearInterval(timerHandle);timerHandle=null}updateClockUI()},1000);updateClockUI()}
@@ -1551,6 +1602,12 @@ function wireEvents(){
   $("quickReset").addEventListener("click",quickReset);
   $("quickHold").addEventListener("click",()=>{quickHeldNames=quickHeldNames?null:quickCandidates(quickPool()).map(x=>x.h.n);renderQuickDecision()});
   $("quickAllyInput").addEventListener("input",renderQuickAllyMatches);
+  $("touchDraftTabs").addEventListener("click",e=>{const b=e.target.closest("[data-touch-mode]");if(!b||b.hidden)return;touchDraftMode=b.dataset.touchMode;touchDraftLane="All";touchDraftPage=0;touchDraftTarget=null;renderTouchDraftPanel()});
+  $("touchDraftFilters").addEventListener("click",e=>{const b=e.target.closest("[data-touch-lane]");if(!b)return;touchDraftLane=b.dataset.touchLane;touchDraftPage=0;renderTouchDraftPanel()});
+  $("touchDraftCards").addEventListener("click",e=>{const b=e.target.closest("[data-touch-pick],[data-touch-hero]");if(b)touchSelectHero(b.dataset.touchPick||b.dataset.touchHero)});
+  $("touchDraftPrev").addEventListener("click",()=>{touchDraftPage=Math.max(0,touchDraftPage-1);renderTouchDraftPanel()});
+  $("touchDraftNext").addEventListener("click",()=>{touchDraftPage++;renderTouchDraftPanel()});
+  $("clearMyPick").addEventListener("click",()=>{state.myPick=null;save();liveAnalyze();setStatus("My Slot cleared.")});
   $("quickAllyInput").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("quickAllyMatches").querySelector("[data-quick-hero]");if(b){e.preventDefault();quickAddAlly(b.dataset.quickHero)}}});
   $("quickAllyMatches").addEventListener("click",e=>{const b=e.target.closest("[data-quick-hero]");if(b)quickAddAlly(b.dataset.quickHero)});
   $("slotEntrySearch").addEventListener("input",renderSlotMatches);
@@ -1560,8 +1617,8 @@ function wireEvents(){
   });
   $("slotEntryMatches").addEventListener("click",e=>{const b=e.target.closest("[data-slot-hero]");if(b)selectSlotHero(b.dataset.slotHero)});
   $("slotEntryClose").addEventListener("click",closeSlotEntry);
-  $("clearDraft").addEventListener("click",()=>{quickReset();closeSlotEntry();state.allies=[null,null,null,null,null];state.enemies=[null,null,null,null,null];state.bans=[null,null,null,null,null];save();renderSlots();refreshSlotEntry();analyze(true);setStatus("Draft cleared. Safe blind picks are ready.")});
-  $("addAccount").addEventListener("click",()=>{const name=$("newAccountName").value.trim(),uid=$("newAccountUid").value.trim();if(!name){setStatus("Enter an account label first.");return}if(uid&&state.accounts.some(a=>a.uid===uid)){setStatus("That HoK UID is already assigned to another account.");return}save();const id="a"+Date.now();const fresh={id,name,uid,owned:[],heroPower:{},powerDetails:{},rankingTargets:{},extendedCaptures:[],diagnostics:[],syncHistory:[],workspace:{rank:"Platinum",role:"Clash Lane",allies:[null,null,null,null,null],enemies:[null,null,null,null,null],bans:[null,null,null,null,null]}};state.accounts.push(fresh);state.active=id;loadWorkspace(fresh);$("newAccountName").value="";$("newAccountUid").value="";save();renderAll();showTab("accounts");setStatus("Account created: "+name+(uid?" • UID "+uid:"")+" • Platinum workspace")});
+  $("clearDraft").addEventListener("click",()=>{quickReset();closeSlotEntry();state.allies=[null,null,null,null,null];state.enemies=[null,null,null,null,null];state.bans=[null,null,null,null,null];state.myPick=null;touchDraftTarget=null;save();renderSlots();refreshSlotEntry();analyze(true);setStatus("Draft cleared. Safe blind picks are ready.")});
+  $("addAccount").addEventListener("click",()=>{const name=$("newAccountName").value.trim(),uid=$("newAccountUid").value.trim();if(!name){setStatus("Enter an account label first.");return}if(uid&&state.accounts.some(a=>a.uid===uid)){setStatus("That HoK UID is already assigned to another account.");return}save();const id="a"+Date.now();const fresh={id,name,uid,owned:[],heroPower:{},powerDetails:{},rankingTargets:{},extendedCaptures:[],diagnostics:[],syncHistory:[],workspace:{rank:"Platinum",role:"Clash Lane",myPick:null,allies:[null,null,null,null,null],enemies:[null,null,null,null,null],bans:[null,null,null,null,null]}};state.accounts.push(fresh);state.active=id;loadWorkspace(fresh);$("newAccountName").value="";$("newAccountUid").value="";save();renderAll();showTab("accounts");setStatus("Account created: "+name+(uid?" • UID "+uid:"")+" • Platinum workspace")});
   $("accountList").addEventListener("click",e=>{const use=e.target.closest(".account-use"),del=e.target.closest(".account-delete"),saveProfile=e.target.closest(".account-save-profile");if(use)activateAccount(use.dataset.id);if(del)deleteAccount(del.dataset.id);if(saveProfile){const row=e.target.closest("[data-account-row]");saveAccountProfile(saveProfile.dataset.id,row)}});
   $("exportBackup").addEventListener("click",exportBackup);
   $("importBackup").addEventListener("click",()=>restoreBackup($("importBackupFile").files?.[0]));
