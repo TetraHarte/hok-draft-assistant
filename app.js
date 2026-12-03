@@ -1443,11 +1443,40 @@ function resetTimer(){if(isBlindRank())return;timerRunning=false;if(timerHandle)
 function renderAll(){renderAccounts();renderQuickAccounts();renderRosterFilters();renderRoster();renderPower();$("roleSelect").value=state.role;$("rankSelect").value=state.rank;updateRankModeUI();updateClockUI();if(isBlindRank()||hasDraftInput())analyze(true);else{analyze(true)}renderHeroExplorer()}
 
 
+let deferredInstallPrompt=null;
 function isStandaloneMode(){
-  return window.matchMedia?.("(display-mode: standalone)")?.matches===true||window.navigator.standalone===true;
+  return window.matchMedia?.("(display-mode: standalone)")?.matches===true||window.matchMedia?.("(display-mode: fullscreen)")?.matches===true||window.navigator.standalone===true;
 }
 function isIOSLike(){
   return /iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+}
+function isAndroidLike(){
+  return /Android/i.test(navigator.userAgent);
+}
+function mobileBrowserName(){
+  const ua=navigator.userAgent||"";
+  if(/SamsungBrowser/i.test(ua))return "Samsung Internet";
+  if(/EdgA\//i.test(ua))return "Edge for Android";
+  if(/Firefox\//i.test(ua))return "Firefox for Android";
+  if(/Chrome\//i.test(ua))return "Chrome for Android";
+  return "Android browser";
+}
+function updateInstallButton(){
+  const button=$("installPwaButton");
+  if(button)button.hidden=!deferredInstallPrompt;
+}
+async function promptPwaInstall(){
+  const promptEvent=deferredInstallPrompt;
+  if(!promptEvent)return;
+  deferredInstallPrompt=null;updateInstallButton();
+  try{
+    await promptEvent.prompt();
+    const choice=await promptEvent.userChoice;
+    setStatus(choice?.outcome==="accepted"?"HoK Draft installation accepted. Launch it from your app list or Home Screen.":"Installation was dismissed; you can install later from the browser menu.");
+  }catch(error){
+    setStatus("The browser install prompt was unavailable. Use the browser menu to install HoK Draft.");
+  }
+  await updateMobileReadiness();
 }
 async function updateMobileReadiness(){
   const root=$("mobileReadiness");if(!root)return;
@@ -1461,26 +1490,45 @@ async function updateMobileReadiness(){
     storageNote=old?" Local storage survived a previous launch.":" A persistence marker was created; reopen later to verify it survives.";
   }catch(e){storage="Blocked";storageNote=" Local storage is unavailable."}
   $("mobileStorage").textContent=storage;
-  const standalone=isStandaloneMode(),ios=isIOSLike(),ext=extensionAvailable();
-  $("mobileInstall").textContent=ext?"Extension":standalone?"Home Screen":"Safari";
-  $("mobileModeBadge").textContent=ext?"DESKTOP EXTENSION":standalone?"PWA INSTALLED":ios?"IPHONE SAFARI":"WEB";
+  const standalone=isStandaloneMode(),ios=isIOSLike(),android=isAndroidLike(),ext=extensionAvailable();
+  if(android||ios)root.style.display="block";
+  const browser=android?mobileBrowserName():"";
+  $("mobileInstall").textContent=ext?"Extension":standalone?"Installed PWA":android?"Android browser":ios?"Safari":"Browser";
+  $("mobileModeBadge").textContent=ext?"DESKTOP EXTENSION":standalone?"PWA INSTALLED":android?browser.toUpperCase():ios?"IPHONE SAFARI":"WEB";
   let offline="Web only";
   if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
     try{
-      const reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
+      await navigator.serviceWorker.register("./sw.js",{scope:"./"});
       await navigator.serviceWorker.ready;offline="Ready";
     }catch(e){offline="Failed"}
   }else if(ext){offline="N/A"}else if(location.protocol==="file:"){offline="Needs HTTPS"}
   $("mobileOffline").textContent=offline;
   const notes=[];
-  if(ios&&!standalone)notes.push("Use Safari Share → Add to Home Screen for the real installed-app test.");
-  if(location.protocol==="file:")notes.push("Offline/PWA installation cannot be tested from a local file; host this folder over HTTPS.");
-  if(standalone)notes.push("Running from the Home Screen.");
+  if(android&&!standalone){
+    if(deferredInstallPrompt)notes.push("HoK Draft is ready to install. Tap Install HoK Draft above.");
+    else if(/SamsungBrowser/i.test(navigator.userAgent))notes.push("Use Samsung Internet's + button → Homescreen, or its menu → Add to home screen.");
+    else notes.push("Use the browser menu → Install app / Install and create shortcut.");
+  }
+  if(ios&&!standalone)notes.push("Use Safari Share → Add to Home Screen to install the PWA.");
+  if(location.protocol==="file:")notes.push("PWA installation and offline caching require the HTTPS-hosted site, not a local file.");
+  if(standalone)notes.push("Running as an installed standalone PWA.");
   if(!navigator.onLine)notes.push("Currently offline.");
   notes.push(storageNote.trim());
   $("mobileReadyNote").textContent=notes.filter(Boolean).join(" ");
 }
 function registerMobileLifecycle(){
+  window.addEventListener("beforeinstallprompt",event=>{
+    event.preventDefault();
+    deferredInstallPrompt=event;
+    updateInstallButton();
+    updateMobileReadiness();
+  });
+  window.addEventListener("appinstalled",()=>{
+    deferredInstallPrompt=null;
+    updateInstallButton();
+    updateMobileReadiness();
+    setStatus("HoK Draft was installed on this device.");
+  });
   window.addEventListener("resize",()=>updateMobileReadiness());
   window.addEventListener("online",updateMobileReadiness);
   window.addEventListener("offline",updateMobileReadiness);
@@ -1489,6 +1537,8 @@ function registerMobileLifecycle(){
   updateMobileReadiness();
 }
 function wireEvents(){
+  const installButton=$("installPwaButton");
+  if(installButton)installButton.addEventListener("click",promptPwaInstall);
   const scaleEl=$("uiScale");if(scaleEl)scaleEl.addEventListener("change",e=>{applyUiScale(e.target.value);setStatus(`Desktop UI size set to ${e.target.value}%.`)});
   $("mainTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
   $("accountSelect").addEventListener("change",e=>activateAccount(e.target.value));

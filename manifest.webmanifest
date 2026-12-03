@@ -1,7 +1,8 @@
 {
-  "name": "Solo Draft Assistant",
-  "short_name": "Solo Draft",
-  "description": "Offline-friendly Honor of Kings and Mobile Legends solo-queue draft workspaces.",
+  "name": "HoK Solo Draft Assistant",
+  "short_name": "HoK Draft",
+  "description": "Installable Honor of Kings solo-queue draft assistant with offline support and a separate MLBB workspace.",
+  "lang": "en-US",
   "id": "./index.html",
   "start_url": "./index.html?source=pwa",
   "scope": "./",
@@ -9,6 +10,11 @@
   "orientation": "any",
   "background_color": "#07111f",
   "theme_color": "#0f172a",
+  "categories": [
+    "games",
+    "utilities"
+  ],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icons/icon-192.png",
