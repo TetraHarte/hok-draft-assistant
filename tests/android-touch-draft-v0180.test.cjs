@@ -45,6 +45,6 @@ test("My Slot selection is per-account and old backups remain compatible",()=>{
 test("touch UI is sized for direct tapping and offline shell cache refreshes",()=>{
   assert.match(html,/touch-action:manipulation/);
   assert.match(html,/min-height:48px/);
-  assert.match(sw,/solo-draft-v0180-android-touch-pwa/);
+  assert.match(sw,/solo-draft-v0181-offmeta-pwa/);
   assert.match(html,/id="touchDraftPanel"/);
 });
