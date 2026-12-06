@@ -1210,8 +1210,8 @@ const BUILD_OVERRIDES={
   "Umbrosa":{label:"Sustained fighter",items:["Boots of Fortitude","Axe of Torment","Deepfrost Siege","Spikemail","Overlord's Might","Pure Sky"],spell:"Flash",arcana:"Mutation • Hunt • Eagle Eye",source:"Curated S16 public build baseline"},
   "Chicha":{label:"Attack speed",items:["Twinblades of Destruction","Boots of Dexterity","Sparkforged Dagger","Doomsday","Spikemail","Daybreaker's Virtue"],spell:"Flash",arcana:"Attack-speed fighter preset",source:"Curated S16 public build baseline"}
 };
-function genericBuild(h){
-  const a=h.archetype.toLowerCase(),lane=h.lane;
+function genericBuild(h,targetLane=h.lane){
+  const a=h.archetype.toLowerCase(),lane=targetLane;
   if(a.includes("tank"))return{label:"Tank teamfight",items:["Boots of Fortitude","Blazing Cape","Ominous Premonition","Succubus Cloak","Frigid Charge","Sage's Sanctuary"],spell:lane==="Roam"?"Flash":"Execute",arcana:"Tank / durability preset",source:"Archetype fallback"};
   if(a.includes("support"))return{label:"Utility support",items:["Boots of Tranquility","Guardian - Radiance","Dawnlight","Ominous Premonition","Succubus Cloak","Frigid Charge"],spell:"Flash",arcana:"Support / cooldown preset",source:"Archetype fallback"};
   if(a.includes("mage"))return{label:a.includes("ambush")?"Burst magic":"Magic damage",items:["Boots of the Arcane","Scepter of Reverberation","Savant's Wrath","Insatiable Tome","Void Staff","Splendor"],spell:"Flash",arcana:"Magic penetration preset",source:"Archetype fallback"};
@@ -1245,7 +1245,7 @@ function flexRoleBaseline(h){
    source:"Editorial "+lane+" flex template • verify current patch and hero matchups"};
 }
 function offMetaBuildBaseline(h){
- const base=state.role==="Jungle"?flexRoleBaseline(h):genericBuild(h);
+ const base=state.role==="Jungle"?flexRoleBaseline(h):genericBuild(h,state.role);
  return {...base,label:"Off-meta archetype baseline",
    source:"Experimental "+state.role+" placement • archetype fallback only; not a verified lane build"};
 }
