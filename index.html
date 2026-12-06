@@ -282,6 +282,7 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
  .touch-draft-head-actions .btn{font-size:10px}
  .touch-pick-card,.touch-hero-card{padding:8px}
 }
+.offmeta-control{margin-top:11px;padding:11px 12px;border:1px solid #3b5d7b;border-radius:12px;background:#0a1727}.offmeta-control label{display:flex;align-items:center;gap:9px;margin:0;color:#fff;font-weight:800}.offmeta-control input{width:20px;height:20px;min-height:20px;accent-color:#68b5ff}.offmeta-note{font-size:11px;color:#aebfd4;line-height:1.4;margin:6px 0 0 29px}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="./icons/icon-180.png"/>
@@ -358,7 +359,7 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 <div><label>Account</label><select id="accountSelect"></select></div>
 <div><label>Your role</label><select id="roleSelect"><option>Clash Lane</option><option>Jungle</option><option>Mid Lane</option><option>Farm Lane</option><option>Roam</option></select></div>
 <div class="rankfield"><label>Rank environment</label><select id="rankSelect"><option>Gold</option><option>Platinum</option><option>Diamond</option><option>Master</option><option>Grandmaster</option></select></div>
-</div></div>
+</div><div class="offmeta-control"><label for="offMetaLaneMode"><input type="checkbox" id="offMetaLaneMode"/> <strong>Off-Meta Lane Mode</strong></label><div class="offmeta-note">Expand My Slot beyond primary and documented flex lanes. Select your intended lane above; all owned heroes become available. Nonstandard picks are clearly marked experimental, with low confidence and conservative archetype-based build previews. Your normal roster data is not changed.</div></div></div>
 <div class="blind-panel" id="blindPickPanel">
   <div class="blind-head"><div><div class="blind-title">Gold–Platinum Blind Pick Mode</div><div class="blind-copy">No bans and no tactical enemy draft to react to. Build your pick from your owned roster, assigned role, visible teammate choices/intentions, and solo-queue safety.</div></div><span class="blind-badge" id="blindRankBadge">Blind Pick</span></div>
   <div class="blind-grid"><div class="blind-cell"><strong>1. Role fit</strong><span>Only recommend owned heroes for your selected lane.</span></div><div class="blind-cell"><strong>2. Team repair</strong><span>Fill frontline, CC, engage, peel, or damage gaps teammates create.</span></div><div class="blind-cell"><strong>3. Solo safety</strong><span>Favor self-sufficient and forgiving blind picks when enemy information is unavailable.</span></div></div>
@@ -411,7 +412,7 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
   <div class="touch-draft-pager hidden" id="touchDraftPager"><button type="button" class="btn" id="touchDraftPrev">Previous</button><span id="touchDraftPageInfo">1 / 1</span><button type="button" class="btn" id="touchDraftNext">Next</button></div>
 </div>
 <div id="recommendations"><div class="muted">Recommendations update automatically as teammate selections change.</div></div><div class="source-note">Gold/Platinum Blind Pick intentionally ignores hidden enemy draft data. Diamond–Grandmaster uses direct matchup signals. Hero Power remains a capped comfort signal. Build previews are draft-aware heuristics and should be adapted to the actual match.</div></div>
-<div class="panel"><div class="section-title"><span>Explore every owned hero</span><span class="muted">Eligible for selected role</span></div>
+<div class="panel"><div class="section-title"><span>Explore every owned hero</span><span class="muted">Role eligibility · off-meta options when enabled</span></div>
 <label for="heroExplorer">Inspect any available owned hero, including those below the top five</label>
 <select id="heroExplorer"></select><div id="heroExplorerResult" class="source-note" aria-live="polite"></div></div>
 <div class="panel"><details><summary><strong>October 21, 2026 patch review</strong> · New hero and seven balance changes</summary>
@@ -496,9 +497,9 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
   </div>
   <div class="account-note" id="backupStatus">Automatic pre-migration and last-known-good snapshots are kept locally when possible.</div>
 </div></div></section>
-<div class="footer">v0.18.0 (review preview) • desktop web + iPhone PWA • manual Hero Power • $0.</div>
+<div class="footer">v0.18.1 (off-meta lane preview) • desktop web + Android / iPhone PWA • manual Hero Power • $0.</div>
 </div>
 
 <script src="./draft-safety.js?v=0180-dunshan"></script>
-<script src="./app.js?v=0180-dunshan"></script>
+<script src="./app.js?v=0181-offmeta"></script>
 </body></html>
