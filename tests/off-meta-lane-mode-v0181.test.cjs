@@ -22,7 +22,7 @@ const context={
 vm.createContext(context);
 vm.runInContext(safety,context);
 vm.runInContext(app.slice(0,bootstrap)+
- "\nglobalThis.testApi={HEROES,state,hero,heroPlaysLane,eligibleOwnedPool,recommendationPool,candidateTier,candidateStats,confidenceInfo,adaptiveBuild,isOffMetaPick,draftLaneLabel,pickType,snapshotWorkspace,DATA_SCHEMA_VERSION};",context);
+ "\nglobalThis.testApi={HEROES,state,hero,heroPlaysLane,eligibleOwnedPool,recommendationPool,candidateTier,candidateStats,scoreBreakdown,confidenceInfo,adaptiveBuild,isOffMetaPick,draftLaneLabel,pickType,snapshotWorkspace,DATA_SCHEMA_VERSION};",context);
 const a=context.testApi;
 a.state.active=a.state.accounts[0].id;
 a.state.accounts[0].owned=a.HEROES.map(h=>h.n);
