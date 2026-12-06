@@ -1,6 +1,6 @@
-/* v0.18.0 multi-game offline shell: draft safety and Oct 21 patch. */
-const CACHE="solo-draft-v0180-android-touch-pwa";
-const APP_SHELL=["./","./index.html","./draft-safety.js?v=0180-dunshan","./app.js?v=0180-dunshan","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
+/* v0.18.1 multi-game offline shell: Off-Meta Lane Mode. */
+const CACHE="solo-draft-v0181-offmeta-pwa";
+const APP_SHELL=["./","./index.html","./draft-safety.js?v=0180-dunshan","./app.js?v=0181-offmeta","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(APP_SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("hok-draft-")||k.startsWith("solo-draft-")).filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",event=>{
