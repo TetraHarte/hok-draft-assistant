@@ -1,6 +1,16 @@
-# HoK Solo Draft Assistant v0.18.0 — Conservative Draft Safety & Dunshan
+# HoK Solo Draft Assistant v0.18.1 — Off-Meta Lane Drafting
 
 Free browser-based Honor of Kings drafting tool for desktop, Android and iPhone PWA; Mobile Legends remains a separate, unchanged workspace.
+
+## v0.18.1 — Off-Meta Lane Mode (review branch)
+
+- Added an account-specific **Off-Meta Lane Mode** switch in the Draft section. The selected `Your role` remains the target lane; when enabled, My Slot can browse the entire owned roster, including heroes without documented eligibility for that lane.
+- Examples supported by the selector include Devara Mid, Arli Mid, Angela Farm, and Xiao Qiao Farm. These are user-selected experimental placements, **not** added to the roster's documented primary/secondary lane data.
+- Off-meta suggestions are labeled **Off-Meta · Experimental**, receive low confidence, use a conservative role-stat cap, and do not inherit the hero's primary-lane S/A tier unchanged. Matchup-lane comparisons use the selected target lane.
+- The touch picker gains native-lane filters and pagination while Off-Meta Mode is active, so the full owned roster remains reachable on Samsung as well as desktop.
+- Off-meta build previews use an archetype fallback and are explicitly marked unverified; they do not claim to be hero-specific optimized builds. Roam picks remain subject to the existing Roam safety gate.
+- The mode is stored in each account workspace. Existing accounts default to Off-Meta Mode off; account backups remain compatible. No roster lane records or saved-data schema version are changed.
+- The service-worker and app cache revisions advance to `v0.18.1`.
 
 ## Android / Samsung Galaxy PWA
 
