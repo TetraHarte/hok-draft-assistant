@@ -62,8 +62,8 @@ test("draft only offers owned Wang Wei when player is assigned Mid Lane",()=>{
  assert.equal(api.quickPool().some(x=>x.h.n==="Wang Wei"),false);
 });
 test("offline shell and version are updated together",()=>{
- assert.match(html,/v0\.18\.0/);
- assert.match(html,/app\.js\?v=0180-dunshan/);
- assert.match(sw,/solo-draft-v0180-android-touch-pwa/);
- assert.match(sw,/app\.js\?v=0180-dunshan/);
+ assert.match(html,/v0\.18\.1/);
+ assert.match(html,/app\.js\?v=0181-offmeta/);
+ assert.match(sw,/solo-draft-v0181-offmeta-pwa/);
+ assert.match(sw,/app\.js\?v=0181-offmeta/);
 });
