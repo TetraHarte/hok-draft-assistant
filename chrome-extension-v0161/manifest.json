@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "HoK Solo Draft Assistant",
+  "version": "0.18.1",
+  "description": "Honor of Kings draft assistant with off-meta lane mode, draft safety and a 120-hero multi-lane roster.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "downloads"
+  ],
+  "action": {
+    "default_title": "Open HoK Solo Draft Assistant"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
