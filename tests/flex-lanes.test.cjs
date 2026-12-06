@@ -111,8 +111,8 @@ test("Original Roam-specific templates and existing draft role filters are prese
 test("Saved-account schema and PWA cache version remain compatible",()=>{
  assert.match(app,/const DATA_SCHEMA_VERSION=161;/);
  assert.match(app,/const STORAGE="hokDraftAssistantV01";/);
- assert.match(html,/v0\.18\.0/);
- assert.match(html,/app\.js\?v=0180-dunshan/);
- assert.match(sw,/solo-draft-v0180-android-touch-pwa/);
- assert.match(sw,/app\.js\?v=0180-dunshan/);
+ assert.match(html,/v0\.18\.1 \(off-meta lane preview\)/);
+ assert.match(html,/app\.js\?v=0181-offmeta/);
+ assert.match(sw,/solo-draft-v0181-offmeta-pwa/);
+ assert.match(sw,/app\.js\?v=0181-offmeta/);
 });

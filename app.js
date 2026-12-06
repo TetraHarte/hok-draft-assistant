@@ -12,7 +12,7 @@ let extensionSyncState={state:"READY",updatedAt:Date.now(),message:"Ready"};
 const DEFAULT_OWNED=["Dun","Allain","Lian Po","Kaizer","Marco Polo","Hou Yi","Lady Sun","Angela","Daji","Wang Zhaojun","Lam","Zhang Fei","Biron","Sun Ce"];
 let state;
 try{state=JSON.parse(localStorage.getItem(STORAGE)||"null")}catch(e){state=null}
-if(!state||!Array.isArray(state.accounts)||!state.accounts.length)state={accounts:[{id:"main",name:"Main Account",owned:[...DEFAULT_OWNED]}],active:"main",role:"Clash Lane",rank:"Platinum",myPick:null,allies:[null,null,null,null,null],enemies:[null,null,null,null,null],bans:[null,null,null,null,null]};
+if(!state||!Array.isArray(state.accounts)||!state.accounts.length)state={accounts:[{id:"main",name:"Main Account",owned:[...DEFAULT_OWNED]}],active:"main",role:"Clash Lane",rank:"Platinum",myPick:null,offMetaLaneMode:false,allies:[null,null,null,null,null],enemies:[null,null,null,null,null],bans:[null,null,null,null,null]};
 if(!state.rank)state.rank="Platinum";
 for(const k of ["allies","enemies","bans"]){if(!Array.isArray(state[k])||state[k].length!==5)state[k]=[null,null,null,null,null];state[k]=state[k].map(x=>x==="Princess Frost"?"Wang Zhaojun":x)}
 for(const a of state.accounts){
@@ -23,14 +23,15 @@ for(const a of state.accounts){
   if(!Array.isArray(a.syncHistory))a.syncHistory=[];
   if(!a.workspace||typeof a.workspace!=="object"){
     const legacyActive=a.id===state.active;
-    a.workspace={rank:legacyActive?state.rank:"Platinum",role:legacyActive?(state.role||"Clash Lane"):"Clash Lane",myPick:legacyActive?(state.myPick||null):null,allies:legacyActive?[...state.allies]:[null,null,null,null,null],enemies:legacyActive?[...state.enemies]:[null,null,null,null,null],bans:legacyActive?[...state.bans]:[null,null,null,null,null]};
+    a.workspace={rank:legacyActive?state.rank:"Platinum",role:legacyActive?(state.role||"Clash Lane"):"Clash Lane",myPick:legacyActive?(state.myPick||null):null,allies:legacyActive?[...state.allies]:[null,null,null,null,null],enemies:legacyActive?[...state.enemies]:[null,null,null,null,null],bans:legacyActive?[...state.bans]:[null,null,null,null,null],offMetaLaneMode:legacyActive?!!state.offMetaLaneMode:false};
   }
   if(!["Gold","Platinum","Diamond","Master","Grandmaster"].includes(a.workspace.rank))a.workspace.rank="Platinum";
   if(!["Clash Lane","Jungle","Mid Lane","Farm Lane","Roam"].includes(a.workspace.role))a.workspace.role="Clash Lane";
+  if(typeof a.workspace.offMetaLaneMode!=="boolean")a.workspace.offMetaLaneMode=false;
   for(const k of ["allies","enemies","bans"]){if(!Array.isArray(a.workspace[k])||a.workspace[k].length!==5)a.workspace[k]=[null,null,null,null,null];}
   if(typeof a.workspace.myPick!=="string")a.workspace.myPick=null;
 }
-{const activeProfile=state.accounts.find(a=>a.id===state.active)||state.accounts[0];state.active=activeProfile.id;state.rank=activeProfile.workspace.rank;state.role=activeProfile.workspace.role;state.myPick=activeProfile.workspace.myPick||null;state.allies=[...activeProfile.workspace.allies];state.enemies=[...activeProfile.workspace.enemies];state.bans=[...activeProfile.workspace.bans];}
+{const activeProfile=state.accounts.find(a=>a.id===state.active)||state.accounts[0];state.active=activeProfile.id;state.rank=activeProfile.workspace.rank;state.role=activeProfile.workspace.role;state.myPick=activeProfile.workspace.myPick||null;state.offMetaLaneMode=!!activeProfile.workspace.offMetaLaneMode;state.allies=[...activeProfile.workspace.allies];state.enemies=[...activeProfile.workspace.enemies];state.bans=[...activeProfile.workspace.bans];}
 if(Number(state.schemaVersion||0)<DATA_SCHEMA_VERSION){
   try{localStorage.setItem(PRE_MIGRATION_KEY,JSON.stringify({savedAt:Date.now(),fromVersion:Number(state.schemaVersion||0),state}))}catch(e){}
   state.schemaVersion=DATA_SCHEMA_VERSION;
@@ -74,8 +75,8 @@ function applyUiScale(value){
   try{localStorage.setItem(UI_SCALE_KEY,v)}catch(e){}
 }
 const acct=()=>state.accounts.find(a=>a.id===state.active)||state.accounts[0];
-function snapshotWorkspace(){const a=acct();if(!a)return;a.workspace={rank:state.rank,role:state.role,myPick:state.myPick||null,allies:[...state.allies],enemies:[...state.enemies],bans:[...state.bans]}}
-function loadWorkspace(a){if(!a)return;if(typeof quickReset==="function")quickReset();const w=a.workspace||{};state.rank=w.rank||"Platinum";state.role=w.role||"Clash Lane";state.myPick=w.myPick||null;state.allies=Array.isArray(w.allies)?[...w.allies]:[null,null,null,null,null];state.enemies=Array.isArray(w.enemies)?[...w.enemies]:[null,null,null,null,null];state.bans=Array.isArray(w.bans)?[...w.bans]:[null,null,null,null,null];touchDraftMode="myPick";touchDraftTarget=null;touchDraftLane="All";touchDraftPage=0}
+function snapshotWorkspace(){const a=acct();if(!a)return;a.workspace={rank:state.rank,role:state.role,myPick:state.myPick||null,offMetaLaneMode:!!state.offMetaLaneMode,allies:[...state.allies],enemies:[...state.enemies],bans:[...state.bans]}}
+function loadWorkspace(a){if(!a)return;if(typeof quickReset==="function")quickReset();const w=a.workspace||{};state.rank=w.rank||"Platinum";state.role=w.role||"Clash Lane";state.myPick=w.myPick||null;state.offMetaLaneMode=!!w.offMetaLaneMode;state.allies=Array.isArray(w.allies)?[...w.allies]:[null,null,null,null,null];state.enemies=Array.isArray(w.enemies)?[...w.enemies]:[null,null,null,null,null];state.bans=Array.isArray(w.bans)?[...w.bans]:[null,null,null,null,null];touchDraftMode="myPick";touchDraftTarget=null;touchDraftLane="All";touchDraftPage=0}
 const save=()=>{snapshotWorkspace();try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){}};
 function pushDiag(type,message,extra={}){
   const a=acct?.(); if(!a)return;
@@ -601,15 +602,18 @@ const ROAM_BUILDS={
 };
 function isRoamFlex(h){return state.role==="Roam"&&Boolean(h&&ROAM_PROFILES[h.n])}
 function isNonRoamFlex(h){return !!h&&state.role!=="Roam"&&state.role!==h.lane&&heroPlaysLane(h,state.role)}
+function isOffMetaPick(h){return !!h&&!!state.offMetaLaneMode&&state.role!==h.lane&&!heroPlaysLane(h,state.role)}
+function isFlexibleDraftPick(h){return isNonRoamFlex(h)||isOffMetaPick(h)}
 function candidateTraits(h){return isRoamFlex(h)?ROAM_PROFILES[h.n].traits:traits(h)}
 function candidateStats(h){
   if(isRoamFlex(h))return ROAM_PROFILES[h.n].stats;
   const stats=baseStats(h);
-  return isNonRoamFlex(h)?[Math.min(stats[0],4),Math.min(stats[1],4),Math.min(stats[2],3)]:stats;
+  return isFlexibleDraftPick(h)?[Math.min(stats[0],4),Math.min(stats[1],4),Math.min(stats[2],3)]:stats;
 }
 function tierForLane(h,lane){
   if(lane==="Roam"&&ROAM_PROFILES[h?.n])return ROAM_PROFILES[h.n].tier;
   if(h&&lane!==h.lane&&heroPlaysLane(h,lane))return ["S","A"].includes(h.tier)?"B":h.tier;
+  if(h&&state.offMetaLaneMode&&lane===state.role&&!heroPlaysLane(h,lane))return ["S","A"].includes(h.tier)?"B":h.tier;
   return h?.tier;
 }
 function candidateTier(h){return tierForLane(h,state.role)}
@@ -618,6 +622,7 @@ function candidateFocus(h){return isRoamFlex(h)?ROAM_PROFILES[h.n].focus:null}
 function traits(h){const t=TYPE_TRAITS[h?.archetype]||[];return h?.n==="Dun"?[...new Set([...t,"engage"])]:t} function baseStats(h){return BASE[h?.archetype]||BASE.Flexible} function heroLanes(h){return h?[h.lane,...(h.secondaryLanes||[])]:[]}
 function heroPlaysLane(h,lane){return heroLanes(h).includes(lane)}
 function laneLabel(h){return heroLanes(h).join(" / ")}
+function draftLaneLabel(h){if(isOffMetaPick(h))return "OFF-META → "+state.role;if(isNonRoamFlex(h))return "FLEX → "+state.role;return laneLabel(h)}
 function searchable(h){return [h.n,...(h.aliases||[]),...heroLanes(h),h.archetype].join(" ").toLowerCase()}
 function displayName(h){if(!h)return "Unknown";if(h.n==="Wang Zhaojun")return "Princess Frost";if(h.n==="Gao Changgong")return "Prince of Lanling";if(h.n==="Ao'yin")return "Ao'yin / Loong";if(h.n==="Arli")return "Arli / Gongsun Li";return h.n}
 function setStatus(s){$("status").textContent=s}
@@ -1131,7 +1136,7 @@ function directCountersOf(name){const out=[];for(const [attacker,targets] of Obj
 function matchupInfo(h){
   if(isBlindRank())return{strong:[],danger:[],laneStrong:[],laneDanger:[],score:0,evidence:0};
   const enemies=state.enemies.filter(Boolean),strong=(STRONG_AGAINST[h.n]||[]).filter(n=>enemies.includes(n)),danger=directCountersOf(h.n).filter(n=>enemies.includes(n));
-  const candidateLane=heroPlaysLane(h,state.role)?state.role:h.lane;
+  const candidateLane=(heroPlaysLane(h,state.role)||isOffMetaPick(h))?state.role:h.lane;
   const laneStrong=strong.filter(n=>hero(n)?.lane===candidateLane),laneDanger=danger.filter(n=>hero(n)?.lane===candidateLane);
   const rankScale={Gold:.75,Platinum:.85,Diamond:1,Master:1.1,Grandmaster:1.2}[state.rank]||1;
   let raw=0;
@@ -1147,7 +1152,7 @@ function blindPickBonus(h){const enemies=isBlindRank()?0:state.enemies.filter(Bo
 function heroPowerComfort(h){
   const a=acct(),r=powerRecord(a,h.n),cur=Number(r?.current);
   if(!Number.isFinite(cur)||cur<=0)return{score:0,current:null,percentile:null,fresh:false,label:"No account power"};
-  const vals=a.owned.map(n=>hero(n)).filter(x=>x&&heroPlaysLane(x,heroPlaysLane(h,state.role)?state.role:h.lane)).map(x=>Number(powerRecord(a,x.n)?.current)).filter(v=>Number.isFinite(v)&&v>0).sort((x,y)=>x-y);
+  const vals=a.owned.map(n=>hero(n)).filter(x=>x&&(state.offMetaLaneMode||heroPlaysLane(x,heroPlaysLane(h,state.role)?state.role:h.lane))).map(x=>Number(powerRecord(a,x.n)?.current)).filter(v=>Number.isFinite(v)&&v>0).sort((x,y)=>x-y);
   let percentile=.5;
   if(vals.length>1){const below=vals.filter(v=>v<cur).length,equal=vals.filter(v=>v===cur).length;percentile=(below+Math.max(0,equal-1)/2)/(vals.length-1)}
   const fresh=!!a.lastCampSyncAt&&!syncIsStale(a);
@@ -1205,8 +1210,8 @@ const BUILD_OVERRIDES={
   "Umbrosa":{label:"Sustained fighter",items:["Boots of Fortitude","Axe of Torment","Deepfrost Siege","Spikemail","Overlord's Might","Pure Sky"],spell:"Flash",arcana:"Mutation • Hunt • Eagle Eye",source:"Curated S16 public build baseline"},
   "Chicha":{label:"Attack speed",items:["Twinblades of Destruction","Boots of Dexterity","Sparkforged Dagger","Doomsday","Spikemail","Daybreaker's Virtue"],spell:"Flash",arcana:"Attack-speed fighter preset",source:"Curated S16 public build baseline"}
 };
-function genericBuild(h){
-  const a=h.archetype.toLowerCase(),lane=h.lane;
+function genericBuild(h,targetLane=h.lane){
+  const a=h.archetype.toLowerCase(),lane=targetLane;
   if(a.includes("tank"))return{label:"Tank teamfight",items:["Boots of Fortitude","Blazing Cape","Ominous Premonition","Succubus Cloak","Frigid Charge","Sage's Sanctuary"],spell:lane==="Roam"?"Flash":"Execute",arcana:"Tank / durability preset",source:"Archetype fallback"};
   if(a.includes("support"))return{label:"Utility support",items:["Boots of Tranquility","Guardian - Radiance","Dawnlight","Ominous Premonition","Succubus Cloak","Frigid Charge"],spell:"Flash",arcana:"Support / cooldown preset",source:"Archetype fallback"};
   if(a.includes("mage"))return{label:a.includes("ambush")?"Burst magic":"Magic damage",items:["Boots of the Arcane","Scepter of Reverberation","Savant's Wrath","Insatiable Tome","Void Staff","Splendor"],spell:"Flash",arcana:"Magic penetration preset",source:"Archetype fallback"};
@@ -1239,6 +1244,11 @@ function flexRoleBaseline(h){
  return {label:"Flex lane provisional",items,spell,arcana:"Provisional flex Arcana — adjust to hero",
    source:"Editorial "+lane+" flex template • verify current patch and hero matchups"};
 }
+function offMetaBuildBaseline(h){
+ const base=state.role==="Jungle"?flexRoleBaseline(h):genericBuild(h,state.role);
+ return {...base,label:"Off-meta archetype baseline",
+   source:"Experimental "+state.role+" placement • archetype fallback only; not a verified lane build"};
+}
 function enemyBuildSignals(){
   if(isBlindRank())return{blind:true,frontline:false,sustain:false,dive:false,cc:false};
   const p=enemyProfile();return{blind:false,frontline:p.includes("Heavy frontline"),sustain:p.includes("High sustain"),dive:p.includes("Heavy dive"),cc:p.includes("Heavy CC")};
@@ -1246,7 +1256,7 @@ function enemyBuildSignals(){
 function swapOne(items,from,to){const x=[...items],i=x.indexOf(from);if(i>=0)x[i]=to;else if(!x.includes(to))x[x.length-1]=to;return x}
 function adaptiveBuild(h){
   if(isRoamFlex(h))return adaptiveFlexRoamBuild(h);
-  const base=structuredClone(isNonRoamFlex(h)?flexRoleBaseline(h):(BUILD_OVERRIDES[h.n]||genericBuild(h))),sig=enemyBuildSignals(),variants=[];
+  const base=structuredClone(isOffMetaPick(h)?offMetaBuildBaseline(h):isNonRoamFlex(h)?flexRoleBaseline(h):(BUILD_OVERRIDES[h.n]||genericBuild(h))),sig=enemyBuildSignals(),variants=[];
   const safe={...base,label:sig.blind?"Safe blind":"Standard",items:[...base.items]};
   variants.push({name:"Standard",items:[...safe.items],why:"Balanced baseline when no specific enemy itemization pressure is confirmed."});
   let chosen={...safe,why:sig.blind?"Enemy draft is hidden. Start with the safe core and adapt after loading in.":"The current draft does not force a stronger build pivot."};
@@ -1271,7 +1281,7 @@ function renderBuildPreview(h){
   const b=adaptiveBuild(h);
   const items=b.items.slice(0,6).map((it,i)=>`<div class="item-card ${ITEM_KIND[it]||""}"><div class="item-icon">${esc(itemInitials(it))}</div><div class="item-name">${esc(it)}</div><div class="item-num">${i+1}</div></div>`).join("");
   const vars=b.variants.map((v,i)=>`<div class="variant-card ${i===0&&b.label==="Standard"?"recommended":v.name===b.label?"recommended":""}"><strong>${esc(v.name)}</strong><span>${esc(v.why)}</span></div>`).join("");
-  return `<div class="build-preview"><div class="build-head"><div class="build-title">${isRoamFlex(h)?"Roam-Specific Build Preview":isNonRoamFlex(h)?"Provisional Flex Build Preview":"Adaptive Build Preview"}</div><span class="build-badge">${esc(b.label)}</span></div><div class="item-strip">${items}</div><div class="build-reason">${esc(b.why)} <span class="muted">• ${esc(b.source)}</span></div>${isRoamFlex(h)?`<div class="hero-meta">Start with basic roaming-income gear. Slot 1 shows its eventual upgraded item, not the first full-price purchase.</div>`:isNonRoamFlex(h)?`<div class="hero-meta">Flex build is an unverified starting template, not a hero-specific recommendation. Jungle: buy the basic jungle component first.</div>`:""}<div class="build-swaps">${b.swaps.map(x=>`<span class="swap-chip">${esc(x)}</span>`).join("")}</div><details class="build-details"><summary>Show alternatives, spell & Arcana</summary><div class="build-variants">${vars}</div><div class="hero-meta" style="margin-top:7px">Spell: ${esc(b.spell)} • Arcana: ${esc(b.arcana)}</div></details></div>`;
+  return `<div class="build-preview"><div class="build-head"><div class="build-title">${isRoamFlex(h)?"Roam-Specific Build Preview":isOffMetaPick(h)?"Experimental Off-Meta Build Preview":isNonRoamFlex(h)?"Provisional Flex Build Preview":"Adaptive Build Preview"}</div><span class="build-badge">${esc(b.label)}</span></div><div class="item-strip">${items}</div><div class="build-reason">${esc(b.why)} <span class="muted">• ${esc(b.source)}</span></div>${isRoamFlex(h)?`<div class="hero-meta">Start with basic roaming-income gear. Slot 1 shows its eventual upgraded item, not the first full-price purchase.</div>`:isOffMetaPick(h)?`<div class="hero-meta">Experimental placement: this is an archetype fallback, not a tested build for ${esc(state.role)}. Confirm items and spell in-game.</div>`:isNonRoamFlex(h)?`<div class="hero-meta">Flex build is an unverified starting template, not a hero-specific recommendation. Jungle: buy the basic jungle component first.</div>`:""}<div class="build-swaps">${b.swaps.map(x=>`<span class="swap-chip">${esc(x)}</span>`).join("")}</div><details class="build-details"><summary>Show alternatives, spell & Arcana</summary><div class="build-variants">${vars}</div><div class="hero-meta" style="margin-top:7px">Spell: ${esc(b.spell)} • Arcana: ${esc(b.arcana)}</div></details></div>`;
 }
 function scoreBreakdown(h){const [solo,carry,ease]=candidateStats(h),w=RANK_WEIGHT[state.rank],issues=allyIssues(),enemy=enemyProfile(),match=matchupInfo(h),syn=synergyInfo(h),comfort=heroPowerComfort(h);const soloPart=solo*w.solo+carry*w.carry+ease*w.ease;const known=visibleAllies().filter(Boolean).length;
 const repairTrust=isBlindRank()?(known<3?0:known===3?.55:1):1;
@@ -1303,7 +1313,7 @@ function safetyFor(h){
 function eligibleOwnedPool(){
   const owned=new Set(acct().owned);
   const blocked=new Set([...(isBlindRank()?visibleAllies():[...state.allies,...state.enemies,...state.bans]),state.myPick].filter(Boolean));
-  return HEROES.filter(h=>owned.has(h.n)&&heroPlaysLane(h,state.role)&&!blocked.has(h.n))
+  return HEROES.filter(h=>owned.has(h.n)&&(heroPlaysLane(h,state.role)||state.offMetaLaneMode)&&!blocked.has(h.n))
     .map(h=>({h,b:scoreBreakdown(h),safety:safetyFor(h)}))
     .sort((a,b)=>b.b.total-a.b.total);
 }
@@ -1341,9 +1351,9 @@ function renderHeroExplorer(){
   select.value=exploreHeroName;
   const x=all.find(a=>a.h.n===exploreHeroName);
   const v=x.safety,score=Math.round(x.b.total);
-  const verdict=state.role==="Roam"?(v.status==="frontline"?"Standard frontline evaluation":v.status==="rejected"?"REJECTED — composition not supported":v.status==="conditional"?"CONDITIONAL — enemy information incomplete":v.status==="insufficient"?"INSUFFICIENT — more teammates needed":v.status==="manual-review"?"MANUAL REVIEW — teammate flex lane unconfirmed":v.status==="recommended"?"DRAFT-COMPATIBLE — no guarantee":v.status==="ally-compatible"?"ALLY-COMPATIBLE — enemies hidden":"Not assessed"):"No Roam safety gate required";
+  const verdict=isOffMetaPick(x.h)?"EXPERIMENTAL OFF-META PLACEMENT — lane performance is unverified":state.role==="Roam"?(v.status==="frontline"?"Standard frontline evaluation":v.status==="rejected"?"REJECTED — composition not supported":v.status==="conditional"?"CONDITIONAL — enemy information incomplete":v.status==="insufficient"?"INSUFFICIENT — more teammates needed":v.status==="manual-review"?"MANUAL REVIEW — teammate flex lane unconfirmed":v.status==="recommended"?"DRAFT-COMPATIBLE — no guarantee":v.status==="ally-compatible"?"ALLY-COMPATIBLE — enemies hidden":"Not assessed"):"No Roam safety gate required";
   const reasons=v.reasons?.length?v.reasons.join(" "):"This hero is eligible for the selected lane.";
-  root.innerHTML='<strong>'+esc(displayName(x.h))+'</strong> · '+esc(laneLabel(x.h))+' · Draft score '+score+
+  root.innerHTML='<strong>'+esc(displayName(x.h))+'</strong> · '+esc(draftLaneLabel(x.h))+' · Draft score '+score+
     '<div class="recommendation-label">'+esc(verdict)+'</div><div class="muted">'+esc(reasons)+'</div>'+
     (x.safety.status!=="frontline"&&state.role==="Roam"?'<div class="muted">Draft suitability is advisory, not a win-rate guarantee. Teammate lanes are inferred, not confirmed.</div>':"")+
     patchNotice(x.h);
@@ -1410,18 +1420,18 @@ function quickAddAlly(name){
  state.allies[i]=name;picker={group:"allies",index:Math.min(3,i+1)};$("quickAllyInput").value="";$("quickAllyMatches").innerHTML="";
  save();renderSlots();refreshSlotEntry();liveAnalyze();setStatus(displayName(hero(name))+" recorded as teammate "+(i+1));
 }
-function confidenceInfo(h,b){const allies=visibleAllies().filter(Boolean).length,enemies=isBlindRank()?0:state.enemies.filter(Boolean).length,total=allies+enemies;let level="Low",why=isBlindRank()?"Limited teammate information":"Sparse draft information";if(isBlindRank()){if(allies>=3){level="High";why="Most teammate choices visible"}else if(allies>=1){level="Medium";why="Partial teammate composition"}}else if((b.match.evidence>=1&&total>=4)||total>=7){level="High";why=b.match.evidence?"Direct matchup evidence + developed draft":"Developed team compositions"}else if(total>=3||b.match.evidence>=1){level="Medium";why=b.match.evidence?"Some direct matchup evidence":"Partial composition information"}if(isNonRoamFlex(h)){if(level==="High")level="Medium";why="Flex-role matchups and scoring are provisional"}if(state.role==="Roam"&&!candidateTraits(h).includes("frontline")){
+function confidenceInfo(h,b){const allies=visibleAllies().filter(Boolean).length,enemies=isBlindRank()?0:state.enemies.filter(Boolean).length,total=allies+enemies;let level="Low",why=isBlindRank()?"Limited teammate information":"Sparse draft information";if(isBlindRank()){if(allies>=3){level="High";why="Most teammate choices visible"}else if(allies>=1){level="Medium";why="Partial teammate composition"}}else if((b.match.evidence>=1&&total>=4)||total>=7){level="High";why=b.match.evidence?"Direct matchup evidence + developed draft":"Developed team compositions"}else if(total>=3||b.match.evidence>=1){level="Medium";why=b.match.evidence?"Some direct matchup evidence":"Partial composition information"}if(isOffMetaPick(h)){level="Low";why="Off-meta lane evidence and role-specific performance are unverified"}else if(isNonRoamFlex(h)){if(level==="High")level="Medium";why="Flex-role matchups and scoring are provisional"}if(state.role==="Roam"&&!candidateTraits(h).includes("frontline")&&!isOffMetaPick(h)){
  const v=safetyFor(h);
  if(["recommended","ally-compatible"].includes(v.status)){level="Medium";why=v.status==="ally-compatible"?"Allied structure fits; enemy champions are hidden":"Draft structure and visible enemy threats screened"}
  else{level="Low";why="Draft coverage, enemy information or counter-risk requires review"}
 }return{level,why,cls:level.toLowerCase()}}
-function pickType(h,b){if(state.role==="Roam"){const v=safetyFor(h);if(v.status==="recommended")return{label:"Draft-compatible",cls:"synergy"};if(v.status==="ally-compatible")return{label:"Ally fit; enemy hidden",cls:"synergy"};if(v.status!=="frontline")return{label:"Conditional — review",cls:"risk"}}const [solo,carry,ease]=candidateStats(h);if(isBlindRank()){if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced blind pick",cls:"safe"}}if(b.match.laneDanger.length)return{label:"Risky countered pick",cls:"risk"};if(b.match.laneStrong.length||b.match.strong.length>=2)return{label:"Counterpick",cls:"counter"};if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(state.enemies.filter(Boolean).length<=1&&solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced pick",cls:"safe"}}
-function reason(h,b){const tr=candidateTraits(h),issues=allyIssues(),enemy=enemyProfile(),bits=[],stats=candidateStats(h),solo=stats[0],carry=stats[1],m=b||scoreBreakdown(h);if(isNonRoamFlex(h))bits.push("documented "+state.role+" flex; provisional off-role strength");if(m.comfort?.score>=7)bits.push("strong account comfort at "+formatPower(m.comfort.current)+" Hero Power");else if(m.comfort?.score>=4)bits.push("account familiarity boost from "+formatPower(m.comfort.current)+" Hero Power");if(isBlindRank()&&solo>=4)bits.push("safe blind-pick profile");if(m.match.laneStrong.length)bits.push("lane matchup edge into "+m.match.laneStrong.slice(0,2).map(n=>displayName(hero(n))).join(" + "));else if(m.match.strong.length)bits.push("direct matchup edge into "+m.match.strong.slice(0,2).map(n=>displayName(hero(n))).join(" + "));if(m.syn.explicit.length)bits.push("documented synergy with "+m.syn.explicit.slice(0,2).map(n=>displayName(hero(n))).join(" + "));if(solo>=5)bits.push("high solo-queue independence");else if(solo>=4)bits.push("reliable without coordinated teammates");if(issues.includes("No frontline")&&tr.includes("frontline"))bits.push("repairs your frontline");if(issues.includes("Low crowd control")&&tr.includes("cc"))bits.push("adds needed CC");if(issues.includes("No reliable engage")&&tr.includes("engage"))bits.push("adds initiation");if(issues.includes("Backline lacks peel")&&tr.includes("peel"))bits.push("protects your backline");if(enemy.includes("Heavy dive")&&(tr.includes("frontline")||tr.includes("peel")||tr.includes("cc")))bits.push("better into enemy dive");if(carry>=5)bits.push("high carry ceiling");if(isRoamFlex(h))bits.push("Roam role: "+candidateFocus(h).toLowerCase());else if(h.tier==="S"||h.tier==="A")bits.push(h.tier+"-tier meta baseline");return(bits.slice(0,3).join("; ")||"solid role fit for this draft")+"."}
+function pickType(h,b){if(isOffMetaPick(h))return{label:"Off-Meta · Experimental",cls:"risk"};if(state.role==="Roam"){const v=safetyFor(h);if(v.status==="recommended")return{label:"Draft-compatible",cls:"synergy"};if(v.status==="ally-compatible")return{label:"Ally fit; enemy hidden",cls:"synergy"};if(v.status!=="frontline")return{label:"Conditional — review",cls:"risk"}}const [solo,carry,ease]=candidateStats(h);if(isBlindRank()){if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced blind pick",cls:"safe"}}if(b.match.laneDanger.length)return{label:"Risky countered pick",cls:"risk"};if(b.match.laneStrong.length||b.match.strong.length>=2)return{label:"Counterpick",cls:"counter"};if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(state.enemies.filter(Boolean).length<=1&&solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced pick",cls:"safe"}}
+function reason(h,b){const tr=candidateTraits(h),issues=allyIssues(),enemy=enemyProfile(),bits=[],stats=candidateStats(h),solo=stats[0],carry=stats[1],m=b||scoreBreakdown(h);if(isOffMetaPick(h))bits.push("experimental off-meta placement in "+state.role+"; lane performance is unverified");else if(isNonRoamFlex(h))bits.push("documented "+state.role+" flex; provisional off-role strength");if(m.comfort?.score>=7)bits.push("strong account comfort at "+formatPower(m.comfort.current)+" Hero Power");else if(m.comfort?.score>=4)bits.push("account familiarity boost from "+formatPower(m.comfort.current)+" Hero Power");if(isBlindRank()&&solo>=4)bits.push("safe blind-pick profile");if(m.match.laneStrong.length)bits.push("lane matchup edge into "+m.match.laneStrong.slice(0,2).map(n=>displayName(hero(n))).join(" + "));else if(m.match.strong.length)bits.push("direct matchup edge into "+m.match.strong.slice(0,2).map(n=>displayName(hero(n))).join(" + "));if(m.syn.explicit.length)bits.push("documented synergy with "+m.syn.explicit.slice(0,2).map(n=>displayName(hero(n))).join(" + "));if(solo>=5)bits.push("high solo-queue independence");else if(solo>=4)bits.push("reliable without coordinated teammates");if(issues.includes("No frontline")&&tr.includes("frontline"))bits.push("repairs your frontline");if(issues.includes("Low crowd control")&&tr.includes("cc"))bits.push("adds needed CC");if(issues.includes("No reliable engage")&&tr.includes("engage"))bits.push("adds initiation");if(issues.includes("Backline lacks peel")&&tr.includes("peel"))bits.push("protects your backline");if(enemy.includes("Heavy dive")&&(tr.includes("frontline")||tr.includes("peel")||tr.includes("cc")))bits.push("better into enemy dive");if(carry>=5)bits.push("high carry ceiling");if(isRoamFlex(h))bits.push("Roam role: "+candidateFocus(h).toLowerCase());else if(isOffMetaPick(h))bits.push("primary-lane tier does not establish off-meta strength");else if(h.tier==="S"||h.tier==="A")bits.push(h.tier+"-tier meta baseline");return(bits.slice(0,3).join("; ")||"solid role fit for this draft")+"."}
 function detailTags(h,b){let html="";if(b.match.strong.length)html+=`<div class="recommendation-label">Direct matchup edges</div><div class="tags">${b.match.strong.map(n=>`<span class="tag match-good">✓ ${esc(displayName(hero(n)))}</span>`).join("")}</div>`;if(b.match.danger.length)html+=`<div class="recommendation-label">Enemy threats to this pick</div><div class="tags">${b.match.danger.map(n=>`<span class="tag match-bad">⚠ ${esc(displayName(hero(n)))}</span>`).join("")}</div>`;if(b.syn.explicit.length||b.syn.labels.length)html+=`<div class="recommendation-label">Synergy</div><div class="tags">${b.syn.explicit.map(n=>`<span class="tag syn-good">★ ${esc(displayName(hero(n)))}</span>`).join("")}${b.syn.labels.map(n=>`<span class="tag syn-good">+ ${esc(n)}</span>`).join("")}</div>`;if(b.comfort?.current!=null)html+=`<div class="recommendation-label">Your account</div><div class="tags"><span class="tag ${b.comfort.score>=7?"comfort-good":"comfort-mid"}">◆ ${formatPower(b.comfort.current)} Hero Power • +${Math.round(b.comfortPart)} comfort</span></div>`;if(b.match.laneDanger.length)html+=`<div class="warning-line">Lane warning: ${b.match.laneDanger.map(n=>esc(displayName(hero(n)))).join(" + ")} has direct evidence into this pick.</div>`;return html}
 function draftPlan(){const issues=allyIssues(),enemy=enemyProfile(),allies=visibleAllies().filter(Boolean).length,enemies=isBlindRank()?0:state.enemies.filter(Boolean).length;const priority=issues.length?issues.slice(0,2).join(" + "):"No urgent team repair";const threat=isBlindRank()?"Hidden in blind pick":(enemy.length?enemy.slice(0,2).join(" + "):"Enemy draft still unclear");let info=isBlindRank()?"Blind selection":"Early draft";if(!isBlindRank()){if(allies+enemies>=7)info="Late draft";else if(allies+enemies>=4)info="Mid draft"}return{priority,threat,info,allies,enemies}}
 function renderDraftSummary(){
  const p=draftPlan(),third=isBlindRank()?p.allies+" of 4 teammate choices entered":p.allies+" ally / "+p.enemies+" enemy picks entered";
- const picked=state.myPick?esc(displayName(hero(state.myPick)))+" · "+esc(laneLabel(hero(state.myPick))):"Not selected";
+ const picked=state.myPick?esc(displayName(hero(state.myPick)))+" · "+esc(draftLaneLabel(hero(state.myPick))):"Not selected";
  $("draftSummary").innerHTML='<div class="draft-summary"><div class="draft-summary-title">'+(isBlindRank()?"Blind-pick plan":"Draft plan")+'</div><div class="draft-summary-grid"><div class="summary-cell"><strong>'+esc(p.priority)+'</strong><span>ally priority</span></div><div class="summary-cell"><strong>'+esc(p.threat)+'</strong><span>'+(isBlindRank()?"enemy information":"enemy read")+'</span></div><div class="summary-cell"><strong>'+esc(p.info)+'</strong><span>'+esc(third)+'</span></div></div><div class="draft-summary-my-pick"><strong>My slot:</strong> '+picked+'</div></div>';
 }
 const TOUCH_DRAFT_LANES=["All","Clash Lane","Jungle","Mid Lane","Farm Lane","Roam"];
@@ -1434,11 +1444,26 @@ function renderTouchDraftPanel(){
  const filters=$("touchDraftFilters"),cards=$("touchDraftCards"),pager=$("touchDraftPager"),prev=$("touchDraftPrev"),next=$("touchDraftNext"),pageInfo=$("touchDraftPageInfo");
  const clear=$("clearMyPick");if(clear)clear.hidden=!state.myPick;
  if(touchDraftMode==="myPick"){
-  filters.classList.add("hidden");pager.classList.add("hidden");
   const pool=recommendationPool(),cap=urgencyLevel()==="emergency"?1:urgencyLevel()==="commit"?3:5;
-  cards.innerHTML=pool.slice(0,cap).map((x,i)=>{const h=x.h,b=x.b,type=pickType(h,b),conf=confidenceInfo(h,b);return '<button type="button" class="touch-pick-card '+(i===0?"touch-pick-best":"")+'" data-touch-pick="'+esc(h.n)+'"><span class="touch-pick-top"><b>#'+(i+1)+' · '+esc(type.label)+'</b><b>'+Math.round(b.total)+'</b></span><strong>'+esc(displayName(h))+'</strong><span class="touch-pick-meta">'+esc(laneLabel(h))+' · '+esc(h.archetype)+'</span><span class="touch-pick-foot">'+esc(conf.level)+' confidence · Tap to set as My Slot</span></button>'}).join("")||'<div class="touch-draft-empty">No unselected owned recommendations are available for this role. Check your roster or clear My Slot.</div>';
+  let list=pool;
+  if(state.offMetaLaneMode){
+   filters.classList.remove("hidden");
+   filters.innerHTML=TOUCH_DRAFT_LANES.map(l=>'<button type="button" class="btn touch-lane-filter '+(touchDraftLane===l?"active":"")+'" data-touch-lane="'+esc(l)+'">'+(l==="All"?"All owned":esc(l.replace(" Lane","")))+'</button>').join("");
+   if(touchDraftLane!=="All")list=list.filter(x=>x.h.lane===touchDraftLane);
+   const pages=Math.max(1,Math.ceil(list.length/TOUCH_PAGE_SIZE));touchDraftPage=Math.max(0,Math.min(touchDraftPage,pages-1));
+   const shown=list.slice(touchDraftPage*TOUCH_PAGE_SIZE,(touchDraftPage+1)*TOUCH_PAGE_SIZE);
+   pager.classList.toggle("hidden",pages<=1);pageInfo.textContent=(touchDraftPage+1)+" / "+pages;
+   prev.disabled=touchDraftPage<=0;next.disabled=touchDraftPage>=pages-1;
+   cards.innerHTML=shown.map((x,i)=>{const h=x.h,b=x.b,type=pickType(h,b),conf=confidenceInfo(h,b);return '<button type="button" class="touch-pick-card '+(i===0&&touchDraftPage===0?"touch-pick-best":"")+'" data-touch-pick="'+esc(h.n)+'"><span class="touch-pick-top"><b>'+esc(type.label)+'</b><b>'+Math.round(b.total)+'</b></span><strong>'+esc(displayName(h))+'</strong><span class="touch-pick-meta">'+esc(draftLaneLabel(h))+' · '+esc(h.archetype)+'</span><span class="touch-pick-foot">'+esc(conf.level)+' confidence · Tap to set as My Slot</span></button>'}).join("")||'<div class="touch-draft-empty">No owned heroes match this native-lane filter.</div>';
+  }else{
+   filters.classList.add("hidden");pager.classList.add("hidden");
+   cards.innerHTML=pool.slice(0,cap).map((x,i)=>{const h=x.h,b=x.b,type=pickType(h,b),conf=confidenceInfo(h,b);return '<button type="button" class="touch-pick-card '+(i===0?"touch-pick-best":"")+'" data-touch-pick="'+esc(h.n)+'"><span class="touch-pick-top"><b>#'+(i+1)+' · '+esc(type.label)+'</b><b>'+Math.round(b.total)+'</b></span><strong>'+esc(displayName(h))+'</strong><span class="touch-pick-meta">'+esc(draftLaneLabel(h))+' · '+esc(h.archetype)+'</span><span class="touch-pick-foot">'+esc(conf.level)+' confidence · Tap to set as My Slot</span></button>'}).join("")||'<div class="touch-draft-empty">No unselected owned recommendations are available for this role. Check your roster or clear My Slot.</div>';
+  }
   $("touchDraftTarget").textContent=state.myPick?"Current: "+displayName(hero(state.myPick)):"Choose your hero";
-  $("touchDraftHint").textContent=state.myPick?"Your selected hero is saved to this account. Tap another recommendation to change it.":"Ranked suggestions from your owned heroes. Tap a card to set your own pick; no typing required.";
+  $("touchDraftHint").textContent=state.offMetaLaneMode
+   ?"Off-Meta Mode: browse your full owned roster by native lane. Picks outside their documented lanes are marked experimental and scored conservatively."
+   :state.myPick?"Your selected hero is saved to this account. Tap another recommendation to change it."
+   :"Ranked suggestions from your owned heroes. Tap a card to set your own pick; no typing required.";
   return;
  }
  const group=touchDraftMode;
@@ -1460,7 +1485,7 @@ function renderTouchDraftPanel(){
 function touchSelectHero(name){
  const h=hero(name);if(!h)return;
  if(touchDraftMode==="myPick"){
-  if(!acct().owned.includes(h.n)||!heroPlaysLane(h,state.role)){setStatus("My Slot only accepts an owned hero for "+state.role+".");return}
+  if(!acct().owned.includes(h.n)||(!heroPlaysLane(h,state.role)&&!state.offMetaLaneMode)){setStatus("My Slot only accepts owned heroes eligible for "+state.role+" unless Off-Meta Lane Mode is enabled.");return}
   state.myPick=h.n;save();liveAnalyze();setStatus(displayName(h)+" saved as your pick.");return;
  }
  const group=touchDraftMode;if(!["allies","enemies","bans"].includes(group)||(isBlindRank()&&group!=="allies"))return;
@@ -1473,13 +1498,13 @@ function analyze(silent=false){const issues=allyIssues(),enemy=enemyProfile(),fu
 if(state.role==="Roam"&&pool.length>=3&&visibleAllies().filter(Boolean).length===4){
   const alt=full.find(x=>["recommended","ally-compatible","conditional"].includes(x.safety.status)&&!candidateTraits(x.h).includes("frontline")&&!pool.some(p=>p.h.n===x.h.n));
   if(alt&&alt.b.total>=pool[pool.length-1].b.total-20)pool=[...pool.slice(0,-1),alt];
-}let issueHtml="";const urgency=urgencyLevel();if(!isBlindRank()&&urgency==="emergency")issueHtml+=`<div class="urgent-banner">${timerRemaining}s left — emergency view: showing only the highest-ranked owned pick for ${esc(state.role)}.</div>`;else if(!isBlindRank()&&urgency==="commit")issueHtml+=`<div class="commit-banner">${timerRemaining}s left — commit view: shortlist reduced to the top 3.</div>`;if(isBlindRank())issueHtml+=`<div class="ok">${esc(state.rank)} Blind Pick: hidden enemies ignored. ${visibleAllies().filter(Boolean).length}/4 teammates known.</div>`;issueHtml+=issues.length?`<div class="issues">${issues.map(x=>`<span class="issue">${esc(isBlindRank()&&visibleAllies().filter(Boolean).length<4?"Potential: "+x:x)}</span>`).join("")}</div>`:`<div class="ok">No critical ally composition problem detected.</div>`;
+}let issueHtml=state.offMetaLaneMode?'<div class="warning-line">OFF-META LANE MODE is active. Nonstandard placements are experimental; lane-specific performance and optimal builds are not verified.</div>':"";const urgency=urgencyLevel();if(!isBlindRank()&&urgency==="emergency")issueHtml+=`<div class="urgent-banner">${timerRemaining}s left — emergency view: showing only the highest-ranked owned pick for ${esc(state.role)}.</div>`;else if(!isBlindRank()&&urgency==="commit")issueHtml+=`<div class="commit-banner">${timerRemaining}s left — commit view: shortlist reduced to the top 3.</div>`;if(isBlindRank())issueHtml+=`<div class="ok">${esc(state.rank)} Blind Pick: hidden enemies ignored. ${visibleAllies().filter(Boolean).length}/4 teammates known.</div>`;issueHtml+=issues.length?`<div class="issues">${issues.map(x=>`<span class="issue">${esc(isBlindRank()&&visibleAllies().filter(Boolean).length<4?"Potential: "+x:x)}</span>`).join("")}</div>`:`<div class="ok">No critical ally composition problem detected.</div>`;
 if(state.role==="Roam"){
  const roles=alliedLaneCoverage();
  if(roles.status!=="primary"&&roles.status!=="incomplete")issueHtml+='<div class="warning-line">Roam lane coverage: '+esc(roles.reason)+'</div>';
  else if(roles.status==="primary")issueHtml+='<div class="muted">Roam lane coverage: Four distinct primary lanes are possible; assigned roles still need confirmation.</div>';
 }
-if(!isBlindRank()&&enemy.length)issueHtml+=`<div class="issues">${enemy.map(x=>`<span class="issue enemyissue">Enemy: ${esc(x)}</span>`).join("")}</div>`;if(!isBlindRank()){const directEnemies=state.enemies.filter(Boolean).filter(n=>directCountersOf(n).length||(STRONG_AGAINST[n]||[]).length);if(state.enemies.some(Boolean)&&!directEnemies.length)issueHtml+=`<div class="muted" style="margin-bottom:8px">No direct matchup record found for the entered enemy heroes; using composition logic.</div>`}$("teamIssues").innerHTML=issueHtml;renderDraftSummary();$("recommendations").innerHTML=pool.length?pool.map((x,i)=>{const h=x.h,b=x.b,tr=candidateTraits(h),type=pickType(h,b),conf=confidenceInfo(h,b);return `<div class="rec"><div class="rec-head"><div><span class="rank">#${i+1}</span> <strong>${esc(displayName(h))}</strong> <span class="pill tier${candidateTier(h)}">${candidateTier(h)}${isRoamFlex(h)?" Roam fit":isNonRoamFlex(h)?" Flex":""}</span><span class="pick-badge ${type.cls}">${esc(type.label)}</span></div><div><span class="confidence ${conf.cls}">${conf.level} confidence</span> <span class="score">${Math.round(b.total)}</span></div></div><div class="reason">${esc(reason(h,b))}</div><div class="breakdown"><div class="metric"><strong>${Math.round(b.soloPart+b.blindPart)}</strong><span>Solo/Carry</span></div><div class="metric"><strong>${Math.round(b.repairPart)}</strong><span>Team Repair</span></div><div class="metric"><strong>${isBlindRank()?"N/A":((b.match.score>=0?"+":"")+Math.round(b.match.score))}</strong><span>${isBlindRank()?"Enemy Hidden":"Matchup"}</span></div><div class="metric"><strong>+${Math.round(b.syn.score)}</strong><span>Synergy</span></div><div class="metric"><strong>${b.comfort.current!=null?"+"+Math.round(b.comfortPart):"—"}</strong><span>Account Power</span></div></div>${detailTags(h,b)}${safetyNotice(h)}${patchNotice(h)}${i<3?renderBuildPreview(h):""}<div class="tags">${tr.slice(0,5).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div><div class="statline"><span>${esc(laneLabel(h))} • ${esc(h.archetype)}</span><span>${esc(conf.why)}${isBlindRank()?" • blind-pick model":" • "+DIRECT_MATCHUP_EDGE_COUNT+" direct signals"}</span></div></div>`}).join(""):`<div class="muted">No available owned heroes are available for ${esc(state.role)}. Add heroes under Roster or change role.</div>`;renderQuickDecision();renderHeroExplorer();renderTouchDraftPanel();if(!silent)setStatus(isBlindRank()?"Blind-pick recommendations analyzed from your roster and teammate composition.":"Draft analyzed with confidence-aware counters, synergy, and draft repair.")}
+if(!isBlindRank()&&enemy.length)issueHtml+=`<div class="issues">${enemy.map(x=>`<span class="issue enemyissue">Enemy: ${esc(x)}</span>`).join("")}</div>`;if(!isBlindRank()){const directEnemies=state.enemies.filter(Boolean).filter(n=>directCountersOf(n).length||(STRONG_AGAINST[n]||[]).length);if(state.enemies.some(Boolean)&&!directEnemies.length)issueHtml+=`<div class="muted" style="margin-bottom:8px">No direct matchup record found for the entered enemy heroes; using composition logic.</div>`}$("teamIssues").innerHTML=issueHtml;renderDraftSummary();$("recommendations").innerHTML=pool.length?pool.map((x,i)=>{const h=x.h,b=x.b,tr=candidateTraits(h),type=pickType(h,b),conf=confidenceInfo(h,b);return `<div class="rec"><div class="rec-head"><div><span class="rank">#${i+1}</span> <strong>${esc(displayName(h))}</strong> <span class="pill tier${candidateTier(h)}">${candidateTier(h)}${isRoamFlex(h)?" Roam fit":isOffMetaPick(h)?" Off-Meta":isNonRoamFlex(h)?" Flex":""}</span><span class="pick-badge ${type.cls}">${esc(type.label)}</span></div><div><span class="confidence ${conf.cls}">${conf.level} confidence</span> <span class="score">${Math.round(b.total)}</span></div></div><div class="reason">${esc(reason(h,b))}</div><div class="breakdown"><div class="metric"><strong>${Math.round(b.soloPart+b.blindPart)}</strong><span>Solo/Carry</span></div><div class="metric"><strong>${Math.round(b.repairPart)}</strong><span>Team Repair</span></div><div class="metric"><strong>${isBlindRank()?"N/A":((b.match.score>=0?"+":"")+Math.round(b.match.score))}</strong><span>${isBlindRank()?"Enemy Hidden":"Matchup"}</span></div><div class="metric"><strong>+${Math.round(b.syn.score)}</strong><span>Synergy</span></div><div class="metric"><strong>${b.comfort.current!=null?"+"+Math.round(b.comfortPart):"—"}</strong><span>Account Power</span></div></div>${detailTags(h,b)}${safetyNotice(h)}${patchNotice(h)}${i<3?renderBuildPreview(h):""}<div class="tags">${tr.slice(0,5).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div><div class="statline"><span>${esc(draftLaneLabel(h))} • ${esc(h.archetype)}</span><span>${esc(conf.why)}${isBlindRank()?" • blind-pick model":" • "+DIRECT_MATCHUP_EDGE_COUNT+" direct signals"}</span></div></div>`}).join(""):`<div class="muted">No available owned heroes are available for ${esc(state.role)}. Add heroes under Roster or change role.</div>`;renderQuickDecision();renderHeroExplorer();renderTouchDraftPanel();if(!silent)setStatus(isBlindRank()?"Blind-pick recommendations analyzed from your roster and teammate composition.":"Draft analyzed with confidence-aware counters, synergy, and draft repair.")}
 function hasDraftInput(){return !!state.myPick||(isBlindRank()?visibleAllies().some(Boolean):[...state.allies,...state.enemies,...state.bans].some(Boolean))}
 function liveAnalyze(){analyze(true)}
 
@@ -1491,7 +1516,7 @@ function setDraftPhase(phase){if(!PHASES[phase])return;draftPhase=phase;timerRun
 function toggleTimer(){if(isBlindRank())return;if(timerRunning){timerRunning=false;if(timerHandle){clearInterval(timerHandle);timerHandle=null}updateClockUI();return}if(timerRemaining<=0)timerRemaining=PHASES[draftPhase].seconds;timerRunning=true;timerHandle=setInterval(()=>{timerRemaining=Math.max(0,timerRemaining-1);if(timerRemaining<=0){timerRunning=false;clearInterval(timerHandle);timerHandle=null}updateClockUI()},1000);updateClockUI()}
 function resetTimer(){if(isBlindRank())return;timerRunning=false;if(timerHandle){clearInterval(timerHandle);timerHandle=null}timerRemaining=PHASES[draftPhase].seconds;updateClockUI()}
 
-function renderAll(){renderAccounts();renderQuickAccounts();renderRosterFilters();renderRoster();renderPower();$("roleSelect").value=state.role;$("rankSelect").value=state.rank;updateRankModeUI();updateClockUI();if(isBlindRank()||hasDraftInput())analyze(true);else{analyze(true)}renderHeroExplorer()}
+function renderAll(){renderAccounts();renderQuickAccounts();renderRosterFilters();renderRoster();renderPower();$("roleSelect").value=state.role;$("rankSelect").value=state.rank;$("offMetaLaneMode").checked=!!state.offMetaLaneMode;updateRankModeUI();updateClockUI();if(isBlindRank()||hasDraftInput())analyze(true);else{analyze(true)}renderHeroExplorer()}
 
 
 let deferredInstallPrompt=null;
@@ -1593,7 +1618,8 @@ function wireEvents(){
   const scaleEl=$("uiScale");if(scaleEl)scaleEl.addEventListener("change",e=>{applyUiScale(e.target.value);setStatus(`Desktop UI size set to ${e.target.value}%.`)});
   $("mainTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
   $("accountSelect").addEventListener("change",e=>activateAccount(e.target.value));
-  $("roleSelect").addEventListener("change",e=>{state.role=e.target.value;quickHeldNames=null;save();if(isBlindRank())analyze(true);else liveAnalyze()});$("rankSelect").addEventListener("change",e=>{state.rank=e.target.value;quickReset();if(acct().workspace)acct().workspace.rank=state.rank;save();renderQuickAccounts();updateRankModeUI();updateClockUI();analyze(true)});
+  $("roleSelect").addEventListener("change",e=>{state.role=e.target.value;quickHeldNames=null;save();if(isBlindRank())analyze(true);else liveAnalyze()});
+  $("offMetaLaneMode").addEventListener("change",e=>{const wasOffMeta=state.myPick&&isOffMetaPick(hero(state.myPick));state.offMetaLaneMode=!!e.target.checked;if(!state.offMetaLaneMode&&wasOffMeta)state.myPick=null;touchDraftPage=0;touchDraftLane="All";save();analyze(true);setStatus(state.offMetaLaneMode?"Off-Meta Lane Mode enabled for "+state.role+". All owned heroes can be considered; nonstandard roles are marked experimental.":wasOffMeta?"Off-Meta Lane Mode disabled; the experimental My Slot pick was cleared.":"Off-Meta Lane Mode disabled. Standard lane eligibility restored.")});$("rankSelect").addEventListener("change",e=>{state.rank=e.target.value;quickReset();if(acct().workspace)acct().workspace.rank=state.rank;save();renderQuickAccounts();updateRankModeUI();updateClockUI();analyze(true)});
   $("phaseButtons").addEventListener("click",e=>{const b=e.target.closest("[data-phase]");if(b)setDraftPhase(b.dataset.phase)});$("timerStart").addEventListener("click",toggleTimer);$("timerReset").addEventListener("click",resetTimer);
   $("matchIntent").addEventListener("change",e=>{acct().draftIntent=e.target.value==="normal"?"normal":"ranked";quickHeldNames=null;save();analyze(true)});
   $("heroExplorer").addEventListener("change",e=>{exploreHeroName=e.target.value;renderHeroExplorer()});
@@ -1618,7 +1644,7 @@ function wireEvents(){
   $("slotEntryMatches").addEventListener("click",e=>{const b=e.target.closest("[data-slot-hero]");if(b)selectSlotHero(b.dataset.slotHero)});
   $("slotEntryClose").addEventListener("click",closeSlotEntry);
   $("clearDraft").addEventListener("click",()=>{quickReset();closeSlotEntry();state.allies=[null,null,null,null,null];state.enemies=[null,null,null,null,null];state.bans=[null,null,null,null,null];state.myPick=null;touchDraftTarget=null;save();renderSlots();refreshSlotEntry();analyze(true);setStatus("Draft cleared. Safe blind picks are ready.")});
-  $("addAccount").addEventListener("click",()=>{const name=$("newAccountName").value.trim(),uid=$("newAccountUid").value.trim();if(!name){setStatus("Enter an account label first.");return}if(uid&&state.accounts.some(a=>a.uid===uid)){setStatus("That HoK UID is already assigned to another account.");return}save();const id="a"+Date.now();const fresh={id,name,uid,owned:[],heroPower:{},powerDetails:{},rankingTargets:{},extendedCaptures:[],diagnostics:[],syncHistory:[],workspace:{rank:"Platinum",role:"Clash Lane",myPick:null,allies:[null,null,null,null,null],enemies:[null,null,null,null,null],bans:[null,null,null,null,null]}};state.accounts.push(fresh);state.active=id;loadWorkspace(fresh);$("newAccountName").value="";$("newAccountUid").value="";save();renderAll();showTab("accounts");setStatus("Account created: "+name+(uid?" • UID "+uid:"")+" • Platinum workspace")});
+  $("addAccount").addEventListener("click",()=>{const name=$("newAccountName").value.trim(),uid=$("newAccountUid").value.trim();if(!name){setStatus("Enter an account label first.");return}if(uid&&state.accounts.some(a=>a.uid===uid)){setStatus("That HoK UID is already assigned to another account.");return}save();const id="a"+Date.now();const fresh={id,name,uid,owned:[],heroPower:{},powerDetails:{},rankingTargets:{},extendedCaptures:[],diagnostics:[],syncHistory:[],workspace:{rank:"Platinum",role:"Clash Lane",myPick:null,offMetaLaneMode:false,allies:[null,null,null,null,null],enemies:[null,null,null,null,null],bans:[null,null,null,null,null]}};state.accounts.push(fresh);state.active=id;loadWorkspace(fresh);$("newAccountName").value="";$("newAccountUid").value="";save();renderAll();showTab("accounts");setStatus("Account created: "+name+(uid?" • UID "+uid:"")+" • Platinum workspace")});
   $("accountList").addEventListener("click",e=>{const use=e.target.closest(".account-use"),del=e.target.closest(".account-delete"),saveProfile=e.target.closest(".account-save-profile");if(use)activateAccount(use.dataset.id);if(del)deleteAccount(del.dataset.id);if(saveProfile){const row=e.target.closest("[data-account-row]");saveAccountProfile(saveProfile.dataset.id,row)}});
   $("exportBackup").addEventListener("click",exportBackup);
   $("importBackup").addEventListener("click",()=>restoreBackup($("importBackupFile").files?.[0]));
@@ -1697,4 +1723,4 @@ function wireExtensionMessages(){
   });
 }
 
-try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.0 draft-safety preview • 120 heroes • Oct 21 patch loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
+try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.1 off-meta lane preview • 120 heroes • draft safety loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
