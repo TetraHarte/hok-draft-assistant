@@ -87,7 +87,7 @@ test("Off-Meta Mode is saved per account without changing the storage schema",()
 
 test("Samsung and desktop My Slot can browse the complete off-meta owned pool by native lane",()=>{
  assert.match(html,/id="offMetaLaneMode"/);
- assert.match(html,/all owned heroes become available/i);
+ assert.match(html,/Unlocks all owned heroes for your selected role/i);
  assert.match(app,/function openMyPickEntry\(\)/);
  assert.match(app,/function renderSlotMatches\(\)/);
  assert.match(app,/myPickMode=picker\.group==="myPick"/);
@@ -95,6 +95,6 @@ test("Samsung and desktop My Slot can browse the complete off-meta owned pool by
  assert.match(app,/list=list\.filter\(x=>x\.h\.lane===touchDraftLane\)/);
  assert.match(app,/touchDraftPage\*TOUCH_PAGE_SIZE/);
  assert.match(app,/function touchSelectHero\(name\)/);
- assert.match(sw,/solo-draft-v0185-recommendation-cards/);
- assert.match(sw,/app\.js\?v=0185-recommendation-cards/);
+ assert.match(sw,/solo-draft-v0186-draft-ui-polish/);
+ assert.match(sw,/app\.js\?v=0186-draft-ui-polish/);
 });

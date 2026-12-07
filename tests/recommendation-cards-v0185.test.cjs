@@ -12,7 +12,7 @@ const readme=fs.readFileSync(path.join(root,"README.md"),"utf8");
 
 test("Solo Queue recommendations render as compact two-line cards with #1 highlighted",()=>{
   assert.match(html,/#recommendationPanel\{scroll-margin-top:78px\}/);
-  assert.match(html,/html\{scroll-padding-top:78px\}/);
+  assert.ok(html.includes("html{scroll-padding-top:90px}"));
   assert.match(html,/\.rec-top-pick\{border-left:3px solid #6cb4ff/);
   assert.match(html,/id="recommendationPanel"/);
   assert.match(app,/class="rec rec-compact /);
@@ -41,11 +41,11 @@ test("every top-five card contains the score breakdown and its own adaptive buil
 });
 
 test("each card has a one-click Pick action that saves My Slot and refreshes the visible draft summary",()=>{
-  assert.match(app,/function selectRecommendation\(name\)/);
+  assert.ok(app.includes('function selectRecommendation(name,source="Solo Queue Recommendations")'));
   assert.match(app,/state\.myPick=h\.n;save\(\);renderDraftSummary\(\);renderTouchDraftPanel\(\)/);
   assert.match(app,/data-rec-pick=/);
   assert.match(app,/\$\("recommendations"\)\.addEventListener\("click",e=>\{[\s\S]*data-rec-pick[\s\S]*data-rec-toggle/);
-  assert.match(app,/setStatus\(displayName\(h\)\+" set as My Slot from Solo Queue Recommendations\."\)/);
+  assert.match(app,/setStatus\(displayName\(h\)\+" set as My Slot from "\+source\+"\."\)/);
 });
 
 test("Hero Power appears once as the numeric account badge, not again in rationale",()=>{
@@ -55,10 +55,10 @@ test("Hero Power appears once as the numeric account badge, not again in rationa
   assert.doesNotMatch(app,/account familiarity boost from/);
 });
 
-test("v0.18.5 version and service-worker cache are synchronized",()=>{
-  assert.match(html,/v0\.18\.5/);
-  assert.match(html,/app\.js\?v=0185-recommendation-cards/);
-  assert.match(sw,/solo-draft-v0185-recommendation-cards/);
-  assert.match(sw,/app\.js\?v=0185-recommendation-cards/);
-  assert.match(readme,/v0\.18\.5 — Compact Solo Queue recommendations/);
+test("v0.18.6 version and service-worker cache are synchronized",()=>{
+  assert.match(html,/v0\.18\.6/);
+  assert.match(html,/app\.js\?v=0186-draft-ui-polish/);
+  assert.match(sw,/solo-draft-v0186-draft-ui-polish/);
+  assert.match(sw,/app\.js\?v=0186-draft-ui-polish/);
+  assert.match(readme,/v0\.18\.6 — Compact controls and faster blind-pick actions/);
 });

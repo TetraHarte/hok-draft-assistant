@@ -1,4 +1,15 @@
-# HoK Solo Draft Assistant v0.18.5 — Solo Queue Recommendation Card Rework
+# HoK Solo Draft Assistant v0.18.6 — Draft Workspace UI Polish
+
+## v0.18.6 — Compact controls and faster blind-pick actions
+
+- Replaced the large Gold–Platinum Blind Pick explainer with a slim status banner; the three scoring priorities remain available through an accessible click-to-expand breakdown.
+- Reworked Off-Meta Lane Mode into a high-visibility Lab Mode switch with an active purple accent and a short description. The full experimental-placement caveat is tucked into an expandable note.
+- Removed the raw UID from the Draft account selector. It now shows the account name with a concise account/rank label; the full UID remains in the Accounts editor.
+- Added breathing room and a scroll offset above the Draft tab to prevent the top controls from sitting against the sticky navigation.
+- Made all three Quick Decision cards direct My Slot actions and added role-colored primary-lane tags to selected teammate slots.
+- Removed repeated Hero Picker helper copy. Preserved recommendation scoring, role eligibility, account storage, and iPhone/Samsung Tap-to-Select behavior. Refreshed the PWA asset cache to version 0.18.6.
+
+## v0.18.5 — Compact Solo Queue recommendations
 
 ## v0.18.5 — Compact Solo Queue recommendations
 

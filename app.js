@@ -623,6 +623,13 @@ function candidateTier(h){return tierForLane(h,state.role)}
 function candidateFocus(h){return isRoamFlex(h)?ROAM_PROFILES[h.n].focus:null}
 
 function traits(h){const t=TYPE_TRAITS[h?.archetype]||[];return h?.n==="Dun"?[...new Set([...t,"engage"])]:t} function baseStats(h){return BASE[h?.archetype]||BASE.Flexible} function heroLanes(h){return h?[h.lane,...(h.secondaryLanes||[])]:[]}
+function teammateRoleMeta(h){
+ const lane=h?.lane||"";
+ const roles={"Clash Lane":{key:"clash",label:"CLASH"},"Jungle":{key:"jungle",label:"JUNGLE"},"Mid Lane":{key:"mid",label:"MID"},"Farm Lane":{key:"farm",label:"FARM"},"Roam":{key:"roam",label:"ROAM"}};
+ const meta=roles[lane]||{key:"other",label:"OTHER"};
+ const flex=(h?.secondaryLanes||[]).filter(x=>x!==lane);
+ return {...meta,title:"Primary lane: "+(lane||"Unknown")+(flex.length?" • Flex: "+flex.join(", "):"")};
+}
 function heroPlaysLane(h,lane){return heroLanes(h).includes(lane)}
 function laneLabel(h){return heroLanes(h).join(" / ")}
 function draftLaneLabel(h){if(isOffMetaPick(h))return "OFF-META → "+state.role;if(isNonRoamFlex(h))return "FLEX → "+state.role;return laneLabel(h)}
@@ -648,7 +655,7 @@ function renderQuickAccounts(){
   }).join("")||`<div class="quick-account-empty">Create an account profile to begin.</div>`;
 }
 function renderAccounts(){
-  $("accountSelect").innerHTML=state.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===state.active?"selected":""}>${esc(a.name)}${a.uid?" • "+esc(a.uid):""}</option>`).join("");
+  $("accountSelect").innerHTML=state.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===state.active?"selected":""}>${esc(a.name)} • ${a.id==="main"?"Main":esc((a.workspace||{}).rank||"Account")}</option>`).join("");
   $("accountList").innerHTML=state.accounts.map(a=>`<div class="power-row account-row" data-account-row="${esc(a.id)}"><div class="power-row-top"><div><div class="hero-name">${esc(a.name)}</div><div class="hero-meta">${a.owned.length} owned • ${Object.keys(a.heroPower||{}).length} power entries • ${(a.workspace||{}).rank||"Platinum"}</div></div><span class="uid-badge ${a.uid?"linked":""}">${a.uid?"UID "+esc(a.uid):"UID not set"}</span></div><div class="account-profile-grid" style="margin-top:9px"><div><label>Account label</label><input class="account-name-input" data-id="${esc(a.id)}" type="text" value="${esc(a.name)}" placeholder="Account label"/></div><div><label>HoK UID</label><input class="account-uid-input" data-id="${esc(a.id)}" type="text" inputmode="numeric" autocomplete="off" value="${esc(a.uid||"")}" placeholder="HoK UID"/></div><div><label>Rank</label><select class="account-rank-input" data-id="${esc(a.id)}">${["Gold","Platinum","Diamond","Master","Grandmaster"].map(r=>`<option ${((a.workspace||{}).rank||"Platinum")===r?"selected":""}>${r}</option>`).join("")}</select></div><div class="profile-save-wrap"><button type="button" class="btn account-save-profile" data-id="${esc(a.id)}">Save Profile</button></div></div><div class="row" style="margin-top:8px"><button type="button" class="btn account-use" data-id="${esc(a.id)}">Use Account</button>${state.accounts.length>1?`<button type="button" class="btn account-delete" data-id="${esc(a.id)}">Delete</button>`:""}</div></div>`).join("");
   renderQuickAccounts();
 }
@@ -1100,7 +1107,18 @@ async function importCampHarFile(file){
 }
 
 
-function renderSlots(){for(const g of ["allies","enemies","bans"]){const root=$(g==="allies"?"allySlots":g==="enemies"?"enemySlots":"banSlots");const arr=(g==="allies"&&isBlindRank())?state[g].slice(0,4):state[g];root.innerHTML=arr.map((n,i)=>{const h=hero(n),emptyLabel=(g==="allies"&&isBlindRank())?`teammate ${i+1}`:`${g.slice(0,-1)} ${i+1}`;return `<button type="button" class="slot ${n?"filled":""}" data-slot-group="${g}" data-slot-index="${i}">${n?`<span class="x" data-clear="1">×</span><div>${esc(displayName(h))}<small>${esc(h?.lane||"")}</small></div>`:emptyLabel}</button>`}).join("")}}
+function renderSlots(){
+ for(const g of ["allies","enemies","bans"]){
+  const root=$(g==="allies"?"allySlots":g==="enemies"?"enemySlots":"banSlots");
+  const arr=(g==="allies"&&isBlindRank())?state[g].slice(0,4):state[g];
+  root.innerHTML=arr.map((n,i)=>{
+   const h=hero(n),emptyLabel=(g==="allies"&&isBlindRank())?`teammate ${i+1}`:`${g.slice(0,-1)} ${i+1}`;
+   const meta=teammateRoleMeta(h),showRole=g==="allies"&&!!n&&!!h;
+   const roleClass=showRole?" role-"+meta.key:"";
+   return `<button type="button" class="slot ${n?"filled":""}${roleClass}" data-slot-group="${g}" data-slot-index="${i}">${n?`<span class="x" data-clear="1">×</span><div class="slot-content"><span class="slot-hero-name">${esc(displayName(h))}</span>${showRole?`<span class="slot-role-tag role-tag-${meta.key}" title="${esc(meta.title)}">${meta.label}</span>`:""}</div>`:emptyLabel}</button>`;
+  }).join("");
+ }
+}
 /* Desktop restores the persistent Hero Picker; phone devices keep the touch-first panel. */
 function renderModes(){
  if(isBlindRank()&&!["allies","myPick"].includes(desktopPickerGroup)){desktopPickerGroup="allies";desktopPickerIndex=firstEmptyDesktopSlot("allies")}
@@ -1545,7 +1563,7 @@ function renderQuickDecision(){
   $("quickNote").textContent=desc;
   $("quickChoices").innerHTML=choices.length?choices.map((x,i)=>{
     const h=x.h,b=x.b,traitsList=candidateTraits(h),sub=traitsList.includes("frontline")?(traitsList.includes("cc")?"Frontline + CC":"Frontline / sustain"):traitsList.includes("peel")?"Peel / utility":traitsList.includes("cc")?"Crowd control":traitsList.includes("damage")?"Damage / pressure":"Utility option";
-    return `<div class="quick-card ${i===0?"quick-first":""}"><div class="quick-label">${esc(x.label)}</div><strong>${esc(displayName(h))}</strong><div class="quick-sub">${esc(sub)}</div><div class="quick-score">${Math.round(b.total)} <span>score</span></div></div>`
+    return `<button type="button" class="quick-card ${i===0?"quick-first":""}${state.myPick===h.n?" quick-picked":""}" data-quick-pick="${esc(h.n)}" aria-pressed="${String(state.myPick===h.n)}" title="Set ${esc(displayName(h))} as My Slot"><span class="quick-card-top"><span class="quick-label">${esc(x.label)}</span><span class="quick-pick-action">${state.myPick===h.n?"PICKED":"+ PICK"}</span></span><strong>${esc(displayName(h))}</strong><span class="quick-sub">${esc(sub)}</span><span class="quick-score">${Math.round(b.total)} <span>score</span></span></button>`
   }).join(""):`<div class="muted">No available owned heroes for ${esc(state.role)}. Check Roster or role.</div>`;
   const hint=$("quickUncertainty");
   hint.textContent=unknown?"Unrevealed picks are unknown, not assumed missing roles.":"Four teammates entered. Lane assignments are inferred, not confirmed; enemy picks remain hidden.";
@@ -1638,12 +1656,14 @@ function touchSelectHero(name){
  state[group][target.index]=h.n;picker={group,index:target.index};touchDraftTarget=touchNextTarget(group);touchDraftPage=0;closeSlotEntry();save();renderSlots();liveAnalyze();setStatus(displayName(h)+" recorded in "+group.slice(0,-1)+" slot "+(target.index+1)+".");
 }
 let expandedRecommendationNames=new Set(),recommendationExpansionInitialized=false;
-function selectRecommendation(name){
+function selectRecommendation(name,source="Solo Queue Recommendations"){
  const h=hero(name);if(!h)return;
  if(!acct().owned.includes(h.n)||(!heroPlaysLane(h,state.role)&&!state.offMetaLaneMode)){setStatus("My Slot only accepts owned heroes eligible for "+state.role+" unless Off-Meta Lane Mode is enabled.");return}
  state.myPick=h.n;save();renderDraftSummary();renderTouchDraftPanel();
  document.querySelectorAll("[data-rec-pick]").forEach(btn=>{const picked=btn.dataset.recPick===h.n;btn.disabled=picked;btn.textContent=picked?"Picked":"Pick";btn.setAttribute("aria-pressed",String(picked))});
- setStatus(displayName(h)+" set as My Slot from Solo Queue Recommendations.");
+ if(!PHONE_DEVICE)renderDesktopHeroPicker();
+ renderQuickDecision();
+ setStatus(displayName(h)+" set as My Slot from "+source+".");
 }
 function analyze(silent=false){const issues=allyIssues(),enemy=enemyProfile(),full=recommendationPool();let pool=full.slice(0,visibleRecommendationCount());if(pool.length&&!recommendationExpansionInitialized){expandedRecommendationNames.add(pool[0].h.n);recommendationExpansionInitialized=true;}
 if(state.role==="Roam"&&pool.length>=3&&visibleAllies().filter(Boolean).length===4){
@@ -1687,7 +1707,11 @@ function setDraftPhase(phase){if(!PHASES[phase])return;draftPhase=phase;timerRun
 function toggleTimer(){if(isBlindRank())return;if(timerRunning){timerRunning=false;if(timerHandle){clearInterval(timerHandle);timerHandle=null}updateClockUI();return}if(timerRemaining<=0)timerRemaining=PHASES[draftPhase].seconds;timerRunning=true;timerHandle=setInterval(()=>{timerRemaining=Math.max(0,timerRemaining-1);if(timerRemaining<=0){timerRunning=false;clearInterval(timerHandle);timerHandle=null}updateClockUI()},1000);updateClockUI()}
 function resetTimer(){if(isBlindRank())return;timerRunning=false;if(timerHandle){clearInterval(timerHandle);timerHandle=null}timerRemaining=PHASES[draftPhase].seconds;updateClockUI()}
 
-function renderAll(){renderAccounts();renderQuickAccounts();renderRosterFilters();renderRoster();renderPower();$("roleSelect").value=state.role;$("rankSelect").value=state.rank;$("offMetaLaneMode").checked=!!state.offMetaLaneMode;updateRankModeUI();updateClockUI();if(isBlindRank()||hasDraftInput())analyze(true);else{analyze(true)}renderHeroExplorer()}
+function updateOffMetaLaneUI(){
+ const root=$("offMetaControl"),input=$("offMetaLaneMode");
+ if(root&&input)root.classList.toggle("is-active",!!input.checked);
+}
+function renderAll(){renderAccounts();renderQuickAccounts();renderRosterFilters();renderRoster();renderPower();$("roleSelect").value=state.role;$("rankSelect").value=state.rank;$("offMetaLaneMode").checked=!!state.offMetaLaneMode;updateOffMetaLaneUI();updateRankModeUI();updateClockUI();if(isBlindRank()||hasDraftInput())analyze(true);else{analyze(true)}renderHeroExplorer()}
 
 
 let deferredInstallPrompt=null;
@@ -1790,7 +1814,7 @@ function wireEvents(){
   $("mainTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
   $("accountSelect").addEventListener("change",e=>activateAccount(e.target.value));
   $("roleSelect").addEventListener("change",e=>{state.role=e.target.value;quickHeldNames=null;save();refreshSlotEntry();if(isBlindRank())analyze(true);else liveAnalyze()});
-  $("offMetaLaneMode").addEventListener("change",e=>{const wasOffMeta=state.myPick&&isOffMetaPick(hero(state.myPick));state.offMetaLaneMode=!!e.target.checked;if(!state.offMetaLaneMode&&wasOffMeta)state.myPick=null;touchDraftPage=0;touchDraftLane="All";save();refreshSlotEntry();analyze(true);setStatus(state.offMetaLaneMode?"Off-Meta Lane Mode enabled for "+state.role+". All owned heroes can be considered; nonstandard roles are marked experimental.":wasOffMeta?"Off-Meta Lane Mode disabled; the experimental My Slot pick was cleared.":"Off-Meta Lane Mode disabled. Standard lane eligibility restored.")});$("rankSelect").addEventListener("change",e=>{state.rank=e.target.value;quickReset();if(acct().workspace)acct().workspace.rank=state.rank;save();renderQuickAccounts();updateRankModeUI();updateClockUI();analyze(true)});
+  $("offMetaLaneMode").addEventListener("change",e=>{const wasOffMeta=state.myPick&&isOffMetaPick(hero(state.myPick));state.offMetaLaneMode=!!e.target.checked;updateOffMetaLaneUI();if(!state.offMetaLaneMode&&wasOffMeta)state.myPick=null;touchDraftPage=0;touchDraftLane="All";save();refreshSlotEntry();analyze(true);setStatus(state.offMetaLaneMode?"Off-Meta Lane Mode enabled for "+state.role+". All owned heroes can be considered; nonstandard roles are marked experimental.":wasOffMeta?"Off-Meta Lane Mode disabled; the experimental My Slot pick was cleared.":"Off-Meta Lane Mode disabled. Standard lane eligibility restored.")});$("rankSelect").addEventListener("change",e=>{state.rank=e.target.value;quickReset();if(acct().workspace)acct().workspace.rank=state.rank;save();renderQuickAccounts();updateRankModeUI();updateClockUI();analyze(true)});
   $("phaseButtons").addEventListener("click",e=>{const b=e.target.closest("[data-phase]");if(b)setDraftPhase(b.dataset.phase)});$("timerStart").addEventListener("click",toggleTimer);$("timerReset").addEventListener("click",resetTimer);
   $("matchIntent").addEventListener("change",e=>{acct().draftIntent=e.target.value==="normal"?"normal":"ranked";quickHeldNames=null;save();analyze(true)});
   $("heroExplorer").addEventListener("change",e=>{exploreHeroName=e.target.value;renderHeroExplorer()});
@@ -1807,6 +1831,7 @@ function wireEvents(){
     if(details)details.hidden=!opening;
     toggle.setAttribute("aria-expanded",String(opening));
   });
+  $("quickChoices").addEventListener("click",e=>{const b=e.target.closest("[data-quick-pick]");if(b)selectRecommendation(b.dataset.quickPick,"Quick Decision")});
   $("quickStart").addEventListener("click",quickStartPause);
   $("quickReset").addEventListener("click",quickReset);
   $("quickHold").addEventListener("click",()=>{quickHeldNames=quickHeldNames?null:quickCandidates(quickPool()).map(x=>x.h.n);renderQuickDecision()});
@@ -1920,5 +1945,5 @@ function wireExtensionMessages(){
   });
 }
 
-if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="Use the always-visible Hero Picker below; no slot click is needed.";const note=$("quickEntryNote");if(note)note.textContent="Use the always-visible Hero Picker to enter teammates without opening a slot first."}
-try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.4 desktop search refinements • phone tap-to-select • 120 heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
+if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="Use the always-visible Hero Picker below; no slot click is needed.";const note=$("quickEntryNote");if(note)note.textContent="Tap a Quick Decision card to set My Slot directly."}
+try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.6 draft workspace UI polish • phone tap-to-select • 120 heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}

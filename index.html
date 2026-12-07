@@ -17,7 +17,7 @@
 <title>HoK Solo Draft Assistant — Android &amp; iPhone PWA</title>
 <style>
 :root{--bg:#07111f;--panel:#0f172a;--line:#263750;--text:#f3f7fd;--muted:#b5c3d7;--accent:#68b5ff;--good:#6ee7b7;--warn:#fbbf24;--bad:#fb7185}
-html{scroll-padding-top:78px} *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#07111f,#0a1322 50%,#08111d);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{scroll-padding-top:90px} *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#07111f,#0a1322 50%,#08111d);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,input,select{font:inherit}button{color:var(--text);cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.app{max-width:960px;margin:auto;padding:16px;transform-origin:top center}h1{font-size:27px;margin:4px 0 2px}.sub{color:var(--muted);font-size:15px;margin-bottom:14px}
 .panel{background:rgba(15,23,42,.97);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:11px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
 .row{display:flex;gap:8px;align-items:center}.grow{flex:1}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
@@ -344,6 +344,69 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
  .rec-quick-traits{flex-basis:36%;font-size:9px}
  .rec-details .breakdown{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* v0.18.6 draft workspace UI polish */
+#draftTab{padding-top:10px;scroll-margin-top:90px}
+.blind-status-panel{padding:8px 10px;margin-bottom:9px}
+.blind-status-line{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:27px}
+.blind-status-copy{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.blind-status-copy .blind-title{font-size:13px;white-space:nowrap}
+.blind-status-copy .blind-copy{font-size:12px;margin:0;white-space:nowrap}
+.blind-explainer{position:relative;flex:0 0 auto}
+.blind-explainer>summary{display:flex;align-items:center;justify-content:center;width:21px;height:21px;border:1px solid #54836d;border-radius:50%;color:#a8e5c6;font-size:12px;font-weight:900;cursor:pointer;list-style:none}
+.blind-explainer>summary::-webkit-details-marker{display:none}
+.blind-explainer>summary:focus-visible{outline:2px solid #8fe2bc;outline-offset:3px}
+.blind-explainer-content{position:absolute;right:-28px;top:29px;z-index:30;width:min(360px,calc(100vw - 42px));padding:12px;border:1px solid #3f8066;border-radius:12px;background:#091914;box-shadow:0 14px 32px rgba(0,0,0,.42);color:#e8f5ee}
+.blind-explainer-content>.blind-grid{margin-top:8px}
+.blind-explainer-content>.rank-mode-note{font-size:11px;margin-top:8px}
+.offmeta-control{margin-top:11px;padding:10px 12px;border:1px solid #3b5d7b;border-radius:12px;background:#0a1727;transition:border-color .15s,box-shadow .15s,background .15s}
+.offmeta-control.is-active{border-color:#a78bfa;background:linear-gradient(120deg,rgba(72,45,112,.34),rgba(48,38,21,.28));box-shadow:0 0 0 1px rgba(167,139,250,.2),0 0 17px rgba(167,139,250,.17)}
+.offmeta-card{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;margin:0;color:#fff}
+.offmeta-card-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.offmeta-card-copy strong{font-size:14px;color:#fff}
+.offmeta-card-copy strong span{font-size:11px;color:#b9c7db;font-weight:700;margin-left:5px}
+.offmeta-card-copy small{font-size:11px;line-height:1.35;color:#aebfd4;font-weight:500}
+.offmeta-switch{position:relative;display:inline-flex;flex:0 0 46px;width:46px;height:26px}
+.offmeta-switch input{position:absolute;opacity:0;width:1px;height:1px;min-height:1px;left:4px;top:4px;margin:0}
+.offmeta-slider{position:absolute;inset:0;border:1px solid #526782;border-radius:999px;background:#17263b;transition:background .15s,border-color .15s}
+.offmeta-slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#b4c3d6;transition:transform .15s,background .15s}
+.offmeta-switch input:checked+.offmeta-slider{background:#6d43a0;border-color:#c4a4f4}
+.offmeta-switch input:checked+.offmeta-slider:before{transform:translateX(20px);background:#fff}
+.offmeta-switch input:focus-visible+.offmeta-slider{outline:2px solid #d8c2ff;outline-offset:3px}
+.offmeta-details{margin:7px 0 0 1px;font-size:10px;color:#aebfd4}
+.offmeta-details summary{display:inline-block;cursor:pointer;color:#c5b5e8;font-weight:800}
+.offmeta-details div{line-height:1.4;margin-top:5px;max-width:760px}
+.slot-content{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.slot-hero-name{max-width:100%;overflow-wrap:anywhere;font-weight:750}
+.slot-role-tag{display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border:1px solid;border-radius:999px;font-size:9px;line-height:1.2;font-weight:900;letter-spacing:.35px}
+.slot.role-clash{border-color:rgba(104,181,255,.55)}
+.slot.role-jungle{border-color:rgba(110,231,183,.55)}
+.slot.role-mid{border-color:rgba(196,167,255,.58)}
+.slot.role-farm{border-color:rgba(251,191,36,.58)}
+.slot.role-roam{border-color:rgba(103,232,219,.55)}
+.role-tag-clash{color:#91cfff;border-color:#426e96;background:rgba(55,111,160,.15)}
+.role-tag-jungle{color:#8ce5bd;border-color:#34765d;background:rgba(47,130,93,.15)}
+.role-tag-mid{color:#d0b4ff;border-color:#745a9e;background:rgba(111,79,160,.17)}
+.role-tag-farm{color:#ffda8a;border-color:#8b6c32;background:rgba(158,116,35,.17)}
+.role-tag-roam{color:#8be5dc;border-color:#397c78;background:rgba(45,126,119,.16)}
+.quick-card{display:block;width:100%;appearance:none;text-align:left;color:var(--text);font:inherit;cursor:pointer;transition:border-color .12s,background .12s,box-shadow .12s}
+.quick-card:hover{border-color:#78b8ed;box-shadow:0 0 0 1px rgba(120,184,237,.15)}
+.quick-card:focus-visible{outline:2px solid #8fcaff;outline-offset:2px}
+.quick-card-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.quick-pick-action{flex:0 0 auto;border:1px solid #466987;border-radius:999px;padding:2px 6px;color:#a9d7ff;font-size:9px;font-weight:900;letter-spacing:.25px}
+.quick-picked{border-color:#4a9c79!important;background:#123528!important}
+.quick-picked .quick-pick-action{color:#91e6ba;border-color:#438b6b}
+@media(max-width:600px){
+ .blind-status-line{align-items:center}
+ .blind-status-copy{gap:4px}
+ .blind-status-copy .blind-title{white-space:normal;font-size:12px}
+ .blind-status-copy .blind-copy{white-space:normal;font-size:11px}
+ .blind-explainer-content{right:-28px}
+ .quick-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick-card strong{font-size:15px}
+}
+@media(max-width:380px){.quick-choice-grid{grid-template-columns:1fr}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="./icons/icon-180.png"/>
@@ -354,8 +417,8 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 <body>
 <div class="app">
 <h1>HoK Solo Draft Assistant</h1>
-<div class="sub">v0.18.5 • Desktop search refinements + phone Tap-to-Select</div>
-<div id="status" class="status">v0.18.5 loading…</div>
+<div class="sub">v0.18.6 • Draft workspace UI polish + phone Tap-to-Select</div>
+<div id="status" class="status">v0.18.6 loading…</div>
 <div id="mobileReadiness" class="mobile-readiness">
   <div class="mobile-ready-head"><strong>Mobile App Readiness</strong><span id="mobileModeBadge">Checking…</span></div>
   <div class="mobile-ready-grid">
@@ -420,11 +483,26 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 <div><label>Account</label><select id="accountSelect"></select></div>
 <div><label>Your role</label><select id="roleSelect"><option>Clash Lane</option><option>Jungle</option><option>Mid Lane</option><option>Farm Lane</option><option>Roam</option></select></div>
 <div class="rankfield"><label>Rank environment</label><select id="rankSelect"><option>Gold</option><option>Platinum</option><option>Diamond</option><option>Master</option><option>Grandmaster</option></select></div>
-</div><div class="offmeta-control"><label for="offMetaLaneMode"><input type="checkbox" id="offMetaLaneMode"/> <strong>Off-Meta Lane Mode</strong></label><div class="offmeta-note">Expand My Slot beyond primary and documented flex lanes. Select your intended lane above; all owned heroes become available. Nonstandard picks are clearly marked experimental, with low confidence and conservative archetype-based build previews. Your normal roster data is not changed.</div></div></div>
-<div class="blind-panel" id="blindPickPanel">
-  <div class="blind-head"><div><div class="blind-title">Gold–Platinum Blind Pick Mode</div><div class="blind-copy">No bans and no tactical enemy draft to react to. Build your pick from your owned roster, assigned role, visible teammate choices/intentions, and solo-queue safety.</div></div><span class="blind-badge" id="blindRankBadge">Blind Pick</span></div>
-  <div class="blind-grid"><div class="blind-cell"><strong>1. Role fit</strong><span>Only recommend owned heroes for your selected lane.</span></div><div class="blind-cell"><strong>2. Team repair</strong><span>Fill frontline, CC, engage, peel, or damage gaps teammates create.</span></div><div class="blind-cell"><strong>3. Solo safety</strong><span>Favor self-sufficient and forgiving blind picks when enemy information is unavailable.</span></div></div>
-  <div class="rank-mode-note" id="rankModeNote">Gold profile active.</div>
+</div><div class="offmeta-control" id="offMetaControl">
+  <label class="offmeta-card" for="offMetaLaneMode">
+    <span class="offmeta-card-copy"><strong>Lab Mode <span>Off-Meta Lane Mode</span></strong><small>Unlocks all owned heroes for your selected role with experimental archetype builds</small></span>
+    <span class="offmeta-switch"><input type="checkbox" id="offMetaLaneMode" role="switch" aria-label="Enable Off-Meta Lane Mode"/><span class="offmeta-slider" aria-hidden="true"></span></span>
+  </label>
+  <details class="offmeta-details"><summary>Mode caveat</summary><div>Expands My Slot beyond primary and documented flex lanes. Nonstandard placements are experimental, lane performance is unverified, and previews use conservative archetype-based builds. Your saved roster data is not changed.</div></details>
+</div></div>
+<div class="blind-panel blind-status-panel" id="blindPickPanel">
+  <div class="blind-status-line">
+    <div class="blind-status-copy"><span class="blind-title">Gold–Platinum Blind Pick Mode</span><span class="blind-copy">• No bans, blind enemy draft</span></div>
+    <details class="blind-explainer">
+      <summary aria-label="How Blind Pick scoring works" title="How Blind Pick scoring works">?</summary>
+      <div class="blind-explainer-content">
+        <strong>Blind Pick scoring</strong>
+        <div class="blind-grid"><div class="blind-cell"><strong>1. Role fit</strong><span>Only recommend owned heroes for your selected lane.</span></div><div class="blind-cell"><strong>2. Team repair</strong><span>Fill frontline, CC, engage, peel, or damage gaps teammates create.</span></div><div class="blind-cell"><strong>3. Solo safety</strong><span>Favor self-sufficient and forgiving blind picks when enemy information is unavailable.</span></div></div>
+        <div class="rank-mode-note" id="rankModeNote">Gold profile active.</div>
+      </div>
+    </details>
+    <span class="blind-badge" id="blindRankBadge">Blind Pick</span>
+  </div>
 </div>
 <div class="draft-clock" id="draftClock">
   <div class="clock-head"><div><div class="clock-title">Diamond–Grandmaster Live Draft Clock</div><div class="clock-rank-note" id="clockRankNote">Phase-aware decision support</div></div><span class="pill" id="phaseTotalLabel">Pick phase: ~200s total</span></div>
@@ -456,7 +534,7 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
   <div class="quick-note" id="quickNote">Ready when you are.</div>
   <div class="quick-choice-grid" id="quickChoices"></div>
   <div class="quick-uncertainty" id="quickUncertainty"></div>
-  <div class="quick-entry-note" id="quickEntryNote">Add teammates without typing: open the tap panel below Draft Plan, choose <strong>Allies</strong>, then tap each hero.</div>
+  <div class="quick-entry-note" id="quickEntryNote">Tap a recommendation card to set My Slot directly.</div>
   <details class="touch-keyboard-fallback"><summary>Optional keyboard fallback</summary><div class="quick-entry"><label for="quickAllyInput">Manual teammate entry</label><input id="quickAllyInput" type="text" autocomplete="off" placeholder="Type 2+ letters, tap hero, repeat" /></div><div class="quick-matches" id="quickAllyMatches"></div></details>
 </div>
 <div class="panel desktop-hero-picker" id="desktopHeroPicker">
@@ -578,5 +656,5 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 </div>
 
 <script src="./draft-safety.js?v=0180-dunshan"></script>
-<script src="./app.js?v=0185-recommendation-cards"></script>
+<script src="./app.js?v=0186-draft-ui-polish"></script>
 </body></html>
