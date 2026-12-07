@@ -23,8 +23,8 @@ test("Samsung draft UI provides tap-first My Slot, Allies, Enemies and Bans cont
 
 test("slot taps route into the touch panel; card taps select heroes without keyboard search",()=>{
   assert.match(app,/function openSlotEntry\(group,index\)/);
-  assert.match(app,/touchDraftMode=group;touchDraftTarget=\{group,index\}/);
-  assert.match(app,/touchDraftPanel"\)\?\.scrollIntoView/);
+  assert.match(app,/if\(PHONE_DEVICE\)\{[\s\S]*touchDraftMode=group;touchDraftTarget=\{group,index\}[\s\S]*touchDraftPanel"\)\?\.scrollIntoView/);
+  assert.match(app,/slotEntryPanel"\)\.classList\.remove\("hidden"\)/);
   assert.match(app,/function touchSelectHero\(name\)/);
   assert.match(app,/data-touch-pick/);
   assert.match(app,/data-touch-hero/);
@@ -45,6 +45,6 @@ test("My Slot selection is per-account and old backups remain compatible",()=>{
 test("touch UI is sized for direct tapping and offline shell cache refreshes",()=>{
   assert.match(html,/touch-action:manipulation/);
   assert.match(html,/min-height:48px/);
-  assert.match(sw,/solo-draft-v0181-offmeta-pwa/);
+  assert.match(sw,/solo-draft-v0182-phone-input/);
   assert.match(html,/id="touchDraftPanel"/);
 });

@@ -45,6 +45,7 @@ for(const a of state.accounts){
   if(!a.lastGoodSnapshot||typeof a.lastGoodSnapshot!=="object")a.lastGoodSnapshot=null;
 }
 
+const PHONE_DEVICE = typeof document!=="undefined" && !!document.documentElement?.classList?.contains("phone-device");
 let picker={group:"allies",index:0},rosterFilter="All",powerLaneFilter="All",powerSort="highest";
 let touchDraftMode="myPick",touchDraftLane="All",touchDraftPage=0,touchDraftTarget=null;
 const PHASES={intention:{seconds:20,total:"Pre-ban: ~15–20s",label:"intention",title:"Intention — decide your likely role/hero pool",text:"Use this window to set your role, confirm your account roster, and identify 2–3 safe candidates before bans begin."},ban:{seconds:30,total:"Ban phase: ~60–90s total",label:"ban turn",title:"Ban Turn — remove the biggest draft threat",text:"Use the enemy/ally context already entered. A ban turn is short, so prioritize high-impact threats rather than searching the full roster."},pick:{seconds:20,total:"Pick phase: up to ~200s total",label:"pick turn",title:"Pick Turn — make the decision, not the whole analysis",text:"Enter visible picks continuously. When your turn starts, the assistant should already have your best owned options ranked."},adjustment:{seconds:20,total:"Adjustment: 20s",label:"adjustment",title:"Adjustment — finalize the loadout and swaps",text:"Use the final window for teammate swaps, Arcana, and Challenger Spell checks. Hero recommendations are effectively locked at this point."}};
@@ -1103,21 +1104,53 @@ function renderModes(){if(isBlindRank()&&picker.group!=="allies")picker={group:"
 function available(n){const used=isBlindRank()?visibleAllies():[...state.allies,...state.enemies,...state.bans];return !used.includes(n)&&state.myPick!==n}
 function closeSlotEntry(){const panel=$("slotEntryPanel");if(!panel)return;panel.classList.add("hidden");$("slotEntrySearch").value="";$("slotEntryMatches").replaceChildren()}
 function renderSlotMatches(){
- const root=$("slotEntryMatches"),q=$("slotEntrySearch").value.trim().toLowerCase();
- if(q.length<2){root.innerHTML='<span class="muted">Type at least two letters to search available heroes.</span>';return}
- const matches=HEROES.filter(h=>available(h.n)&&[h.n,...(h.aliases||[])].some(n=>n.toLowerCase().includes(q)))
-   .sort((a,b)=>Number(!a.n.toLowerCase().startsWith(q))-Number(!b.n.toLowerCase().startsWith(q))||a.n.localeCompare(b.n)).slice(0,8);
+ const root=$("slotEntryMatches"),q=$("slotEntrySearch").value.trim().toLowerCase(),myPickMode=picker.group==="myPick";
+ if(q.length<2){root.innerHTML='<span class="muted">'+(myPickMode?'Type at least two letters to search your owned heroes.':'Type at least two letters to search available heroes.')+'</span>';return}
+ const matches=HEROES.filter(h=>{
+   const matchesText=[h.n,...(h.aliases||[])].some(n=>n.toLowerCase().includes(q));
+   if(!matchesText)return false;
+   if(myPickMode)return acct().owned.includes(h.n)&&(heroPlaysLane(h,state.role)||state.offMetaLaneMode)&&(available(h.n)||h.n===state.myPick);
+   return available(h.n);
+ }).sort((a,b)=>Number(!a.n.toLowerCase().startsWith(q))-Number(!b.n.toLowerCase().startsWith(q))||a.n.localeCompare(b.n)).slice(0,8);
  root.innerHTML=matches.length?matches.map(h=>`<button type="button" class="slot-entry-match" data-slot-hero="${esc(h.n)}">${esc(displayName(h))}<small>${esc(laneLabel(h))} · ${esc(h.archetype)}</small></button>`).join(""):'<span class="muted">No available heroes match.</span>';
 }
 function openSlotEntry(group,index){
  if(isBlindRank()&&group!=="allies")return;
  const limit=group==="allies"&&isBlindRank()?4:5;
  if(!["allies","enemies","bans"].includes(group)||!Number.isInteger(index)||index<0||index>=limit)return;
- picker={group,index};touchDraftMode=group;touchDraftTarget={group,index};touchDraftLane="All";touchDraftPage=0;
- closeSlotEntry();renderTouchDraftPanel();
- $("touchDraftPanel")?.scrollIntoView?.({behavior:"smooth",block:"start"});
+ picker={group,index};
+ if(PHONE_DEVICE){
+  touchDraftMode=group;touchDraftTarget={group,index};touchDraftLane="All";touchDraftPage=0;
+  closeSlotEntry();renderTouchDraftPanel();
+  $("touchDraftPanel")?.scrollIntoView?.({behavior:"smooth",block:"start"});
+  return;
+ }
+ closeSlotEntry();
+ $("slotEntryTitle").textContent="Choose "+({allies:"ally",enemies:"enemy",bans:"ban"}[group])+" "+(index+1);
+ $("slotEntrySearch").placeholder="Search hero or alias (2+ letters)";
+ $("slotEntryPanel").classList.remove("hidden");
+ renderSlotMatches();
+ $("slotEntrySearch").focus();
+}
+function openMyPickEntry(){
+ if(PHONE_DEVICE)return;
+ picker={group:"myPick",index:0};
+ closeSlotEntry();
+ $("slotEntryTitle").textContent=state.myPick?"Change your pick":"Choose your pick";
+ $("slotEntrySearch").placeholder=state.offMetaLaneMode?"Search owned heroes (off-meta allowed; 2+ letters)":"Search owned heroes eligible for "+state.role+" (2+ letters)";
+ $("slotEntryPanel").classList.remove("hidden");
+ renderSlotMatches();
+ $("slotEntrySearch").focus();
 }
 function selectSlotHero(name){
+ const h=hero(name);
+ if(picker.group==="myPick"){
+  if(!h||!acct().owned.includes(h.n)||(!heroPlaysLane(h,state.role)&&!state.offMetaLaneMode)||(!available(h.n)&&h.n!==state.myPick)){
+   setStatus("My Slot requires an owned hero eligible for "+state.role+" unless Off-Meta Lane Mode is enabled.");
+   return;
+  }
+  state.myPick=h.n;closeSlotEntry();save();liveAnalyze();setStatus(displayName(h)+" saved as your pick.");return;
+ }
  if(!available(name))return;
  const group=picker.group,index=picker.index;
  if(!state[group]||index<0||index>=state[group].length)return;
@@ -1432,7 +1465,7 @@ function draftPlan(){const issues=allyIssues(),enemy=enemyProfile(),allies=visib
 function renderDraftSummary(){
  const p=draftPlan(),third=isBlindRank()?p.allies+" of 4 teammate choices entered":p.allies+" ally / "+p.enemies+" enemy picks entered";
  const picked=state.myPick?esc(displayName(hero(state.myPick)))+" · "+esc(draftLaneLabel(hero(state.myPick))):"Not selected";
- $("draftSummary").innerHTML='<div class="draft-summary"><div class="draft-summary-title">'+(isBlindRank()?"Blind-pick plan":"Draft plan")+'</div><div class="draft-summary-grid"><div class="summary-cell"><strong>'+esc(p.priority)+'</strong><span>ally priority</span></div><div class="summary-cell"><strong>'+esc(p.threat)+'</strong><span>'+(isBlindRank()?"enemy information":"enemy read")+'</span></div><div class="summary-cell"><strong>'+esc(p.info)+'</strong><span>'+esc(third)+'</span></div></div><div class="draft-summary-my-pick"><strong>My slot:</strong> '+picked+'</div></div>';
+ $("draftSummary").innerHTML='<div class="draft-summary"><div class="draft-summary-title">'+(isBlindRank()?"Blind-pick plan":"Draft plan")+'</div><div class="draft-summary-grid"><div class="summary-cell"><strong>'+esc(p.priority)+'</strong><span>ally priority</span></div><div class="summary-cell"><strong>'+esc(p.threat)+'</strong><span>'+(isBlindRank()?"enemy information":"enemy read")+'</span></div><div class="summary-cell"><strong>'+esc(p.info)+'</strong><span>'+esc(third)+'</span></div></div><div class="draft-summary-my-pick"><strong>My slot:</strong> '+picked+(!PHONE_DEVICE?'<button type="button" class="btn draft-summary-my-pick-action" id="editMyPick">'+(state.myPick?"Change My Pick":"Set My Pick")+'</button>':'')+'</div></div>';
 }
 const TOUCH_DRAFT_LANES=["All","Clash Lane","Jungle","Mid Lane","Farm Lane","Roam"];
 const TOUCH_PAGE_SIZE=12;
@@ -1628,6 +1661,7 @@ function wireEvents(){
   $("quickReset").addEventListener("click",quickReset);
   $("quickHold").addEventListener("click",()=>{quickHeldNames=quickHeldNames?null:quickCandidates(quickPool()).map(x=>x.h.n);renderQuickDecision()});
   $("quickAllyInput").addEventListener("input",renderQuickAllyMatches);
+  $("draftSummary").addEventListener("click",e=>{if(e.target.closest("#editMyPick")){openMyPickEntry();setStatus("Search your owned heroes to set your pick.");}});
   $("touchDraftTabs").addEventListener("click",e=>{const b=e.target.closest("[data-touch-mode]");if(!b||b.hidden)return;touchDraftMode=b.dataset.touchMode;touchDraftLane="All";touchDraftPage=0;touchDraftTarget=null;renderTouchDraftPanel()});
   $("touchDraftFilters").addEventListener("click",e=>{const b=e.target.closest("[data-touch-lane]");if(!b)return;touchDraftLane=b.dataset.touchLane;touchDraftPage=0;renderTouchDraftPanel()});
   $("touchDraftCards").addEventListener("click",e=>{const b=e.target.closest("[data-touch-pick],[data-touch-hero]");if(b)touchSelectHero(b.dataset.touchPick||b.dataset.touchHero)});
@@ -1688,7 +1722,7 @@ function wireEvents(){
     const g=b.dataset.slotGroup,i=Number(b.dataset.slotIndex);
     if(e.target.closest("[data-clear]")){state[g][i]=null;closeSlotEntry();save();renderSlots();liveAnalyze();return}
     openSlotEntry(g,i);
-    setStatus(isBlindRank()?"Fast Teammate Entry is ready above. Type a hero name to add a teammate.":"Choose a hero for "+g+" slot "+(i+1)+".");
+    setStatus(PHONE_DEVICE?(isBlindRank()?"Choose an ally from the phone tap-to-select panel.":"Choose a hero from the phone tap-to-select panel."):(isBlindRank()?"Type a hero name to add a teammate.":"Type at least two letters in the search panel for "+g+" slot "+(i+1)+"."));
   });
 }
 
@@ -1723,4 +1757,5 @@ function wireExtensionMessages(){
   });
 }
 
-try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.1 off-meta lane preview • 120 heroes • draft safety loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
+if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="click a slot, then type a hero";const note=$("quickEntryNote");if(note)note.textContent="On desktop, click a teammate slot above and type at least two letters to find a hero."}
+try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.2 phone-only tap draft • 120 heroes • draft safety loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
