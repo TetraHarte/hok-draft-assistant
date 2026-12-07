@@ -1,13 +1,20 @@
-# HoK Solo Draft Assistant v0.18.1 — Off-Meta Lane Drafting
+# HoK Solo Draft Assistant v0.18.2 — Phone-Only Tap Draft
 
 Free browser-based Honor of Kings drafting tool for desktop, Android and iPhone PWA; Mobile Legends remains a separate, unchanged workspace.
+
+## v0.18.2 — Device-specific draft input
+
+- The **Tap-to-Select Draft** panel is enabled only on phones: iPhone/iPod and Android phones such as Samsung Galaxy.
+- Desktop browsers retain the original click-a-slot, type-to-search workflow for allies, enemies, and bans. Narrow desktop windows do not trigger phone mode.
+- Desktop also has a typed **Set My Pick / Change My Pick** control in the Draft Plan summary. It searches owned heroes and respects the selected lane; Off-Meta Lane Mode expands that owned-hero search to experimental lane choices.
+- The phone picker remains available on both iPhone and Samsung, with no change to account storage, backups, roster ownership, or draft scoring.
 
 ## v0.18.1 — Off-Meta Lane Mode (review branch)
 
 - Added an account-specific **Off-Meta Lane Mode** switch in the Draft section. The selected `Your role` remains the target lane; when enabled, My Slot can browse the entire owned roster, including heroes without documented eligibility for that lane.
 - Examples supported by the selector include Devara Mid, Arli Mid, Angela Farm, and Xiao Qiao Farm. These are user-selected experimental placements, **not** added to the roster's documented primary/secondary lane data.
 - Off-meta suggestions are labeled **Off-Meta · Experimental**, receive low confidence, use a conservative role-stat cap, and do not inherit the hero's primary-lane S/A tier unchanged. Matchup-lane comparisons use the selected target lane.
-- The touch picker gains native-lane filters and pagination while Off-Meta Mode is active, so the full owned roster remains reachable on Samsung as well as desktop.
+- The phone touch picker gains native-lane filters and pagination while Off-Meta Mode is active; desktop accesses the same owned-hero choices through its typed My Pick search.
 - Off-meta build previews use an archetype fallback and are explicitly marked unverified; they do not claim to be hero-specific optimized builds. Roam picks remain subject to the existing Roam safety gate.
 - The mode is stored in each account workspace. Existing accounts default to Off-Meta Mode off; account backups remain compatible. No roster lane records or saved-data schema version are changed.
 - The service-worker and app cache revisions advance to `v0.18.1`.
