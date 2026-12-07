@@ -41,7 +41,7 @@ test("every top-five card contains the score breakdown and its own adaptive buil
 });
 
 test("each card has a one-click Pick action that saves My Slot and refreshes the visible draft summary",()=>{
-  assert.match(app,/function selectRecommendation\(name\)/);
+  assert.match(app,/function selectRecommendation\\(name,source="Solo Queue Recommendations"\\)/);
   assert.match(app,/state\.myPick=h\.n;save\(\);renderDraftSummary\(\);renderTouchDraftPanel\(\)/);
   assert.match(app,/data-rec-pick=/);
   assert.match(app,/\$\("recommendations"\)\.addEventListener\("click",e=>\{[\s\S]*data-rec-pick[\s\S]*data-rec-toggle/);
