@@ -45,7 +45,7 @@ test("each card has a one-click Pick action that saves My Slot and refreshes the
   assert.match(app,/state\.myPick=h\.n;save\(\);renderDraftSummary\(\);renderTouchDraftPanel\(\)/);
   assert.match(app,/data-rec-pick=/);
   assert.match(app,/\$\("recommendations"\)\.addEventListener\("click",e=>\{[\s\S]*data-rec-pick[\s\S]*data-rec-toggle/);
-  assert.match(app,/setStatus\(displayName\(h\)\+" set as My Slot from Solo Queue Recommendations\."\)/);
+  assert.match(app,/setStatus\(displayName\(h\)\+" set as My Slot from "\+source\+"\."\)/);
 });
 
 test("Hero Power appears once as the numeric account badge, not again in rationale",()=>{
@@ -55,10 +55,10 @@ test("Hero Power appears once as the numeric account badge, not again in rationa
   assert.doesNotMatch(app,/account familiarity boost from/);
 });
 
-test("v0.18.5 version and service-worker cache are synchronized",()=>{
+test("v0.18.6 version and service-worker cache are synchronized",()=>{
   assert.match(html,/v0\.18\.5/);
-  assert.match(html,/app\.js\?v=0185-recommendation-cards/);
-  assert.match(sw,/solo-draft-v0185-recommendation-cards/);
-  assert.match(sw,/app\.js\?v=0185-recommendation-cards/);
+  assert.match(html,/app\.js\?v=0186-draft-ui-polish/);
+  assert.match(sw,/solo-draft-v0186-draft-ui-polish/);
+  assert.match(sw,/app\.js\?v=0186-draft-ui-polish/);
   assert.match(readme,/v0\.18\.5 — Compact Solo Queue recommendations/);
 });
