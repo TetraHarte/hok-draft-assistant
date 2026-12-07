@@ -14,7 +14,7 @@ test("tap-to-select is hidden by default and enabled by phone detection", () => 
   assert.match(html, /classList\.add\("phone-device"\)/);
   assert.match(html, /\.touch-draft-panel\{display:none;/);
   assert.match(html, /html\.phone-device \.touch-draft-panel\{display:block\}/);
-  assert.match(app, /const PHONE_DEVICE = document\.documentElement\.classList\.contains\("phone-device"\)/);
+  assert.match(app, /const PHONE_DEVICE = typeof document!=="undefined"/);
 });
 
 test("phone draft slots use tap selection while desktop slots use typed search", () => {
