@@ -1757,4 +1757,5 @@ function wireExtensionMessages(){
   });
 }
 
-try{if(!PHONE_DEVICE){$("allySectionHint").textContent="click a slot, then type a hero";$("quickEntryNote").textContent="On desktop, click a teammate slot above and type at least two letters to find a hero.";}applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.2 phone-only tap draft • 120 heroes • draft safety loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
+if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="click a slot, then type a hero";const note=$("quickEntryNote");if(note)note.textContent="On desktop, click a teammate slot above and type at least two letters to find a hero."}
+try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.2 phone-only tap draft • 120 heroes • draft safety loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
