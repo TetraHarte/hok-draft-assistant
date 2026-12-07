@@ -12,8 +12,6 @@ Free browser-based Honor of Kings drafting tool for desktop, Android and iPhone 
 
 ## v0.18.2 — Device-specific draft input
 
-
-
 - The **Tap-to-Select Draft** panel is enabled only on phones: iPhone/iPod and Android phones such as Samsung Galaxy.
 - Desktop browsers retain the original click-a-slot, type-to-search workflow for allies, enemies, and bans. Narrow desktop windows do not trigger phone mode.
 - Desktop also has a typed **Set My Pick / Change My Pick** control in the Draft Plan summary. It searches owned heroes and respects the selected lane; Off-Meta Lane Mode expands that owned-hero search to experimental lane choices.
