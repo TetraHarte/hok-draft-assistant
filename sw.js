@@ -1,6 +1,6 @@
-/* v0.18.3 offline shell: persistent desktop Hero Picker and phone-only tap draft. */
-const CACHE="solo-draft-v0183-desktop-picker";
-const APP_SHELL=["./","./index.html","./draft-safety.js?v=0180-dunshan","./app.js?v=0183-desktop-picker","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
+/* v0.18.4 offline shell: desktop search refinements and phone-only tap draft. */
+const CACHE="solo-draft-v0184-search-polish";
+const APP_SHELL=["./","./index.html","./draft-safety.js?v=0180-dunshan","./app.js?v=0184-search-polish","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(APP_SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("hok-draft-")||k.startsWith("solo-draft-")).filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",event=>{
