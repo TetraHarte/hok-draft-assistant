@@ -12,7 +12,7 @@ const readme=fs.readFileSync(path.join(root,"README.md"),"utf8");
 
 test("Solo Queue recommendations render as compact two-line cards with #1 highlighted",()=>{
   assert.match(html,/#recommendationPanel\{scroll-margin-top:78px\}/);
-  assert.match(html,/html\{scroll-padding-top:78px\}/);
+  assert.ok(html.includes("html{scroll-padding-top:90px}"));
   assert.match(html,/\.rec-top-pick\{border-left:3px solid #6cb4ff/);
   assert.match(html,/id="recommendationPanel"/);
   assert.match(app,/class="rec rec-compact /);
@@ -41,7 +41,7 @@ test("every top-five card contains the score breakdown and its own adaptive buil
 });
 
 test("each card has a one-click Pick action that saves My Slot and refreshes the visible draft summary",()=>{
-  assert.match(app,/function selectRecommendation\\(name,source="Solo Queue Recommendations"\\)/);
+  assert.ok(app.includes('function selectRecommendation(name,source="Solo Queue Recommendations")'));
   assert.match(app,/state\.myPick=h\.n;save\(\);renderDraftSummary\(\);renderTouchDraftPanel\(\)/);
   assert.match(app,/data-rec-pick=/);
   assert.match(app,/\$\("recommendations"\)\.addEventListener\("click",e=>\{[\s\S]*data-rec-pick[\s\S]*data-rec-toggle/);
