@@ -51,7 +51,7 @@ test("selected teammate slots show inferred primary-role labels and role tints",
 
 test("account selector removes the raw UID while Accounts retains its full value",()=>{
   assert.match(app,/a\.id==="main"\?"Main":esc\(\(a\.workspace\|\|\{\}\)\.rank\|\|"Account"\)/);
-  assert.doesNotMatch(app,/accountSelect"\)\.innerHTML=state\.accounts\.map\(a=>[\s\S]{0,250}a\.uid/);
+  assert.doesNotMatch(app,/\$\("accountSelect"\)\.innerHTML=state\.accounts\.map\(a=>[^;]*a\.uid/);
   assert.match(app,/value="\$\{esc\(a\.uid\|\|""\)\}"/);
   assert.match(app,/UID \$\{esc\(a\.uid\)\}/);
 });
