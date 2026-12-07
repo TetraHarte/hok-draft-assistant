@@ -35,7 +35,7 @@ test("the #1 card opens by default and multiple recommendation drawers remain in
 
 test("every top-five card contains the score breakdown and its own adaptive build, swaps, spell and Arcana",()=>{
   assert.match(app,/detailTags\(h,b\)\+safetyNotice\(h\)\+patchNotice\(h\)\+renderBuildPreview\(h\)/);
-  assert.match(app,/\.rec-details \.breakdown/);
+  assert.match(html,/\.rec-details \.breakdown/);
   assert.match(app,/Spell:.*Arcana:/);
   assert.doesNotMatch(app,/i<3\?renderBuildPreview\(h\)/);
 });
