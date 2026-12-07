@@ -26,7 +26,7 @@ test("PWA manifest is named for HoK Draft and remains standalone-installable", (
 test("mobile shell identifies Android, Samsung Internet and Chrome and offers a native install prompt", () => {
   assert.match(html, /Android &amp; iPhone PWA/);
   assert.match(html, /Mobile App Readiness/);
-  assert.match(html, /v0\.18\.4 • Desktop search refinements \+ phone Tap-to-Select/);
+  assert.match(html, /v0\.18\.5 • Desktop search refinements \+ phone Tap-to-Select/);
   assert.match(html, /id="installPwaButton"/);
   assert.match(html, /Android \/ iPhone install/);
   assert.match(app, /function isAndroidLike\(\)/);
