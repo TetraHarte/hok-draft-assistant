@@ -53,7 +53,7 @@ test("account selector removes the raw UID while Accounts retains its full value
   assert.match(app,/a\.id==="main"\?"Main":esc\(\(a\.workspace\|\|\{\}\)\.rank\|\|"Account"\)/);
   assert.doesNotMatch(app,/\$\("accountSelect"\)\.innerHTML=state\.accounts\.map\(a=>[^;]*a\.uid/);
   assert.match(app,/value="\$\{esc\(a\.uid\|\|""\)\}"/);
-  assert.match(app,/a\\.uid\\?"UID "\\+esc\\(a\\.uid\\)/);
+  assert.ok(app.includes('a.uid?"UID "+esc(a.uid)'));
 });
 
 test("Draft top controls receive padding and a scroll offset for sticky navigation",()=>{
