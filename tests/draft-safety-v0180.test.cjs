@@ -144,8 +144,8 @@ test("Patch tags stay visible but do not apply fabricated +/- hero strength poin
 });
 test("Hero Explorer is accessible, app scripts load in order and PWA includes new safety module",()=>{
  for(const id of ["matchIntent","heroExplorer","heroExplorerResult"])assert.match(html,new RegExp('id="'+id+'"'));
- assert.ok(html.indexOf('draft-safety.js?v=0180-dunshan')<html.indexOf('app.js?v=0182-phone-input'));
+ assert.ok(html.indexOf('draft-safety.js?v=0180-dunshan')<html.indexOf('app.js?v=0183-desktop-picker'));
  assert.match(sw,/draft-safety\.js\?v=0180-dunshan/);
  assert.match(sw,/mlbb\/index\.html/);
- assert.match(html,/v0\.18\.2/);
+ assert.match(html,/v0\.18\.3/);
 });
