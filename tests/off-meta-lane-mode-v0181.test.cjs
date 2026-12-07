@@ -87,7 +87,7 @@ test("Off-Meta Mode is saved per account without changing the storage schema",()
 
 test("Samsung and desktop My Slot can browse the complete off-meta owned pool by native lane",()=>{
  assert.match(html,/id="offMetaLaneMode"/);
- assert.match(html,/all owned heroes become available/i);
+ assert.match(html,/Unlocks all owned heroes for your selected role/i);
  assert.match(app,/function openMyPickEntry\(\)/);
  assert.match(app,/function renderSlotMatches\(\)/);
  assert.match(app,/myPickMode=picker\.group==="myPick"/);
