@@ -1,4 +1,13 @@
-# HoK Solo Draft Assistant v0.18.4 — Desktop Picker Search Polish
+# HoK Solo Draft Assistant v0.18.5 — Solo Queue Recommendation Card Rework
+
+## v0.18.5 — Compact Solo Queue recommendations
+
+- Reworked the five Solo Queue recommendations into compact, independently expandable cards. The top-ranked hero opens by default; additional cards can remain open together for build comparison.
+- Collapsed rows show rank, hero, lane/tier, score, confidence, a concise rationale, and key traits. The five score metrics, matchup/synergy details, safety and patch notes, adaptive build, situational swaps, spell, and Arcana live inside each expanded card.
+- Added a direct **Pick** action to each card. It sets the selected hero as **My Slot**, saves the active account, and updates the draft summary without a return trip to the Draft Plan controls.
+- Added a subtle blue edge to the #1 card and scroll offset for the recommendation panel so the title and Analyze control remain clear of the sticky tabs.
+- Removed repeated Hero Power values from rationale text; the account-power badge is the single numeric display.
+- Preserved recommendation scoring, safety gates, saved-data schema, and phone Tap-to-Select behavior. Refreshed the PWA asset cache to version 0.18.5.
 
 ## v0.18.4 — Desktop search and draft-speed refinements
 
