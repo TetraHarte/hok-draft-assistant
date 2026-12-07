@@ -240,6 +240,21 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 @media(max-width:560px){.draft-slot-tools{gap:5px}.draft-slot-tools #allySectionHint{font-size:10px}.draft-slot-tools #clearDraft{padding:5px 8px}.slot-entry-matches{grid-template-columns:1fr}}
 /* v0.18.0 Android touch-first draft panel */
 .desktop-hero-picker{display:none!important}html:not(.phone-device) .desktop-hero-picker{display:block!important}
+.desktop-picker-search-row{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 10px}
+.hero-search-shell{display:flex;align-items:center;gap:9px;flex:1 1 auto;min-width:0;height:42px;padding:0 9px 0 12px;background:#08101d;border:1px solid #46556a;border-radius:10px;box-shadow:inset 0 2px 5px rgba(0,0,0,.35);transition:border-color .14s,box-shadow .14s}
+.hero-search-shell:focus-within{border-color:#6cb4ff;box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 0 0 2px rgba(108,180,255,.24)}
+.hero-search-icon{width:17px;height:17px;flex:0 0 17px;color:#9bb1c9}
+#heroSearch{flex:1 1 auto;width:100%;min-width:0;height:40px;min-height:40px;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;color:#f3f7fd;font-size:15px;font-weight:550;outline:none!important}
+#heroSearch::placeholder{color:#8fa3bb;opacity:1}
+#heroSearch::-webkit-search-cancel-button,#heroSearch::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.hero-search-clear{display:flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;border:0;border-radius:7px;background:transparent;color:#b8c9dc;font-size:21px;line-height:1;padding:0;cursor:pointer}
+.hero-search-clear:hover,.hero-search-clear:focus-visible{background:#203650;color:#fff;outline:1px solid #6cb4ff}
+.hero-search-clear[hidden]{display:none}
+.desktop-picker-search-row #pickerOwnedToggle{flex:0 0 auto;min-width:126px;height:42px;padding:8px 12px;white-space:nowrap}
+.desktop-hero-top-match{border-color:#6cb4ff!important;background:#132b45!important;box-shadow:inset 0 0 0 1px rgba(108,180,255,.3),0 0 13px rgba(108,180,255,.17)!important}
+.desktop-hero-tags{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.desktop-match-tag{font-size:9px;font-weight:950;letter-spacing:.45px;padding:3px 6px;border-radius:999px;border:1px solid #6cb4ff;background:#153754;color:#d8edff;white-space:nowrap}
+@media(max-width:560px){.desktop-picker-search-row{gap:6px}.desktop-picker-search-row #pickerOwnedToggle{min-width:112px;padding:7px 8px;font-size:11px}.hero-search-shell{gap:6px;padding-left:9px}}
 .touch-draft-panel{display:none;border:1px solid #3c6488;background:linear-gradient(180deg,#10243a,#0a1728);border-radius:14px;padding:12px;margin:10px 0 12px;box-shadow:0 8px 22px rgba(0,0,0,.16)}html.phone-device .touch-draft-panel{display:block}
 .touch-draft-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
 .touch-draft-head strong{display:block;color:#fff;font-size:15px}
@@ -297,8 +312,8 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 <body>
 <div class="app">
 <h1>HoK Solo Draft Assistant</h1>
-<div class="sub">v0.18.3 • Desktop web + Android / iPhone PWA • persistent desktop Hero Picker</div>
-<div id="status" class="status">v0.18.3 loading…</div>
+<div class="sub">v0.18.4 • Desktop search refinements + phone Tap-to-Select</div>
+<div id="status" class="status">v0.18.4 loading…</div>
 <div id="mobileReadiness" class="mobile-readiness">
   <div class="mobile-ready-head"><strong>Mobile App Readiness</strong><span id="mobileModeBadge">Checking…</span></div>
   <div class="mobile-ready-grid">
@@ -405,9 +420,16 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 <div class="panel desktop-hero-picker" id="desktopHeroPicker">
   <div class="section-title"><span>Hero Picker</span><span class="muted">Search and select without opening a teammate slot first</span></div>
   <div class="modebar" id="modeButtons"></div>
-  <input id="heroSearch" type="search" placeholder="Search hero or alias (e.g. Princess Frost)..." autocomplete="off" aria-label="Search heroes for the selected draft group"/>
+  <div class="desktop-picker-search-row">
+    <div class="hero-search-shell">
+      <svg class="hero-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="heroSearch" type="search" placeholder="Search hero or alias (e.g., Loong, Ao'yin)..." autocomplete="off" aria-label="Search heroes for the selected draft group"/>
+      <button type="button" class="hero-search-clear" id="heroSearchClear" aria-label="Clear search" title="Clear search" hidden>×</button>
+    </div>
+    <button type="button" class="btn" id="pickerOwnedToggle">Owned only: Off</button>
+  </div>
   <div class="modebar" id="pickerLaneFilters"></div>
-  <div class="picker-toolbar"><button type="button" class="btn" id="pickerOwnedToggle">Owned only: Off</button><span class="result-count" id="pickerResultCount"></span></div>
+  <div class="picker-toolbar"><span class="result-count" id="pickerResultCount"></span></div>
   <div class="hero-list picker-list" id="heroPicker"></div>
   <div class="pager"><button type="button" class="btn" id="pickerPrev">Previous</button><span class="pager-info" id="pickerPageInfo">1 / 1</span><button type="button" class="btn" id="pickerNext">Next</button></div>
 </div>
@@ -510,9 +532,9 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
   </div>
   <div class="account-note" id="backupStatus">Automatic pre-migration and last-known-good snapshots are kept locally when possible.</div>
 </div></div></section>
-<div class="footer">v0.18.3 • desktop Hero Picker + phone Tap-to-Select • manual Hero Power • $0.</div>
+<div class="footer">v0.18.4 • desktop search refinements + phone Tap-to-Select • manual Hero Power • $0.</div>
 </div>
 
 <script src="./draft-safety.js?v=0180-dunshan"></script>
-<script src="./app.js?v=0183-desktop-picker"></script>
+<script src="./app.js?v=0184-search-polish"></script>
 </body></html>
