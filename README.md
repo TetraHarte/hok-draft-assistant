@@ -8,6 +8,7 @@ Free browser-based Honor of Kings drafting tool for desktop, Android and iPhone 
 - Desktop browsers retain the original click-a-slot, type-to-search workflow for allies, enemies, and bans. Narrow desktop windows do not trigger phone mode.
 - Desktop also has a typed **Set My Pick / Change My Pick** control in the Draft Plan summary. It searches owned heroes and respects the selected lane; Off-Meta Lane Mode expands that owned-hero search to experimental lane choices.
 - The phone picker remains available on both iPhone and Samsung, with no change to account storage, backups, roster ownership, or draft scoring.
+- The app and service-worker asset cache are revised to `v0.18.2` so installed phone PWAs receive the updated input split.
 
 ## v0.18.1 — Off-Meta Lane Mode (review branch)
 
