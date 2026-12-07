@@ -54,3 +54,31 @@ test("desktop group selection supports allies, enemies, bans and owned My Slot",
   assert.match(app, /data-desktop-mode/);
   assert.match(app, /data-desktop-hero/);
 });
+
+test("desktop search bar has the full-width inset control, icon, clear button and inline Owned filter", () => {
+  assert.match(html, /desktop-picker-search-row/);
+  assert.match(html, /hero-search-shell/);
+  assert.match(html, /hero-search-icon/);
+  assert.match(html, /id="heroSearchClear"/);
+  assert.match(html, /Search hero or alias \(e\.g\., Loong, Ao'yin\)\.\.\./);
+  assert.match(html, /desktop-picker-search-row #pickerOwnedToggle/);
+  assert.match(html, /height:42px/);
+  assert.match(html, /background:#08101d/);
+  assert.match(html, /#6cb4ff/);
+  assert.match(html, /font-size:15px/);
+});
+
+test("desktop picker highlights the first selectable name/alias match and Enter quick-picks it", () => {
+  assert.match(app, /function desktopHeroMatchRank\(h,q\)/);
+  assert.match(app, /if\(q\.length>=2\)filtered\.sort\(/);
+  assert.match(app, /const topMatch=q\.length>=2\?shown\.find\(h=>canSelectDesktopHero\(h,myPickMode\)\)\?\.n:null/);
+  assert.match(app, /desktop-hero-top-match/);
+  assert.match(app, /if\(e\.key!=="Enter"\|\|\$\("heroSearch"\)\.value\.trim\(\)\.length<2\)return/);
+  assert.match(app, /selectDesktopHero\(top\.dataset\.desktopHero\)/);
+});
+
+test("successful desktop selection and inline clear reset the query and retain search focus", () => {
+  assert.match(app, /function resetDesktopHeroSearch\(\)[\s\S]*input\.value=""[\s\S]*input\.focus\(\)/);
+  assert.match(app, /state\[group\]\[index\]=h\.n;[\s\S]*resetDesktopHeroSearch\(\)/);
+  assert.match(app, /\$\("heroSearchClear"\)\.addEventListener\("click",resetDesktopHeroSearch\)/);
+});
