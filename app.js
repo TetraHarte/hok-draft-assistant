@@ -1126,7 +1126,7 @@ function openSlotEntry(group,index){
   return;
  }
  closeSlotEntry();
- $("slotEntryTitle").textContent="Choose "+group.slice(0,-1)+" "+(index+1);
+ $("slotEntryTitle").textContent="Choose "+({allies:"ally",enemies:"enemy",bans:"ban"}[group])+" "+(index+1);
  $("slotEntrySearch").placeholder="Search hero or alias (2+ letters)";
  $("slotEntryPanel").classList.remove("hidden");
  renderSlotMatches();
