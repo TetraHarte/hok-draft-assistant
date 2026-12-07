@@ -147,5 +147,5 @@ test("Hero Explorer is accessible, app scripts load in order and PWA includes ne
  assert.ok(html.indexOf('draft-safety.js?v=0180-dunshan')<html.indexOf('app.js?v=0185-recommendation-cards'));
  assert.match(sw,/draft-safety\.js\?v=0180-dunshan/);
  assert.match(sw,/mlbb\/index\.html/);
- assert.match(html,/v0\.18\.4/);
+ assert.match(html,/v0\.18\.5/);
 });
