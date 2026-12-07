@@ -1125,6 +1125,28 @@ function renderDesktopPickerLaneFilters(){
  $("pickerOwnedToggle").classList.toggle("active",desktopPickerOwnedOnly);
  $("pickerOwnedToggle").textContent="Owned only: "+(desktopPickerOwnedOnly?"On":"Off");
 }
+function canSelectDesktopHero(h,myPickMode=desktopPickerGroup==="myPick"){
+ if(!h)return false;
+ if(myPickMode)return acct().owned.includes(h.n)&&(heroPlaysLane(h,state.role)||state.offMetaLaneMode)&&(available(h.n)||h.n===state.myPick);
+ return available(h.n);
+}
+function desktopHeroMatchRank(h,q){
+ const name=h.n.toLowerCase(),aliases=(h.aliases||[]).map(x=>String(x).toLowerCase());
+ if(name===q)return 0;
+ if(name.startsWith(q))return 1;
+ if(aliases.some(x=>x===q))return 2;
+ if(aliases.some(x=>x.startsWith(q)))return 3;
+ if(name.includes(q))return 4;
+ if(aliases.some(x=>x.includes(q)))return 5;
+ return 6;
+}
+function resetDesktopHeroSearch(){
+ const input=$("heroSearch");if(!input)return;
+ input.value="";
+ desktopPickerPage=1;
+ renderDesktopPickerList();
+ input.focus();
+}
 function renderDesktopPickerList(){
  const q=$("heroSearch").value.toLowerCase().trim(),owned=new Set(acct().owned),myPickMode=desktopPickerGroup==="myPick";
  let filtered=HEROES.filter(h=>{
@@ -1135,18 +1157,22 @@ function renderDesktopPickerList(){
   if(myPickMode&&!(heroPlaysLane(h,state.role)||state.offMetaLaneMode))return false;
   return true;
  });
+ if(q.length>=2)filtered.sort((a,b)=>desktopHeroMatchRank(a,q)-desktopHeroMatchRank(b,q)||a.n.localeCompare(b.n));
  const pages=Math.max(1,Math.ceil(filtered.length/DESKTOP_PICKER_PAGE_SIZE));
  desktopPickerPage=Math.min(Math.max(1,desktopPickerPage),pages);
  const start=(desktopPickerPage-1)*DESKTOP_PICKER_PAGE_SIZE,shown=filtered.slice(start,start+DESKTOP_PICKER_PAGE_SIZE);
+ const topMatch=q.length>=2?shown.find(h=>canSelectDesktopHero(h,myPickMode))?.n:null;
+ $("heroSearchClear").hidden=!q;
  $("pickerResultCount").textContent=filtered.length+" hero"+(filtered.length===1?"":"es");
  $("pickerPageInfo").textContent=desktopPickerPage+" / "+pages;
  $("pickerPrev").disabled=desktopPickerPage<=1;
  $("pickerNext").disabled=desktopPickerPage>=pages;
  $("heroPicker").innerHTML=shown.length?shown.map(h=>{
-  const canPick=myPickMode?(available(h.n)||h.n===state.myPick):available(h.n);
+  const canPick=canSelectDesktopHero(h,myPickMode);
+  const isTop=h.n===topMatch;
   const tier=myPickMode?tierForLane(h,state.role):h.tier;
   const lane=myPickMode?draftLaneLabel(h):laneLabel(h);
-  return '<button type="button" class="hero hero-pick" data-desktop-hero="'+esc(h.n)+'" '+(canPick?"":"disabled")+'><div><div class="hero-name">'+esc(displayName(h))+'</div><div class="hero-meta">'+esc(lane)+' · '+esc(h.archetype)+'</div></div><div><span class="pill tier'+esc(tier)+'">'+esc(tier)+'</span> <span class="pill '+(owned.has(h.n)?"owned":"")+'">'+(owned.has(h.n)?"OWNED":"NOT OWNED")+'</span></div></button>';
+  return '<button type="button" class="hero hero-pick '+(isTop?"desktop-hero-top-match":"")+'" data-desktop-hero="'+esc(h.n)+'" '+(canPick?"":"disabled")+'><div><div class="hero-name">'+esc(displayName(h))+'</div><div class="hero-meta">'+esc(lane)+' · '+esc(h.archetype)+'</div></div><div class="desktop-hero-tags">'+(isTop?'<span class="desktop-match-tag">TOP MATCH</span>':"")+'<span class="pill tier'+esc(tier)+'">'+esc(tier)+'</span> <span class="pill '+(owned.has(h.n)?"owned":"")+'">'+(owned.has(h.n)?"OWNED":"NOT OWNED")+'</span></div></button>';
  }).join(""):'<div class="picker-empty">No heroes match these filters.</div>';
 }
 function renderDesktopHeroPicker(){
@@ -1168,18 +1194,16 @@ function selectDesktopHero(name){
  const h=hero(name);
  if(!h)return;
  if(desktopPickerGroup==="myPick"){
-  if(!acct().owned.includes(h.n)||(!heroPlaysLane(h,state.role)&&!state.offMetaLaneMode)||(!available(h.n)&&h.n!==state.myPick)){
+  if(!canSelectDesktopHero(h,true)){
    setStatus("My Slot requires an owned hero eligible for "+state.role+" unless Off-Meta Lane Mode is enabled.");
    return;
   }
-  state.myPick=h.n;save();liveAnalyze();renderDesktopHeroPicker();setStatus(displayName(h)+" saved as your pick.");return;
+  state.myPick=h.n;save();liveAnalyze();renderDesktopHeroPicker();resetDesktopHeroSearch();setStatus(displayName(h)+" saved as your pick.");return;
  }
  const group=desktopPickerGroup,limit=group==="allies"&&isBlindRank()?4:5;
  let index=desktopPickerIndex;
  if(!["allies","enemies","bans"].includes(group))return;
- if(index<0||index>=limit||state[group][index]){
-  index=firstEmptyDesktopSlot(group);
- }
+ if(index<0||index>=limit||state[group][index])index=firstEmptyDesktopSlot(group);
  if(index<0){
   setStatus("All "+(group==="allies"?"teammate":group==="enemies"?"enemy":"ban")+" slots are filled. Click an empty slot or clear a pick before adding another.");
   return;
@@ -1190,6 +1214,7 @@ function selectDesktopHero(name){
  desktopPickerIndex=firstEmptyDesktopSlot(group);desktopPickerPage=1;
  picker={group,index:Math.max(0,desktopPickerIndex)};
  renderDesktopHeroPicker();
+ resetDesktopHeroSearch();
  setStatus(displayName(h)+" added to "+(group==="allies"?"allies":group)+" slot "+(index+1)+".");
 }
 function closeSlotEntry(){const panel=$("slotEntryPanel");if(!panel)return;panel.classList.add("hidden");$("slotEntrySearch").value="";$("slotEntryMatches").replaceChildren()}
@@ -1748,6 +1773,12 @@ function wireEvents(){
   $("quickAllyInput").addEventListener("input",renderQuickAllyMatches);
   $("modeButtons").addEventListener("click",e=>{const b=e.target.closest("[data-desktop-mode]");if(b)setDesktopPickerGroup(b.dataset.desktopMode)});
   $("heroSearch").addEventListener("input",()=>{desktopPickerPage=1;renderDesktopPickerList()});
+  $("heroSearch").addEventListener("keydown",e=>{
+    if(e.key!=="Enter"||$("heroSearch").value.trim().length<2)return;
+    const top=$("heroPicker").querySelector("[data-desktop-hero]:not([disabled])");
+    if(top){e.preventDefault();selectDesktopHero(top.dataset.desktopHero)}
+  });
+  $("heroSearchClear").addEventListener("click",resetDesktopHeroSearch);
   $("pickerLaneFilters").addEventListener("click",e=>{const b=e.target.closest("[data-desktop-lane]");if(b){desktopPickerLaneFilter=b.dataset.desktopLane;desktopPickerPage=1;renderDesktopPickerLaneFilters();renderDesktopPickerList()}});
   $("pickerOwnedToggle").addEventListener("click",()=>{desktopPickerOwnedOnly=!desktopPickerOwnedOnly;desktopPickerPage=1;renderDesktopPickerLaneFilters();renderDesktopPickerList()});
   $("heroPicker").addEventListener("click",e=>{const b=e.target.closest("[data-desktop-hero]");if(b&&!b.disabled)selectDesktopHero(b.dataset.desktopHero)});
@@ -1850,4 +1881,4 @@ function wireExtensionMessages(){
 }
 
 if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="Use the always-visible Hero Picker below; no slot click is needed.";const note=$("quickEntryNote");if(note)note.textContent="Use the always-visible Hero Picker to enter teammates without opening a slot first."}
-try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.3 desktop persistent Hero Picker • phone tap-to-select • 120 heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
+try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.4 desktop search refinements • phone tap-to-select • 120 heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}

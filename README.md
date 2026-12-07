@@ -1,6 +1,13 @@
-# HoK Solo Draft Assistant v0.18.3 — Persistent Desktop Hero Picker
+# HoK Solo Draft Assistant v0.18.4 — Desktop Picker Search Polish
 
-Free browser-based Honor of Kings drafting tool for desktop, Android and iPhone PWA; Mobile Legends remains a separate, unchanged workspace.
+## v0.18.4 — Desktop search and draft-speed refinements
+
+- The Hero Picker search spans the available desktop row, with an inline magnifier and a contextual clear button. The Owned-only toggle sits beside it.
+- The input uses a 42px desktop target, 15px text, a deep inset background, slate border, and blue focus ring.
+- Search results rank exact and prefix name/alias matches ahead of substring matches. The first selectable match is highlighted as **TOP MATCH** once at least two characters are entered.
+- Press **Enter** to select the highlighted top match. After a successful selection, the query clears and the search field stays focused so the next hero can be entered immediately.
+- The inline **×** clears the query and keeps focus in the search field.
+- Phone Tap-to-Select behavior and the account data schema remain unchanged.
 
 ## v0.18.3 — Restore the always-visible desktop search
 
