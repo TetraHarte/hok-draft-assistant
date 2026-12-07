@@ -45,7 +45,7 @@ for(const a of state.accounts){
   if(!a.lastGoodSnapshot||typeof a.lastGoodSnapshot!=="object")a.lastGoodSnapshot=null;
 }
 
-const PHONE_DEVICE = document.documentElement.classList.contains("phone-device");
+const PHONE_DEVICE = typeof document!=="undefined" && !!document.documentElement?.classList?.contains("phone-device");
 let picker={group:"allies",index:0},rosterFilter="All",powerLaneFilter="All",powerSort="highest";
 let touchDraftMode="myPick",touchDraftLane="All",touchDraftPage=0,touchDraftTarget=null;
 const PHASES={intention:{seconds:20,total:"Pre-ban: ~15–20s",label:"intention",title:"Intention — decide your likely role/hero pool",text:"Use this window to set your role, confirm your account roster, and identify 2–3 safe candidates before bans begin."},ban:{seconds:30,total:"Ban phase: ~60–90s total",label:"ban turn",title:"Ban Turn — remove the biggest draft threat",text:"Use the enemy/ally context already entered. A ban turn is short, so prioritize high-impact threats rather than searching the full roster."},pick:{seconds:20,total:"Pick phase: up to ~200s total",label:"pick turn",title:"Pick Turn — make the decision, not the whole analysis",text:"Enter visible picks continuously. When your turn starts, the assistant should already have your best owned options ranked."},adjustment:{seconds:20,total:"Adjustment: 20s",label:"adjustment",title:"Adjustment — finalize the loadout and swaps",text:"Use the final window for teammate swaps, Arcana, and Challenger Spell checks. Hero recommendations are effectively locked at this point."}};
