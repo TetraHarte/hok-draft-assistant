@@ -47,6 +47,8 @@ for(const a of state.accounts){
 
 const PHONE_DEVICE = typeof document!=="undefined" && !!document.documentElement?.classList?.contains("phone-device");
 let picker={group:"allies",index:0},rosterFilter="All",powerLaneFilter="All",powerSort="highest";
+let desktopPickerGroup="allies",desktopPickerIndex=0,desktopPickerLaneFilter="All",desktopPickerOwnedOnly=false,desktopPickerPage=1;
+const DESKTOP_PICKER_PAGE_SIZE=18;
 let touchDraftMode="myPick",touchDraftLane="All",touchDraftPage=0,touchDraftTarget=null;
 const PHASES={intention:{seconds:20,total:"Pre-ban: ~15–20s",label:"intention",title:"Intention — decide your likely role/hero pool",text:"Use this window to set your role, confirm your account roster, and identify 2–3 safe candidates before bans begin."},ban:{seconds:30,total:"Ban phase: ~60–90s total",label:"ban turn",title:"Ban Turn — remove the biggest draft threat",text:"Use the enemy/ally context already entered. A ban turn is short, so prioritize high-impact threats rather than searching the full roster."},pick:{seconds:20,total:"Pick phase: up to ~200s total",label:"pick turn",title:"Pick Turn — make the decision, not the whole analysis",text:"Enter visible picks continuously. When your turn starts, the assistant should already have your best owned options ranked."},adjustment:{seconds:20,total:"Adjustment: 20s",label:"adjustment",title:"Adjustment — finalize the loadout and swaps",text:"Use the final window for teammate swaps, Arcana, and Challenger Spell checks. Hero recommendations are effectively locked at this point."}};
 function isBlindRank(){return state.rank==="Gold"||state.rank==="Platinum"}
@@ -1099,9 +1101,97 @@ async function importCampHarFile(file){
 
 
 function renderSlots(){for(const g of ["allies","enemies","bans"]){const root=$(g==="allies"?"allySlots":g==="enemies"?"enemySlots":"banSlots");const arr=(g==="allies"&&isBlindRank())?state[g].slice(0,4):state[g];root.innerHTML=arr.map((n,i)=>{const h=hero(n),emptyLabel=(g==="allies"&&isBlindRank())?`teammate ${i+1}`:`${g.slice(0,-1)} ${i+1}`;return `<button type="button" class="slot ${n?"filled":""}" data-slot-group="${g}" data-slot-index="${i}">${n?`<span class="x" data-clear="1">×</span><div>${esc(displayName(h))}<small>${esc(h?.lane||"")}</small></div>`:emptyLabel}</button>`}).join("")}}
-/* v0.17.1: Hero Picker removed; draft slots retain on-demand hero search. */
-function renderModes(){if(isBlindRank()&&picker.group!=="allies")picker={group:"allies",index:0};if(isBlindRank())closeSlotEntry()}
+/* Desktop restores the persistent Hero Picker; phone devices keep the touch-first panel. */
+function renderModes(){
+ if(isBlindRank()&&!["allies","myPick"].includes(desktopPickerGroup)){desktopPickerGroup="allies";desktopPickerIndex=firstEmptyDesktopSlot("allies")}
+ if(isBlindRank()&&picker.group!=="allies"&&picker.group!=="myPick")picker={group:"allies",index:0};
+ if(isBlindRank())closeSlotEntry();
+ if(!PHONE_DEVICE)renderDesktopHeroPicker();
+}
 function available(n){const used=isBlindRank()?visibleAllies():[...state.allies,...state.enemies,...state.bans];return !used.includes(n)&&state.myPick!==n}
+function firstEmptyDesktopSlot(group){
+ if(!["allies","enemies","bans"].includes(group))return -1;
+ const limit=group==="allies"&&isBlindRank()?4:5;
+ return state[group].slice(0,limit).findIndex(n=>!n);
+}
+function renderDesktopPickerModes(){
+ const groups=isBlindRank()?["allies","myPick"]:["allies","enemies","bans","myPick"];
+ const labels={allies:isBlindRank()?"Teammates":"Allies",enemies:"Enemies",bans:"Bans",myPick:"My Slot"};
+ $("modeButtons").innerHTML=groups.map(g=>'<button type="button" class="btn mode '+(desktopPickerGroup===g?"active":"")+'" data-desktop-mode="'+g+'">'+labels[g]+'</button>').join("");
+}
+function renderDesktopPickerLaneFilters(){
+ const filters=["All","Clash Lane","Jungle","Mid Lane","Farm Lane","Roam"];
+ $("pickerLaneFilters").innerHTML=filters.map(f=>'<button type="button" class="btn mode '+(desktopPickerLaneFilter===f?"active":"")+'" data-desktop-lane="'+esc(f)+'">'+(f==="All"?"All":f.replace(" Lane",""))+'</button>').join("");
+ $("pickerOwnedToggle").classList.toggle("active",desktopPickerOwnedOnly);
+ $("pickerOwnedToggle").textContent="Owned only: "+(desktopPickerOwnedOnly?"On":"Off");
+}
+function renderDesktopPickerList(){
+ const q=$("heroSearch").value.toLowerCase().trim(),owned=new Set(acct().owned),myPickMode=desktopPickerGroup==="myPick";
+ let filtered=HEROES.filter(h=>{
+  if(!searchable(h).includes(q))return false;
+  if(desktopPickerLaneFilter!=="All"&&!heroPlaysLane(h,desktopPickerLaneFilter))return false;
+  if(desktopPickerOwnedOnly&&!owned.has(h.n))return false;
+  if(myPickMode&&!owned.has(h.n))return false;
+  if(myPickMode&&!(heroPlaysLane(h,state.role)||state.offMetaLaneMode))return false;
+  return true;
+ });
+ const pages=Math.max(1,Math.ceil(filtered.length/DESKTOP_PICKER_PAGE_SIZE));
+ desktopPickerPage=Math.min(Math.max(1,desktopPickerPage),pages);
+ const start=(desktopPickerPage-1)*DESKTOP_PICKER_PAGE_SIZE,shown=filtered.slice(start,start+DESKTOP_PICKER_PAGE_SIZE);
+ $("pickerResultCount").textContent=filtered.length+" hero"+(filtered.length===1?"":"es");
+ $("pickerPageInfo").textContent=desktopPickerPage+" / "+pages;
+ $("pickerPrev").disabled=desktopPickerPage<=1;
+ $("pickerNext").disabled=desktopPickerPage>=pages;
+ $("heroPicker").innerHTML=shown.length?shown.map(h=>{
+  const canPick=myPickMode?(available(h.n)||h.n===state.myPick):available(h.n);
+  const tier=myPickMode?tierForLane(h,state.role):h.tier;
+  const lane=myPickMode?draftLaneLabel(h):laneLabel(h);
+  return '<button type="button" class="hero hero-pick" data-desktop-hero="'+esc(h.n)+'" '+(canPick?"":"disabled")+'><div><div class="hero-name">'+esc(displayName(h))+'</div><div class="hero-meta">'+esc(lane)+' · '+esc(h.archetype)+'</div></div><div><span class="pill tier'+esc(tier)+'">'+esc(tier)+'</span> <span class="pill '+(owned.has(h.n)?"owned":"")+'">'+(owned.has(h.n)?"OWNED":"NOT OWNED")+'</span></div></button>';
+ }).join(""):'<div class="picker-empty">No heroes match these filters.</div>';
+}
+function renderDesktopHeroPicker(){
+ if(PHONE_DEVICE||!$("desktopHeroPicker"))return;
+ renderDesktopPickerModes();
+ renderDesktopPickerLaneFilters();
+ renderDesktopPickerList();
+}
+function setDesktopPickerGroup(group){
+ const allowed=isBlindRank()?["allies","myPick"]:["allies","enemies","bans","myPick"];
+ if(!allowed.includes(group))return;
+ desktopPickerGroup=group;
+ desktopPickerIndex=group==="myPick"?-1:firstEmptyDesktopSlot(group);
+ picker.group=group;picker.index=Math.max(0,desktopPickerIndex);
+ desktopPickerPage=1;
+ renderDesktopHeroPicker();
+}
+function selectDesktopHero(name){
+ const h=hero(name);
+ if(!h)return;
+ if(desktopPickerGroup==="myPick"){
+  if(!acct().owned.includes(h.n)||(!heroPlaysLane(h,state.role)&&!state.offMetaLaneMode)||(!available(h.n)&&h.n!==state.myPick)){
+   setStatus("My Slot requires an owned hero eligible for "+state.role+" unless Off-Meta Lane Mode is enabled.");
+   return;
+  }
+  state.myPick=h.n;save();liveAnalyze();renderDesktopHeroPicker();setStatus(displayName(h)+" saved as your pick.");return;
+ }
+ const group=desktopPickerGroup,limit=group==="allies"&&isBlindRank()?4:5;
+ let index=desktopPickerIndex;
+ if(!["allies","enemies","bans"].includes(group))return;
+ if(index<0||index>=limit||state[group][index]){
+  index=firstEmptyDesktopSlot(group);
+ }
+ if(index<0){
+  setStatus("All "+(group==="allies"?"teammate":group==="enemies"?"enemy":"ban")+" slots are filled. Click an empty slot or clear a pick before adding another.");
+  return;
+ }
+ if(!available(h.n))return;
+ state[group][index]=h.n;
+ save();renderSlots();liveAnalyze();
+ desktopPickerIndex=firstEmptyDesktopSlot(group);desktopPickerPage=1;
+ picker={group,index:Math.max(0,desktopPickerIndex)};
+ renderDesktopHeroPicker();
+ setStatus(displayName(h)+" added to "+(group==="allies"?"allies":group)+" slot "+(index+1)+".");
+}
 function closeSlotEntry(){const panel=$("slotEntryPanel");if(!panel)return;panel.classList.add("hidden");$("slotEntrySearch").value="";$("slotEntryMatches").replaceChildren()}
 function renderSlotMatches(){
  const root=$("slotEntryMatches"),q=$("slotEntrySearch").value.trim().toLowerCase(),myPickMode=picker.group==="myPick";
@@ -1125,22 +1215,17 @@ function openSlotEntry(group,index){
   $("touchDraftPanel")?.scrollIntoView?.({behavior:"smooth",block:"start"});
   return;
  }
- closeSlotEntry();
- $("slotEntryTitle").textContent="Choose "+({allies:"ally",enemies:"enemy",bans:"ban"}[group])+" "+(index+1);
- $("slotEntrySearch").placeholder="Search hero or alias (2+ letters)";
- $("slotEntryPanel").classList.remove("hidden");
- renderSlotMatches();
- $("slotEntrySearch").focus();
+ desktopPickerGroup=group;desktopPickerIndex=index;desktopPickerPage=1;
+ renderDesktopHeroPicker();
+ $("desktopHeroPicker")?.scrollIntoView?.({behavior:"smooth",block:"nearest"});
+ $("heroSearch").focus();
 }
 function openMyPickEntry(){
  if(PHONE_DEVICE)return;
  picker={group:"myPick",index:0};
- closeSlotEntry();
- $("slotEntryTitle").textContent=state.myPick?"Change your pick":"Choose your pick";
- $("slotEntrySearch").placeholder=state.offMetaLaneMode?"Search owned heroes (off-meta allowed; 2+ letters)":"Search owned heroes eligible for "+state.role+" (2+ letters)";
- $("slotEntryPanel").classList.remove("hidden");
- renderSlotMatches();
- $("slotEntrySearch").focus();
+ setDesktopPickerGroup("myPick");
+ $("heroSearch").focus();
+ $("desktopHeroPicker")?.scrollIntoView?.({behavior:"smooth",block:"nearest"});
 }
 function selectSlotHero(name){
  const h=hero(name);
@@ -1157,7 +1242,7 @@ function selectSlotHero(name){
  state[group][index]=name;closeSlotEntry();save();renderSlots();liveAnalyze();
  setStatus(displayName(hero(name))+" added to "+group+" slot "+(index+1)+".");
 }
-function refreshSlotEntry(){if(!isBlindRank()&&!$("slotEntryPanel").classList.contains("hidden"))renderSlotMatches()}
+function refreshSlotEntry(){if(PHONE_DEVICE){if(!isBlindRank()&&!$("slotEntryPanel").classList.contains("hidden"))renderSlotMatches();return}renderDesktopHeroPicker()}
 function renderRosterFilters(){const fs=["All","Clash Lane","Jungle","Mid Lane","Farm Lane","Roam"];$("rosterFilters").innerHTML=fs.map(f=>`<button type="button" class="btn mode ${rosterFilter===f?"active":""}" data-roster-filter="${f}">${f==="All"?"All":f.replace(" Lane","")}</button>`).join("")}
 function renderRoster(){const q=$("rosterSearch").value.toLowerCase().trim(),a=acct(),owned=new Set(a.owned),list=HEROES.filter(h=>(rosterFilter==="All"||heroPlaysLane(h,rosterFilter))&&searchable(h).includes(q));$("ownedCount").textContent=a.owned.length;$("rosterList").innerHTML=list.map(h=>`<button type="button" class="hero roster-hero" data-hero="${esc(h.n)}"><div><div class="hero-name">${esc(displayName(h))}</div><div class="hero-meta">${esc(laneLabel(h))} • ${esc(h.archetype)}</div></div><div><span class="pill tier${tierForLane(h,rosterFilter==="All"?h.lane:rosterFilter)}">${tierForLane(h,rosterFilter==="All"?h.lane:rosterFilter)}</span> <span class="pill ${owned.has(h.n)?"owned":""}">${owned.has(h.n)?"OWNED":"ADD"}</span></div></button>`).join("")}
 function toggleOwned(n){const a=acct();a.owned=a.owned.includes(n)?a.owned.filter(x=>x!==n):[...a.owned,n];save();renderRoster();refreshSlotEntry();renderAccounts();renderPower();liveAnalyze();setStatus(displayName(hero(n))+(a.owned.includes(n)?" added to roster.":" removed from roster."))}
@@ -1543,7 +1628,7 @@ function liveAnalyze(){analyze(true)}
 
 function urgencyLevel(){if(isBlindRank()||draftPhase!=="pick")return "normal";if(timerRemaining<=5)return "emergency";if(timerRemaining<=10)return "commit";return "normal"}
 function visibleRecommendationCount(){const u=urgencyLevel();return u==="emergency"?1:u==="commit"?3:5}
-function updateRankModeUI(){const blind=isBlindRank();document.body.classList.toggle("blind-mode",blind);document.body.classList.toggle("draft-mode",!blind);$("allySectionTitle").textContent=blind?"Teammates / Intentions":"Allies";$("allySectionHint").textContent=state.role==="Roam"?"Roam check: enter four teammates; leave your own hero unentered":blind?"tap up to 4 teammate choices":"tap a slot, then choose a hero";if(blind){picker={group:"allies",index:Math.min(picker.index,3)};$("blindRankBadge").textContent=state.rank+" • Blind Pick";$("rankModeNote").textContent=state.rank+" profile: no bans, no enemy counter data, higher weight on safe solo-queue picks.";if(touchDraftMode==="enemies"||touchDraftMode==="bans"){touchDraftMode="allies";touchDraftTarget=null}}renderModes();renderSlots();refreshSlotEntry()}
+function updateRankModeUI(){const blind=isBlindRank();document.body.classList.toggle("blind-mode",blind);document.body.classList.toggle("draft-mode",!blind);$("allySectionTitle").textContent=blind?"Teammates / Intentions":"Allies";$("allySectionHint").textContent=state.role==="Roam"?"Roam check: enter four teammates; leave your own hero unentered":PHONE_DEVICE?(blind?"tap up to 4 teammate choices":"tap a slot, then choose a hero"):"Use the always-visible Hero Picker below; no slot click is needed.";if(blind){picker={group:"allies",index:Math.min(picker.index,3)};$("blindRankBadge").textContent=state.rank+" • Blind Pick";$("rankModeNote").textContent=state.rank+" profile: no bans, no enemy counter data, higher weight on safe solo-queue picks.";if(touchDraftMode==="enemies"||touchDraftMode==="bans"){touchDraftMode="allies";touchDraftTarget=null}}renderModes();renderSlots();refreshSlotEntry()}
 function updateClockUI(){const cfg=PHASES[draftPhase],m=Math.floor(timerRemaining/60),s=Math.max(0,timerRemaining%60),u=urgencyLevel();$("timerValue").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("timerLabel").textContent=cfg.label+" remaining";$("phaseTotalLabel").textContent=cfg.total;$("phaseGuideTitle").textContent=cfg.title;$("phaseGuideText").textContent=cfg.text;$("timerBox").className="timer-box"+(u!=="normal"?" "+u:"");$("decisionMode").className="decision-mode"+(u!=="normal"?" "+u:"");$("decisionMode").textContent=u==="emergency"?"Emergency: show top pick only":u==="commit"?"Commit: top 3 only":"Normal decision mode";$("timerStart").textContent=timerRunning?"Pause":"Start";document.querySelectorAll("[data-phase]").forEach(b=>b.classList.toggle("active",b.dataset.phase===draftPhase));const high=["Diamond","Master","Grandmaster"].includes(state.rank);$("clockRankNote").textContent=high?state.rank+" timing profile active":"Timing panel is tuned for Diamond–Grandmaster";if(hasDraftInput())analyze(true)}
 function setDraftPhase(phase){if(!PHASES[phase])return;draftPhase=phase;timerRunning=false;if(timerHandle){clearInterval(timerHandle);timerHandle=null}timerRemaining=PHASES[phase].seconds;updateClockUI()}
 function toggleTimer(){if(isBlindRank())return;if(timerRunning){timerRunning=false;if(timerHandle){clearInterval(timerHandle);timerHandle=null}updateClockUI();return}if(timerRemaining<=0)timerRemaining=PHASES[draftPhase].seconds;timerRunning=true;timerHandle=setInterval(()=>{timerRemaining=Math.max(0,timerRemaining-1);if(timerRemaining<=0){timerRunning=false;clearInterval(timerHandle);timerHandle=null}updateClockUI()},1000);updateClockUI()}
@@ -1651,8 +1736,8 @@ function wireEvents(){
   const scaleEl=$("uiScale");if(scaleEl)scaleEl.addEventListener("change",e=>{applyUiScale(e.target.value);setStatus(`Desktop UI size set to ${e.target.value}%.`)});
   $("mainTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
   $("accountSelect").addEventListener("change",e=>activateAccount(e.target.value));
-  $("roleSelect").addEventListener("change",e=>{state.role=e.target.value;quickHeldNames=null;save();if(isBlindRank())analyze(true);else liveAnalyze()});
-  $("offMetaLaneMode").addEventListener("change",e=>{const wasOffMeta=state.myPick&&isOffMetaPick(hero(state.myPick));state.offMetaLaneMode=!!e.target.checked;if(!state.offMetaLaneMode&&wasOffMeta)state.myPick=null;touchDraftPage=0;touchDraftLane="All";save();analyze(true);setStatus(state.offMetaLaneMode?"Off-Meta Lane Mode enabled for "+state.role+". All owned heroes can be considered; nonstandard roles are marked experimental.":wasOffMeta?"Off-Meta Lane Mode disabled; the experimental My Slot pick was cleared.":"Off-Meta Lane Mode disabled. Standard lane eligibility restored.")});$("rankSelect").addEventListener("change",e=>{state.rank=e.target.value;quickReset();if(acct().workspace)acct().workspace.rank=state.rank;save();renderQuickAccounts();updateRankModeUI();updateClockUI();analyze(true)});
+  $("roleSelect").addEventListener("change",e=>{state.role=e.target.value;quickHeldNames=null;save();refreshSlotEntry();if(isBlindRank())analyze(true);else liveAnalyze()});
+  $("offMetaLaneMode").addEventListener("change",e=>{const wasOffMeta=state.myPick&&isOffMetaPick(hero(state.myPick));state.offMetaLaneMode=!!e.target.checked;if(!state.offMetaLaneMode&&wasOffMeta)state.myPick=null;touchDraftPage=0;touchDraftLane="All";save();refreshSlotEntry();analyze(true);setStatus(state.offMetaLaneMode?"Off-Meta Lane Mode enabled for "+state.role+". All owned heroes can be considered; nonstandard roles are marked experimental.":wasOffMeta?"Off-Meta Lane Mode disabled; the experimental My Slot pick was cleared.":"Off-Meta Lane Mode disabled. Standard lane eligibility restored.")});$("rankSelect").addEventListener("change",e=>{state.rank=e.target.value;quickReset();if(acct().workspace)acct().workspace.rank=state.rank;save();renderQuickAccounts();updateRankModeUI();updateClockUI();analyze(true)});
   $("phaseButtons").addEventListener("click",e=>{const b=e.target.closest("[data-phase]");if(b)setDraftPhase(b.dataset.phase)});$("timerStart").addEventListener("click",toggleTimer);$("timerReset").addEventListener("click",resetTimer);
   $("matchIntent").addEventListener("change",e=>{acct().draftIntent=e.target.value==="normal"?"normal":"ranked";quickHeldNames=null;save();analyze(true)});
   $("heroExplorer").addEventListener("change",e=>{exploreHeroName=e.target.value;renderHeroExplorer()});
@@ -1661,6 +1746,13 @@ function wireEvents(){
   $("quickReset").addEventListener("click",quickReset);
   $("quickHold").addEventListener("click",()=>{quickHeldNames=quickHeldNames?null:quickCandidates(quickPool()).map(x=>x.h.n);renderQuickDecision()});
   $("quickAllyInput").addEventListener("input",renderQuickAllyMatches);
+  $("modeButtons").addEventListener("click",e=>{const b=e.target.closest("[data-desktop-mode]");if(b)setDesktopPickerGroup(b.dataset.desktopMode)});
+  $("heroSearch").addEventListener("input",()=>{desktopPickerPage=1;renderDesktopPickerList()});
+  $("pickerLaneFilters").addEventListener("click",e=>{const b=e.target.closest("[data-desktop-lane]");if(b){desktopPickerLaneFilter=b.dataset.desktopLane;desktopPickerPage=1;renderDesktopPickerLaneFilters();renderDesktopPickerList()}});
+  $("pickerOwnedToggle").addEventListener("click",()=>{desktopPickerOwnedOnly=!desktopPickerOwnedOnly;desktopPickerPage=1;renderDesktopPickerLaneFilters();renderDesktopPickerList()});
+  $("heroPicker").addEventListener("click",e=>{const b=e.target.closest("[data-desktop-hero]");if(b&&!b.disabled)selectDesktopHero(b.dataset.desktopHero)});
+  $("pickerPrev").addEventListener("click",()=>{desktopPickerPage=Math.max(1,desktopPickerPage-1);renderDesktopPickerList()});
+  $("pickerNext").addEventListener("click",()=>{desktopPickerPage++;renderDesktopPickerList()});
   $("draftSummary").addEventListener("click",e=>{if(e.target.closest("#editMyPick")){openMyPickEntry();setStatus("Search your owned heroes to set your pick.");}});
   $("touchDraftTabs").addEventListener("click",e=>{const b=e.target.closest("[data-touch-mode]");if(!b||b.hidden)return;touchDraftMode=b.dataset.touchMode;touchDraftLane="All";touchDraftPage=0;touchDraftTarget=null;renderTouchDraftPanel()});
   $("touchDraftFilters").addEventListener("click",e=>{const b=e.target.closest("[data-touch-lane]");if(!b)return;touchDraftLane=b.dataset.touchLane;touchDraftPage=0;renderTouchDraftPanel()});
@@ -1720,9 +1812,9 @@ function wireEvents(){
   for(const id of ["allySlots","enemySlots","banSlots"])$(id).addEventListener("click",e=>{
     const b=e.target.closest("[data-slot-group]");if(!b)return;
     const g=b.dataset.slotGroup,i=Number(b.dataset.slotIndex);
-    if(e.target.closest("[data-clear]")){state[g][i]=null;closeSlotEntry();save();renderSlots();liveAnalyze();return}
+    if(e.target.closest("[data-clear]")){state[g][i]=null;closeSlotEntry();save();renderSlots();refreshSlotEntry();liveAnalyze();return}
     openSlotEntry(g,i);
-    setStatus(PHONE_DEVICE?(isBlindRank()?"Choose an ally from the phone tap-to-select panel.":"Choose a hero from the phone tap-to-select panel."):(isBlindRank()?"Type a hero name to add a teammate.":"Type at least two letters in the search panel for "+g+" slot "+(i+1)+"."));
+    setStatus(PHONE_DEVICE?(isBlindRank()?"Choose an ally from the phone tap-to-select panel.":"Choose a hero from the phone tap-to-select panel."):(isBlindRank()?"Use the always-visible Hero Picker below to add teammates.":"Use the always-visible Hero Picker below to add a hero for "+g+" slot "+(i+1)+"."));
   });
 }
 
@@ -1757,5 +1849,5 @@ function wireExtensionMessages(){
   });
 }
 
-if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="click a slot, then type a hero";const note=$("quickEntryNote");if(note)note.textContent="On desktop, click a teammate slot above and type at least two letters to find a hero."}
-try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.2 phone-only tap draft • 120 heroes • draft safety loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
+if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="Use the always-visible Hero Picker below; no slot click is needed.";const note=$("quickEntryNote");if(note)note.textContent="Use the always-visible Hero Picker to enter teammates without opening a slot first."}
+try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.3 desktop persistent Hero Picker • phone tap-to-select • 120 heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}

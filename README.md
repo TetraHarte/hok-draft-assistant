@@ -1,6 +1,14 @@
-# HoK Solo Draft Assistant v0.18.2 — Phone-Only Tap Draft
+# HoK Solo Draft Assistant v0.18.3 — Persistent Desktop Hero Picker
 
 Free browser-based Honor of Kings drafting tool for desktop, Android and iPhone PWA; Mobile Legends remains a separate, unchanged workspace.
+
+## v0.18.3 — Restore the always-visible desktop search
+
+- Restores the desktop **Hero Picker** panel with its search field visible at all times; selecting a teammate, enemy, or ban slot is no longer required before searching.
+- Restores Ally / Enemy / Ban group tabs, lane filters, the Owned-only toggle, results list, and paging. Selecting a hero fills the next empty slot in the active group; clicking an empty numbered slot targets that slot. Clearing a slot or changing the role refreshes the list.
+- Keeps **My Slot** in the desktop picker, limited to owned heroes eligible for the selected lane unless Off-Meta Lane Mode is enabled.
+- The desktop picker is hidden on detected phones. iPhone and Android / Samsung retain the existing Tap-to-Select Draft interface, including the no-keyboard flow.
+- No account schema, saved roster, draft scoring, or Mobile Legends logic is changed. The service-worker cache and app asset URL advance to `v0.18.3`.
 
 ## v0.18.2 — Device-specific draft input
 
@@ -8,7 +16,7 @@ Free browser-based Honor of Kings drafting tool for desktop, Android and iPhone 
 - Desktop browsers retain the original click-a-slot, type-to-search workflow for allies, enemies, and bans. Narrow desktop windows do not trigger phone mode.
 - Desktop also has a typed **Set My Pick / Change My Pick** control in the Draft Plan summary. It searches owned heroes and respects the selected lane; Off-Meta Lane Mode expands that owned-hero search to experimental lane choices.
 - The phone picker remains available on both iPhone and Samsung, with no change to account storage, backups, roster ownership, or draft scoring.
-- The app and service-worker asset cache are revised to `v0.18.2` so installed phone PWAs receive the updated input split.
+- The app and service-worker asset cache were revised to `v0.18.2` so installed phone PWAs receive the updated input split.
 
 ## v0.18.1 — Off-Meta Lane Mode (review branch)
 

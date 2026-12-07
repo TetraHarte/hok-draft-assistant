@@ -239,6 +239,7 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 .slot-entry-match small{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:3px}
 @media(max-width:560px){.draft-slot-tools{gap:5px}.draft-slot-tools #allySectionHint{font-size:10px}.draft-slot-tools #clearDraft{padding:5px 8px}.slot-entry-matches{grid-template-columns:1fr}}
 /* v0.18.0 Android touch-first draft panel */
+.desktop-hero-picker{display:none!important}html:not(.phone-device) .desktop-hero-picker{display:block!important}
 .touch-draft-panel{display:none;border:1px solid #3c6488;background:linear-gradient(180deg,#10243a,#0a1728);border-radius:14px;padding:12px;margin:10px 0 12px;box-shadow:0 8px 22px rgba(0,0,0,.16)}html.phone-device .touch-draft-panel{display:block}
 .touch-draft-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
 .touch-draft-head strong{display:block;color:#fff;font-size:15px}
@@ -296,8 +297,8 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 <body>
 <div class="app">
 <h1>HoK Solo Draft Assistant</h1>
-<div class="sub">v0.18.2 • Desktop web + Android / iPhone PWA • draft safety &amp; off-meta lane mode</div>
-<div id="status" class="status">v0.18.2 loading…</div>
+<div class="sub">v0.18.3 • Desktop web + Android / iPhone PWA • persistent desktop Hero Picker</div>
+<div id="status" class="status">v0.18.3 loading…</div>
 <div id="mobileReadiness" class="mobile-readiness">
   <div class="mobile-ready-head"><strong>Mobile App Readiness</strong><span id="mobileModeBadge">Checking…</span></div>
   <div class="mobile-ready-grid">
@@ -401,6 +402,15 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
   <div class="quick-entry-note" id="quickEntryNote">Add teammates without typing: open the tap panel below Draft Plan, choose <strong>Allies</strong>, then tap each hero.</div>
   <details class="touch-keyboard-fallback"><summary>Optional keyboard fallback</summary><div class="quick-entry"><label for="quickAllyInput">Manual teammate entry</label><input id="quickAllyInput" type="text" autocomplete="off" placeholder="Type 2+ letters, tap hero, repeat" /></div><div class="quick-matches" id="quickAllyMatches"></div></details>
 </div>
+<div class="panel desktop-hero-picker" id="desktopHeroPicker">
+  <div class="section-title"><span>Hero Picker</span><span class="muted">Search and select without opening a teammate slot first</span></div>
+  <div class="modebar" id="modeButtons"></div>
+  <input id="heroSearch" type="search" placeholder="Search hero or alias (e.g. Princess Frost)..." autocomplete="off" aria-label="Search heroes for the selected draft group"/>
+  <div class="modebar" id="pickerLaneFilters"></div>
+  <div class="picker-toolbar"><button type="button" class="btn" id="pickerOwnedToggle">Owned only: Off</button><span class="result-count" id="pickerResultCount"></span></div>
+  <div class="hero-list picker-list" id="heroPicker"></div>
+  <div class="pager"><button type="button" class="btn" id="pickerPrev">Previous</button><span class="pager-info" id="pickerPageInfo">1 / 1</span><button type="button" class="btn" id="pickerNext">Next</button></div>
+</div>
 <div class="panel"><div class="section-title"><span>Solo Queue Recommendations</span><button type="button" class="btn primary" id="analyzeBtn">Analyze</button></div><div id="teamIssues"></div><div id="draftSummary"></div>
 <div class="touch-draft-panel" id="touchDraftPanel">
   <div class="touch-draft-head"><div><strong>Tap-to-Select Draft</strong><small id="touchDraftHint">Choose a hero card below. No typing required during draft.</small></div><div class="touch-draft-head-actions"><span class="touch-draft-target" id="touchDraftTarget">Choose your hero</span><button type="button" class="btn" id="clearMyPick" hidden>Clear My Slot</button></div></div>
@@ -500,9 +510,9 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
   </div>
   <div class="account-note" id="backupStatus">Automatic pre-migration and last-known-good snapshots are kept locally when possible.</div>
 </div></div></section>
-<div class="footer">v0.18.2 (off-meta lane preview) • desktop web + Android / iPhone PWA • manual Hero Power • $0.</div>
+<div class="footer">v0.18.3 • desktop Hero Picker + phone Tap-to-Select • manual Hero Power • $0.</div>
 </div>
 
 <script src="./draft-safety.js?v=0180-dunshan"></script>
-<script src="./app.js?v=0182-phone-input"></script>
+<script src="./app.js?v=0183-desktop-picker"></script>
 </body></html>
