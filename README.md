@@ -1,4 +1,15 @@
-# HoK Solo Draft Assistant v0.18.6 — Draft Workspace UI Polish
+# HoK Solo Draft Assistant v0.18.7 — Device-Aware Daylight and Night Themes
+
+## v0.18.7 — Device, Light and Dark themes
+
+- Added a compact three-way **Device / Light / Dark** segmented switch beside the Draft, Roster, Power and Accounts navigation, with Monitor, Sun and Moon icons.
+- **Device** is the default and follows the operating system's `prefers-color-scheme` signal live, including Windows appearance changes while the assistant is open.
+- **Light** and **Dark** are explicit overrides saved in a separate local-storage preference. Returning to **Device** restores live OS following.
+- Refined the night palette to midnight navy, slate surfaces, off-white text, clear blue selection and emerald scoring.
+- Added a low-glare slate daylight palette with white cards, visible slate borders, ink text, royal-blue selection and forest-green scores. Updated form controls, draft cards, Hero Power, build previews, status states and mobile panels for contrast.
+- Preserved account/draft data, recommendation scoring, theme choice outside the saved account schema, and desktop/iPhone/Samsung layouts. Refreshed the PWA asset cache to version 0.18.7.
+
+## v0.18.6 — Compact controls and faster blind-pick actions
 
 ## v0.18.6 — Compact controls and faster blind-pick actions
 
