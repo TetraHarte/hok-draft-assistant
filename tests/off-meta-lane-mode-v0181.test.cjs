@@ -10,7 +10,7 @@ const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
 const safety=fs.readFileSync(path.join(root,"draft-safety.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
-const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());wireEvents();");
+const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();");
 assert.ok(bootstrap>0,"App bootstrap anchor present");
 const context={
  localStorage:{getItem(){return null},setItem(){}},
@@ -95,6 +95,6 @@ test("Samsung and desktop My Slot can browse the complete off-meta owned pool by
  assert.match(app,/list=list\.filter\(x=>x\.h\.lane===touchDraftLane\)/);
  assert.match(app,/touchDraftPage\*TOUCH_PAGE_SIZE/);
  assert.match(app,/function touchSelectHero\(name\)/);
- assert.match(sw,/solo-draft-v0186-draft-ui-polish/);
- assert.match(sw,/app\.js\?v=0186-draft-ui-polish/);
+ assert.match(sw,/solo-draft-v0187-device-light-dark/);
+ assert.match(sw,/app\.js\?v=0187-device-light-dark/);
 });

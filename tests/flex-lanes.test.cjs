@@ -9,7 +9,7 @@ const app=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
 const safety=fs.readFileSync(path.join(__dirname,"..","draft-safety.js"),"utf8");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 const sw=fs.readFileSync(path.join(__dirname,"..","sw.js"),"utf8");
-const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());wireEvents();");
+const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();");
 assert.ok(bootstrap>0,"App bootstrap must exist");
 const ctx={
  localStorage:{getItem(){return null},setItem(){}},
@@ -111,8 +111,8 @@ test("Original Roam-specific templates and existing draft role filters are prese
 test("Saved-account schema and PWA cache version remain compatible",()=>{
  assert.match(app,/const DATA_SCHEMA_VERSION=161;/);
  assert.match(app,/const STORAGE="hokDraftAssistantV01";/);
- assert.match(html,/v0\.18\.5 • desktop search refinements \+ phone Tap-to-Select/);
- assert.match(html,/app\.js\?v=0186-draft-ui-polish/);
- assert.match(sw,/solo-draft-v0186-draft-ui-polish/);
- assert.match(sw,/app\.js\?v=0186-draft-ui-polish/);
+ assert.ok(html.includes("v0.18.7 • Device-aware daylight and night themes"));
+ assert.match(html,/app\.js\?v=0187-device-light-dark/);
+ assert.match(sw,/solo-draft-v0187-device-light-dark/);
+ assert.match(sw,/app\.js\?v=0187-device-light-dark/);
 });

@@ -9,7 +9,7 @@ const app=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
 const safety=fs.readFileSync(path.join(__dirname,"..","draft-safety.js"),"utf8");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 const sw=fs.readFileSync(path.join(__dirname,"..","sw.js"),"utf8");
-const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());wireEvents();");
+const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();");
 assert.ok(bootstrap>0,"App bootstrap must exist");
 const context={
  localStorage:{getItem(){return null},setItem(){}},
@@ -63,7 +63,7 @@ test("draft only offers owned Wang Wei when player is assigned Mid Lane",()=>{
 });
 test("offline shell and version are updated together",()=>{
  assert.match(html,/v0\.18\.5/);
- assert.match(html,/app\.js\?v=0186-draft-ui-polish/);
- assert.match(sw,/solo-draft-v0186-draft-ui-polish/);
- assert.match(sw,/app\.js\?v=0186-draft-ui-polish/);
+ assert.match(html,/app\.js\?v=0187-device-light-dark/);
+ assert.match(sw,/solo-draft-v0187-device-light-dark/);
+ assert.match(sw,/app\.js\?v=0187-device-light-dark/);
 });

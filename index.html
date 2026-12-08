@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="theme-color" content="#0f172a"/>
 <meta name="application-name" content="HoK Solo Draft Assistant"/>
-<meta name="color-scheme" content="dark"/>
+<meta name="color-scheme" content="light dark"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="format-detection" content="telephone=no"/>
@@ -13,10 +13,43 @@
 <script>
 (()=>{const ua=navigator.userAgent||"";const phone=/iPhone|iPod/i.test(ua)||(/Android/i.test(ua)&&/Mobile/i.test(ua))||navigator.userAgentData?.mobile===true;if(phone)document.documentElement.classList.add("phone-device")})();
 </script>
+<script>
+(()=>{
+  const KEY="hokDraftThemeMode";
+  let mode="device";
+  try{
+    const saved=localStorage.getItem(KEY);
+    if(["device","light","dark"].includes(saved))mode=saved;
+    else localStorage.setItem(KEY,"device");
+  }catch(e){}
+  const media=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  const apply=()=>{
+    const theme=mode==="device"?(media?(media.matches?"dark":"light"):"dark"):mode;
+    const root=document.documentElement;
+    root.dataset.theme=theme;
+    root.dataset.themeMode=mode;
+    const meta=document.querySelector('meta[name="theme-color"]');
+    if(meta)meta.content=theme==="light"?"#f1f5f9":"#08101d";
+  };
+  const setMode=next=>{
+    if(!["device","light","dark"].includes(next))return;
+    mode=next;
+    try{localStorage.setItem(KEY,mode)}catch(e){}
+    apply();
+  };
+  window.hokThemeManager={get mode(){return mode},setMode,apply,media};
+  apply();
+  if(media){
+    const onChange=()=>{if(mode==="device")apply()};
+    if(typeof media.addEventListener==="function")media.addEventListener("change",onChange);
+    else if(typeof media.addListener==="function")media.addListener(onChange);
+  }
+})();
+</script>
 
 <title>HoK Solo Draft Assistant — Android &amp; iPhone PWA</title>
 <style>
-:root{--bg:#07111f;--panel:#0f172a;--line:#263750;--text:#f3f7fd;--muted:#b5c3d7;--accent:#68b5ff;--good:#6ee7b7;--warn:#fbbf24;--bad:#fb7185}
+:root{--bg:#08101d;--panel:#0d1829;--line:#1e2d45;--text:#e6edf7;--muted:#aab8ca;--accent:#6cb4ff;--good:#34d399;--warn:#fbbf24;--bad:#fb7185}
 html{scroll-padding-top:90px} *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#07111f,#0a1322 50%,#08111d);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,input,select{font:inherit}button{color:var(--text);cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.app{max-width:960px;margin:auto;padding:16px;transform-origin:top center}h1{font-size:27px;margin:4px 0 2px}.sub{color:var(--muted);font-size:15px;margin-bottom:14px}
 .panel{background:rgba(15,23,42,.97);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:11px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
@@ -345,7 +378,7 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
  .rec-details .breakdown{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
-/* v0.18.6 draft workspace UI polish */
+/* v0.18.7 draft workspace UI polish */
 #draftTab{padding-top:10px;scroll-margin-top:90px}
 .blind-status-panel{padding:8px 10px;margin-bottom:9px}
 .blind-status-line{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:27px}
@@ -407,6 +440,279 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 }
 @media(max-width:380px){.quick-choice-grid{grid-template-columns:1fr}}
 
+
+/* v0.18.7 compact theme switch in the sticky navigation */
+.tabs{align-items:center;flex-wrap:nowrap}
+.tabs .tab{flex:1 1 0;min-width:0;padding:8px 7px;font-size:13px}
+.theme-switch{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;padding:3px;border:1px solid #31445e;border-radius:11px;background:#0d1829}
+.theme-choice{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#aab8ca;font-size:11px;font-weight:800;white-space:nowrap}
+.theme-choice svg{width:14px;height:14px;flex:0 0 14px}
+.theme-choice:hover{color:#e6edf7;background:rgba(108,180,255,.08)}
+.theme-choice.selected{background:#1c3555;border-color:#42688e;color:#e6edf7;box-shadow:inset 0 0 0 1px rgba(108,180,255,.14)}
+.theme-choice:focus-visible{outline:2px solid #6cb4ff;outline-offset:2px}
+@media(max-width:760px){.tabs{gap:5px}.tabs .tab{font-size:12px;padding:8px 5px}.theme-choice{padding:6px 7px}}
+@media(max-width:600px){.theme-choice-label{display:none}.theme-switch{gap:1px;padding:2px}.theme-choice{min-width:31px;justify-content:center;padding:6px}.theme-choice svg{width:15px;height:15px}}
+
+/* v0.18.7 device-aware daylight and night palettes */
+html{color-scheme:dark}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#08101d;color:#e6edf7}
+html[data-theme="light"]{
+ color-scheme:light;
+ --bg:#f1f5f9;--panel:#ffffff;--line:#cbd5e1;--text:#0f172a;--muted:#475569;
+ --accent:#1d4ed8;--good:#047857;--warn:#92400e;--bad:#be123c;
+ --surface-soft:#f8fafc;--surface-mid:#eaf0f7;--surface-deep:#e2e8f0;
+}
+html[data-theme="light"] body{background:#f1f5f9;color:#0f172a}
+html[data-theme="light"] .tabs{background:#f1f5f9}
+html[data-theme="light"] .panel,
+html[data-theme="light"] .rec,
+html[data-theme="light"] .hero,
+html[data-theme="light"] .slot,
+html[data-theme="light"] .status,
+html[data-theme="light"] .power-row,
+html[data-theme="light"] .power-stat,
+html[data-theme="light"] .power-account,
+html[data-theme="light"] .power-progress-card,
+html[data-theme="light"] .power-break-cell,
+html[data-theme="light"] .safety-card,
+html[data-theme="light"] .sync-cell,
+html[data-theme="light"] .account-switch-shell,
+html[data-theme="light"] .quick-account,
+html[data-theme="light"] .metric,
+html[data-theme="light"] .summary-cell,
+html[data-theme="light"] .build-preview,
+html[data-theme="light"] .item-card,
+html[data-theme="light"] .slot-entry,
+html[data-theme="light"] .slot-entry-match,
+html[data-theme="light"] .hero-search-shell,
+html[data-theme="light"] .scale-panel,
+html[data-theme="light"] .mobile-readiness,
+html[data-theme="light"] .power-empty,
+html[data-theme="light"] .touch-draft-panel,
+html[data-theme="light"] .touch-pick-card,
+html[data-theme="light"] .touch-hero-card,
+html[data-theme="light"] .diag-line,
+html[data-theme="light"] .manual-power-card{
+ background:#fff;border-color:#cbd5e1;color:#0f172a;
+ box-shadow:0 5px 16px rgba(15,23,42,.045);
+}
+html[data-theme="light"] .draft-clock,
+html[data-theme="light"] .draft-summary,
+html[data-theme="light"] .quick-decision,
+html[data-theme="light"] .phase-guide,
+html[data-theme="light"] .blind-panel,
+html[data-theme="light"] .blind-cell,
+html[data-theme="light"] .offmeta-control,
+html[data-theme="light"] .power-advice{
+ background:#eaf0f7;border-color:#cbd5e1;color:#0f172a;
+}
+html[data-theme="light"] .offmeta-control.is-active{
+ background:linear-gradient(120deg,#f1eafe,#fff7e8);border-color:#8b5cf6;
+ box-shadow:0 0 0 1px rgba(139,92,246,.16),0 5px 16px rgba(100,60,160,.08);
+}
+html[data-theme="light"] .offmeta-card,
+html[data-theme="light"] .offmeta-card-copy strong,
+html[data-theme="light"] .offmeta-card-copy strong span{color:#0f172a}
+html[data-theme="light"] .offmeta-card-copy small,
+html[data-theme="light"] .offmeta-details{color:#475569}
+html[data-theme="light"] .offmeta-details summary{color:#6d28d9}
+html[data-theme="light"] .offmeta-slider{background:#cbd5e1;border-color:#94a3b8}
+html[data-theme="light"] .offmeta-slider:before{background:#fff}
+html[data-theme="light"] .offmeta-switch input:checked+.offmeta-slider{background:#6d28d9;border-color:#6d28d9}
+html[data-theme="light"] .blind-status-panel{background:#ecfdf5;border-color:#a7d7c1}
+html[data-theme="light"] .blind-status-copy .blind-title{color:#14532d}
+html[data-theme="light"] .blind-status-copy .blind-copy{color:#166534}
+html[data-theme="light"] .blind-explainer>summary{color:#166534;border-color:#4d9b78}
+html[data-theme="light"] .blind-explainer-content{background:#fff;color:#0f172a;border-color:#86bfa4;box-shadow:0 14px 32px rgba(15,23,42,.18)}
+html[data-theme="light"] .blind-cell{background:#fff;border-color:#cbd5e1}
+html[data-theme="light"] .blind-cell strong{color:#0f172a}
+html[data-theme="light"] .blind-cell span{color:#475569}
+html[data-theme="light"] .blind-badge{color:#166534;border-color:#86bfa4}
+html[data-theme="light"] .section-title,
+html[data-theme="light"] .draft-summary-title,
+html[data-theme="light"] .draft-summary-my-pick,
+html[data-theme="light"] .draft-summary-my-pick strong,
+html[data-theme="light"] .hero-name,
+html[data-theme="light"] .hero-meta,
+html[data-theme="light"] .rec-summary-top strong,
+html[data-theme="light"] .rec-toggle,
+html[data-theme="light"] .quick-account-name,
+html[data-theme="light"] .account-switch-title,
+html[data-theme="light"] .power-current,
+html[data-theme="light"] .power-mainline strong,
+html[data-theme="light"] .power-stat strong,
+html[data-theme="light"] .power-stat span,
+html[data-theme="light"] .build-title,
+html[data-theme="light"] .item-card .item-name,
+html[data-theme="light"] .item-card .item-num,
+html[data-theme="light"] .phase-guide strong,
+html[data-theme="light"] .phase-math strong,
+html[data-theme="light"] .touch-draft-head strong,
+html[data-theme="light"] .quick-head strong,
+html[data-theme="light"] .quick-card strong,
+html[data-theme="light"] .quick-note,
+html[data-theme="light"] .clock-title,
+html[data-theme="light"] .timer-value{color:#0f172a}
+html[data-theme="light"] .sub,
+html[data-theme="light"] label,
+html[data-theme="light"] .muted,
+html[data-theme="light"] .source-note,
+html[data-theme="light"] .account-switch-note,
+html[data-theme="light"] .quick-account-meta,
+html[data-theme="light"] .reason,
+html[data-theme="light"] .statline,
+html[data-theme="light"] .uid-line,
+html[data-theme="light"] .account-note,
+html[data-theme="light"] .power-source,
+html[data-theme="light"] .phase-guide p,
+html[data-theme="light"] .phase-math span,
+html[data-theme="light"] .clock-rank-note,
+html[data-theme="light"] .timer-label,
+html[data-theme="light"] .quick-head small,
+html[data-theme="light"] .quick-sub,
+html[data-theme="light"] .quick-entry-note,
+html[data-theme="light"] .quick-uncertainty,
+html[data-theme="light"] .touch-draft-head small,
+html[data-theme="light"] .touch-draft-pager span,
+html[data-theme="light"] .touch-pick-meta,
+html[data-theme="light"] .touch-hero-card span,
+html[data-theme="light"] .diag-line,
+html[data-theme="light"] .mobile-ready-note{color:#475569}
+html[data-theme="light"] select,
+html[data-theme="light"] input[type="text"],
+html[data-theme="light"] input[type="search"],
+html[data-theme="light"] input[type="number"],
+html[data-theme="light"] textarea{
+ background:#fff!important;color:#0f172a!important;border-color:#94a3b8!important;
+}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder{color:#64748b!important;opacity:1}
+html[data-theme="light"] .btn,
+html[data-theme="light"] .phase-btn,
+html[data-theme="light"] .tab,
+html[data-theme="light"] .mode,
+html[data-theme="light"] .touch-draft-tab,
+html[data-theme="light"] .touch-lane-filter,
+html[data-theme="light"] .hero-search-clear,
+html[data-theme="light"] .quick-match,
+html[data-theme="light"] .pager .btn{
+ background:#e2e8f0;color:#0f172a;border-color:#cbd5e1;
+}
+html[data-theme="light"] .btn.primary,
+html[data-theme="light"] .tab.active,
+html[data-theme="light"] .btn.active,
+html[data-theme="light"] .phase-btn.active,
+html[data-theme="light"] .touch-draft-tab.active,
+html[data-theme="light"] .touch-lane-filter.active{
+ background:#1d4ed8;color:#fff;border-color:#1d4ed8;
+}
+html[data-theme="light"] .quick-account.active{background:#dbeafe;border-color:#1d4ed8;box-shadow:inset 0 0 0 1px rgba(29,78,216,.16)}
+html[data-theme="light"] .quick-account.active .quick-account-name{color:#0f172a}
+html[data-theme="light"] .quick-account.active .quick-account-rank{color:#1d4ed8;border-color:#93c5fd}
+html[data-theme="light"] .slot{background:#f8fafc;color:#475569}
+html[data-theme="light"] .slot.filled{background:#eaf0f7;color:#0f172a}
+html[data-theme="light"] .slot small{color:#475569}
+html[data-theme="light"] .slot .x{color:#334155}
+html[data-theme="light"] .slot-entry{background:#fff;border-color:#94a3b8}
+html[data-theme="light"] .slot-entry-match{background:#f1f5f9;color:#0f172a;border-color:#cbd5e1}
+html[data-theme="light"] .slot-entry-match:hover,
+html[data-theme="light"] .slot-entry-match:focus-visible{background:#dbeafe;border-color:#1d4ed8}
+html[data-theme="light"] .hero-search-shell{background:#fff;border-color:#94a3b8;box-shadow:inset 0 1px 3px rgba(15,23,42,.08)}
+html[data-theme="light"] .hero-search-shell:focus-within{border-color:#1d4ed8;box-shadow:0 0 0 2px rgba(29,78,216,.18)}
+html[data-theme="light"] #heroSearch{color:#0f172a}
+html[data-theme="light"] #heroSearch::placeholder{color:#64748b}
+html[data-theme="light"] .hero-search-icon{color:#64748b}
+html[data-theme="light"] .hero-search-clear{color:#475569}
+html[data-theme="light"] .hero-search-clear:hover,
+html[data-theme="light"] .hero-search-clear:focus-visible{background:#dbeafe;color:#1d4ed8;outline-color:#1d4ed8}
+html[data-theme="light"] .desktop-hero-top-match{background:#dbeafe!important;border-color:#1d4ed8!important;box-shadow:inset 0 0 0 1px rgba(29,78,216,.18)!important}
+html[data-theme="light"] .desktop-match-tag{background:#dbeafe;color:#1d4ed8;border-color:#60a5fa}
+html[data-theme="light"] .rec-top-pick{background:#f0f7ff;border-left-color:#1d4ed8;box-shadow:inset 0 0 0 1px rgba(29,78,216,.1),0 3px 12px rgba(15,23,42,.04)}
+html[data-theme="light"] .rec-role-tier,
+html[data-theme="light"] .tag,
+html[data-theme="light"] .pill{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+html[data-theme="light"] .rec-caret{color:#1d4ed8}
+html[data-theme="light"] .rec-rationale-line,
+html[data-theme="light"] .rec-quick-traits{color:#475569}
+html[data-theme="light"] .rec-pick{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}
+html[data-theme="light"] .rec-pick[disabled]{background:#dcfce7;color:#047857;border-color:#86efac}
+html[data-theme="light"] .score,
+html[data-theme="light"] .good,
+html[data-theme="light"] .ok,
+html[data-theme="light"] .quick-score,
+html[data-theme="light"] .power-delta.up,
+html[data-theme="light"] .comfort-good,
+html[data-theme="light"] .power-status-pill.opportunity,
+html[data-theme="light"] .uid-badge.linked{color:#047857}
+html[data-theme="light"] .confidence.high,
+html[data-theme="light"] .match-good{color:#047857;border-color:#86efac;background:#ecfdf5}
+html[data-theme="light"] .confidence.medium,
+html[data-theme="light"] .match-bad{color:#92400e;border-color:#fcd34d;background:#fffbeb}
+html[data-theme="light"] .confidence.low{color:#475569;border-color:#cbd5e1;background:#f1f5f9}
+html[data-theme="light"] .issue,
+html[data-theme="light"] .warning-line,
+html[data-theme="light"] .stale-warning{background:#fffbeb;color:#92400e;border-color:#fcd34d}
+html[data-theme="light"] .urgent-banner,
+html[data-theme="light"] .sync-failure{background:#fff1f2;color:#9f1239;border-color:#fda4af}
+html[data-theme="light"] .commit-banner{background:#fffbeb;color:#92400e;border-color:#fcd34d}
+html[data-theme="light"] .timer-box{background:#fff;border-color:#cbd5e1}
+html[data-theme="light"] .timer-box.commit{background:#fffbeb;border-color:#f59e0b}
+html[data-theme="light"] .timer-box.commit .timer-value{color:#92400e}
+html[data-theme="light"] .timer-box.emergency{background:#fff1f2;border-color:#e11d48}
+html[data-theme="light"] .timer-box.emergency .timer-value,
+html[data-theme="light"] .quick-time.emergency{color:#be123c}
+html[data-theme="light"] .quick-time{color:#1e40af}
+html[data-theme="light"] .quick-time.commit{color:#92400e}
+html[data-theme="light"] .quick-time.emergency{color:#be123c}
+html[data-theme="light"] .quick-first{background:#eff6ff;border-color:#60a5fa}
+html[data-theme="light"] .quick-card{background:#fff;border-color:#cbd5e1}
+html[data-theme="light"] .quick-card:hover,
+html[data-theme="light"] .quick-card:focus-visible{border-color:#1d4ed8}
+html[data-theme="light"] .quick-label,
+html[data-theme="light"] .quick-pick-action{color:#1d4ed8}
+html[data-theme="light"] .quick-pick-action{border-color:#93c5fd;background:#eff6ff}
+html[data-theme="light"] .quick-picked{background:#ecfdf5!important;border-color:#047857!important}
+html[data-theme="light"] .quick-picked .quick-pick-action{color:#047857;border-color:#86efac;background:#dcfce7}
+html[data-theme="light"] .item-card .item-icon{background:linear-gradient(145deg,#dbeafe,#e2e8f0);color:#1e3a8a}
+html[data-theme="light"] .item-card .item-name,
+html[data-theme="light"] .item-card .item-num{color:#334155}
+html[data-theme="light"] .build-badge,
+html[data-theme="light"] .power-source-label{color:#1d4ed8;border-color:#93c5fd;background:#eff6ff}
+html[data-theme="light"] .touch-pick-card.touch-pick-best,
+html[data-theme="light"] .touch-hero-card.touch-hero-current{background:#ecfdf5;border-color:#6ee7b7}
+html[data-theme="light"] .touch-pick-top{color:#1d4ed8}
+html[data-theme="light"] .touch-pick-top b:last-child,
+html[data-theme="light"] .touch-pick-foot,
+html[data-theme="light"] .touch-hero-card small{color:#047857}
+html[data-theme="light"] .touch-pick-meta,
+html[data-theme="light"] .touch-hero-card span{color:#475569}
+html[data-theme="light"] .touch-draft-target{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd}
+html[data-theme="light"] .touch-draft-empty,
+html[data-theme="light"] .picker-empty{color:#475569;border-color:#94a3b8}
+html[data-theme="light"] .power-status-pill,
+html[data-theme="light"] .history-chip,
+html[data-theme="light"] .uid-badge,
+html[data-theme="light"] .sync-step{background:#f1f5f9;color:#334155;border-color:#cbd5e1}
+html[data-theme="light"] .sync-step.active{background:#dbeafe;color:#1d4ed8;border-color:#60a5fa}
+html[data-theme="light"] .sync-step.done{background:#dcfce7;color:#047857;border-color:#86efac}
+html[data-theme="light"] .sync-step.fail{background:#fff1f2;color:#9f1239;border-color:#fda4af}
+html[data-theme="light"] .progress-track{background:#e2e8f0}
+html[data-theme="light"] .progress-fill{background:linear-gradient(90deg,#1d4ed8,#047857)}
+html[data-theme="light"] .power-advice{background:#eff6ff;color:#334155;border-left-color:#1d4ed8}
+html[data-theme="light"] .power-advice strong{color:#0f172a}
+html[data-theme="light"] .quick-account-meta{color:#475569}
+html[data-theme="light"] .account-sync-dot{background:#64748b}
+html[data-theme="light"] .account-sync-dot.good{background:#047857}
+html[data-theme="light"] .account-sync-dot.stale{background:#b45309}
+html[data-theme="light"] .mobile-ready-head,
+html[data-theme="light"] .mobile-ready-grid{color:#0f172a}
+html[data-theme="light"] .mobile-ready-grid>div{background:#f8fafc;border-color:#cbd5e1}
+html[data-theme="light"] .mobile-ready-grid span{color:#475569}
+html[data-theme="light"] .theme-switch{background:#fff;border-color:#cbd5e1;box-shadow:0 2px 7px rgba(15,23,42,.06)}
+html[data-theme="light"] .theme-choice{color:#475569}
+html[data-theme="light"] .theme-choice.selected{background:#dbeafe;color:#1d4ed8;box-shadow:inset 0 0 0 1px #93c5fd}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="./icons/icon-180.png"/>
@@ -417,8 +723,8 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 <body>
 <div class="app">
 <h1>HoK Solo Draft Assistant</h1>
-<div class="sub">v0.18.6 • Draft workspace UI polish + phone Tap-to-Select</div>
-<div id="status" class="status">v0.18.6 loading…</div>
+<div class="sub">v0.18.7 • Device-aware daylight and night themes</div>
+<div id="status" class="status">v0.18.7 loading…</div>
 <div id="mobileReadiness" class="mobile-readiness">
   <div class="mobile-ready-head"><strong>Mobile App Readiness</strong><span id="mobileModeBadge">Checking…</span></div>
   <div class="mobile-ready-grid">
@@ -470,6 +776,17 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
 <button type="button" class="btn tab" data-tab="roster">Roster</button>
 <button type="button" class="btn tab" data-tab="power">Power</button>
 <button type="button" class="btn tab" data-tab="accounts">Accounts</button>
+<div class="theme-switch" id="themeSwitch" role="group" aria-label="Color theme">
+  <button type="button" class="theme-choice selected" data-theme-choice="device" aria-pressed="true" title="Follow device appearance">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8M12 17v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="theme-choice-label">Device</span>
+  </button>
+  <button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false" title="Use light theme">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="theme-choice-label">Light</span>
+  </button>
+  <button type="button" class="theme-choice" data-theme-choice="dark" aria-pressed="false" title="Use dark theme">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.7 8.7 0 1 0 20.2 15.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="theme-choice-label">Dark</span>
+  </button>
+</div>
 </div>
 
 <section id="draftTab">
@@ -652,9 +969,9 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
   </div>
   <div class="account-note" id="backupStatus">Automatic pre-migration and last-known-good snapshots are kept locally when possible.</div>
 </div></div></section>
-<div class="footer">v0.18.5 • desktop search refinements + phone Tap-to-Select • manual Hero Power • $0.</div>
+<div class="footer">v0.18.7 • Device / Light / Dark themes • adaptive desktop and phone draft</div>
 </div>
 
 <script src="./draft-safety.js?v=0180-dunshan"></script>
-<script src="./app.js?v=0186-draft-ui-polish"></script>
+<script src="./app.js?v=0187-device-light-dark"></script>
 </body></html>
