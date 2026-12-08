@@ -10,7 +10,7 @@ const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
 const safety=fs.readFileSync(path.join(root,"draft-safety.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
-const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());wireEvents();");
+const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();");
 assert.ok(bootstrap>0,"App bootstrap anchor present");
 const context={
  localStorage:{getItem(){return null},setItem(){}},
