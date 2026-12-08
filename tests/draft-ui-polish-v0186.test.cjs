@@ -69,7 +69,7 @@ test("Quick Decision replaces the duplicate Hero Picker helper with a direct-pic
 });
 
 test("v0.18.6 release labels and the service-worker cache are synchronized",()=>{
-  assert.match(html,/v0\.18\.6/);
+  assert.match(html,/v0\\.18\\.7/);
   assert.match(html,/app\.js\?v=0187-device-light-dark/);
   assert.match(sw,/solo-draft-v0187-device-light-dark/);
   assert.match(sw,/app\.js\?v=0187-device-light-dark/);
