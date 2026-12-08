@@ -7,7 +7,7 @@ const vm=require("node:vm");
 
 const source=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
 const safety=fs.readFileSync(path.join(__dirname,"..","draft-safety.js"),"utf8");
-const bootstrap=source.lastIndexOf("\ntry{applyUiScale(initialUiScale());wireEvents();");
+const bootstrap=source.lastIndexOf("\ntry{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();");
 assert.ok(bootstrap>0,"Expected recognizable browser bootstrap");
 const context={
   localStorage:{getItem(){return null},setItem(){}},
