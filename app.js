@@ -77,6 +77,14 @@ function applyUiScale(value){
   const el=$("uiScale");if(el)el.value=v;
   try{localStorage.setItem(UI_SCALE_KEY,v)}catch(e){}
 }
+function renderThemeSwitcher(){
+  const mode=window.hokThemeManager?.mode||"device";
+  document.querySelectorAll("[data-theme-choice]").forEach(button=>{
+    const selected=button.dataset.themeChoice===mode;
+    button.classList.toggle("selected",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  });
+}
 const acct=()=>state.accounts.find(a=>a.id===state.active)||state.accounts[0];
 function snapshotWorkspace(){const a=acct();if(!a)return;a.workspace={rank:state.rank,role:state.role,myPick:state.myPick||null,offMetaLaneMode:!!state.offMetaLaneMode,allies:[...state.allies],enemies:[...state.enemies],bans:[...state.bans]}}
 function loadWorkspace(a){if(!a)return;if(typeof quickReset==="function")quickReset();const w=a.workspace||{};state.rank=w.rank||"Platinum";state.role=w.role||"Clash Lane";state.myPick=w.myPick||null;state.offMetaLaneMode=!!w.offMetaLaneMode;state.allies=Array.isArray(w.allies)?[...w.allies]:[null,null,null,null,null];state.enemies=Array.isArray(w.enemies)?[...w.enemies]:[null,null,null,null,null];state.bans=Array.isArray(w.bans)?[...w.bans]:[null,null,null,null,null];touchDraftMode="myPick";touchDraftTarget=null;touchDraftLane="All";touchDraftPage=0}
@@ -1812,6 +1820,15 @@ function wireEvents(){
   if(installButton)installButton.addEventListener("click",promptPwaInstall);
   const scaleEl=$("uiScale");if(scaleEl)scaleEl.addEventListener("change",e=>{applyUiScale(e.target.value);setStatus(`Desktop UI size set to ${e.target.value}%.`)});
   $("mainTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
+  $("themeSwitch").addEventListener("click",e=>{
+    const button=e.target.closest("[data-theme-choice]");
+    if(!button)return;
+    const mode=button.dataset.themeChoice;
+    if(!["device","light","dark"].includes(mode))return;
+    window.hokThemeManager?.setMode(mode);
+    renderThemeSwitcher();
+    setStatus(mode==="device"?"Theme follows your device appearance.":mode[0].toUpperCase()+mode.slice(1)+" theme enabled and saved on this device.");
+  });
   $("accountSelect").addEventListener("change",e=>activateAccount(e.target.value));
   $("roleSelect").addEventListener("change",e=>{state.role=e.target.value;quickHeldNames=null;save();refreshSlotEntry();if(isBlindRank())analyze(true);else liveAnalyze()});
   $("offMetaLaneMode").addEventListener("change",e=>{const wasOffMeta=state.myPick&&isOffMetaPick(hero(state.myPick));state.offMetaLaneMode=!!e.target.checked;updateOffMetaLaneUI();if(!state.offMetaLaneMode&&wasOffMeta)state.myPick=null;touchDraftPage=0;touchDraftLane="All";save();refreshSlotEntry();analyze(true);setStatus(state.offMetaLaneMode?"Off-Meta Lane Mode enabled for "+state.role+". All owned heroes can be considered; nonstandard roles are marked experimental.":wasOffMeta?"Off-Meta Lane Mode disabled; the experimental My Slot pick was cleared.":"Off-Meta Lane Mode disabled. Standard lane eligibility restored.")});$("rankSelect").addEventListener("change",e=>{state.rank=e.target.value;quickReset();if(acct().workspace)acct().workspace.rank=state.rank;save();renderQuickAccounts();updateRankModeUI();updateClockUI();analyze(true)});
@@ -1946,4 +1963,4 @@ function wireExtensionMessages(){
 }
 
 if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="Use the always-visible Hero Picker below; no slot click is needed.";const note=$("quickEntryNote");if(note)note.textContent="Tap a Quick Decision card to set My Slot directly."}
-try{applyUiScale(initialUiScale());wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.6 draft workspace UI polish • phone tap-to-select • 120 heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
+try{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.7 device-aware light and dark themes • phone tap-to-select • 120 heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
