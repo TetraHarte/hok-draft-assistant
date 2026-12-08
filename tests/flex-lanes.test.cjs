@@ -9,7 +9,7 @@ const app=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
 const safety=fs.readFileSync(path.join(__dirname,"..","draft-safety.js"),"utf8");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 const sw=fs.readFileSync(path.join(__dirname,"..","sw.js"),"utf8");
-const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());wireEvents();");
+const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();");
 assert.ok(bootstrap>0,"App bootstrap must exist");
 const ctx={
  localStorage:{getItem(){return null},setItem(){}},
