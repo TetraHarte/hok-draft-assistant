@@ -56,7 +56,7 @@ test("Hero Power appears once as the numeric account badge, not again in rationa
 });
 
 test("v0.18.6 version and service-worker cache are synchronized",()=>{
-  assert.match(html,/v0\\.18\\.7/);
+  assert.ok(html.includes("v0.18.7"));
   assert.match(html,/app\.js\?v=0187-device-light-dark/);
   assert.match(sw,/solo-draft-v0187-device-light-dark/);
   assert.match(sw,/app\.js\?v=0187-device-light-dark/);
