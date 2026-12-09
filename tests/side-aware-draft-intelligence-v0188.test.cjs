@@ -13,14 +13,14 @@ test("Draft Intelligence has a side selector and mirrored map orientation",()=>{
  assert.match(html,/\.di-map/);
  assert.match(app,/function renderDraftIntelligence\(\)/);
  assert.match(app,/const start=isRed\?"Top-right":"Bottom-left"/);
- assert.match(app,/const push=isRed\?"Bottom-left":"Top-right"/);
+ assert.match(app,/push=isRed\?"Bottom-left":"Top-right"/);
  assert.match(app,/data-draft-side/);
 });
 test("Draft Intelligence uses current matchup evidence and owned candidates",()=>{
  assert.match(app,/const pool=isBlindRank\(\)\?\[\]:recommendationPool\(\)/);
  assert.match(app,/x\.b\.match\.laneStrong\.length\|\|x\.b\.match\.strong\.length/);
  assert.match(app,/candidateTraits\(x\.h\)/);
- assert.match(app,/heroLanes\(hero\(n\)\)\.length>1/);
+ assert.match(app,/heroLanes\(h\)\.length>1/);
  assert.match(app,/knownEarly/);
 });
 test("Blind Pick does not claim access to hidden enemy picks",()=>{
