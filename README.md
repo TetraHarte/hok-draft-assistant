@@ -8,6 +8,16 @@
 - Side preference is stored inside each account workspace. Older accounts and backups default to Red; no data-schema migration, roster edits, score changes or Hero Power changes.
 - Updated the PWA asset and service-worker cache to v0.18.8.
 
+## v0.18.9 — Collapsible Draft advantage
+
+- Made only the **Draft advantage** subsection collapsible; the map-orientation and Macro / Roam sections remain visible and unchanged.
+- The full-width 42px top bar toggles the subsection and displays a chevron plus a context pill: **Enemy hidden**, a counter count, a flex count, or **No enemy picks**.
+- Defaults collapsed in Gold–Platinum Blind Pick and whenever no enemy picks are entered; defaults expanded once visible enemy picks are present. Manual toggles remain in effect until that context changes.
+- Does not change draft scoring, counter evidence, recommendations, side orientation, or account data.
+- Updated the PWA asset and service-worker cache to v0.18.9.
+
+# HoK Solo Draft Assistant v0.18.9 — Collapsible Draft advantage
+
 # HoK Solo Draft Assistant v0.18.8 — Side-aware Draft Intelligence
 
 ## v0.18.7 — Device-Aware Daylight and Night Themes
