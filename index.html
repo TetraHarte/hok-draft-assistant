@@ -713,6 +713,28 @@ html[data-theme="light"] .theme-switch{background:#fff;border-color:#cbd5e1;box-
 html[data-theme="light"] .theme-choice{color:#475569}
 html[data-theme="light"] .theme-choice.selected{background:#dbeafe;color:#1d4ed8;box-shadow:inset 0 0 0 1px #93c5fd}
 
+
+/* v0.18.8 side-aware draft intelligence */
+.draft-intelligence{border:1px solid #36577b;background:linear-gradient(145deg,#0b1a2c,#0b1422);border-radius:15px;padding:13px;margin:0 0 11px}
+.di-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.di-kicker,.di-label{display:block;color:#91a9c5;font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}.di-head strong{display:block;color:#fff;font-size:16px;margin-top:2px}
+.di-side-switch{display:flex;gap:4px;padding:3px;border:1px solid #334b68;border-radius:999px;background:#081321}.di-side-switch button{border:1px solid transparent;border-radius:999px;padding:6px 10px;background:transparent;color:#b9c9dc;font-size:10px;font-weight:850}.di-side-switch button.active.red{background:#7f2937;border-color:#b34c5c;color:#fff}.di-side-switch button.active.blue{background:#24558a;border-color:#4c88c4;color:#fff}
+.di-map{display:grid;grid-template-columns:1fr 30px 1fr;gap:8px;align-items:center;margin-top:11px;padding:10px;border:1px solid #263e5b;border-radius:11px;background:#081421}.di-map>div{min-width:0}.di-map strong{display:block;color:#fff;font-size:13px;margin-top:3px}.di-map small{display:block;color:#8fa6c1;font-size:10px;margin-top:2px}.di-arrow{text-align:center;color:#6cb4ff;font-size:20px}
+.di-section{margin-top:11px}.di-section-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.di-section-title strong,.di-warning strong{font-size:13px;color:#fff}.di-state{font-size:9px;color:#9fb6d0;border:1px solid #354e6b;border-radius:999px;padding:3px 7px}.di-copy{font-size:11px;color:#b9c9dc;line-height:1.4;margin-top:5px}.di-subtitle{font-size:10px;color:#91a9c5;font-weight:850;text-transform:uppercase;letter-spacing:.45px;margin:9px 0 5px}.di-chips{display:flex;gap:5px;flex-wrap:wrap}.di-chip{font-size:10px;color:#cfe0f3;border:1px solid #3a526e;border-radius:999px;padding:4px 7px;background:#101f32}.di-muted{font-size:10px;color:#8fa6c1;line-height:1.4}
+.di-warning{margin-top:11px;padding:9px 10px;border:1px solid #765b2d;border-radius:10px;background:#211a0d}.di-warning p{font-size:11px;line-height:1.45;color:#e8d6b1;margin:4px 0 0}
+
+html[data-theme="light"] .draft-intelligence{background:linear-gradient(145deg,#fff,#f1f5f9);border-color:#cbd5e1}
+html[data-theme="light"] .di-head strong,html[data-theme="light"] .di-map strong,html[data-theme="light"] .di-section-title strong,html[data-theme="light"] .di-warning strong{color:#0f172a}
+html[data-theme="light"] .di-map{background:#f8fafc;border-color:#cbd5e1}
+html[data-theme="light"] .di-map small,html[data-theme="light"] .di-copy,html[data-theme="light"] .di-muted{color:#475569}
+html[data-theme="light"] .di-side-switch{background:#e2e8f0;border-color:#cbd5e1}
+html[data-theme="light"] .di-side-switch button{color:#334155}
+html[data-theme="light"] .di-chip{background:#fff;color:#1e293b;border-color:#cbd5e1}
+html[data-theme="light"] .di-state{color:#475569;border-color:#cbd5e1}
+html[data-theme="light"] .di-warning{background:#fffbeb;border-color:#d6a64a}
+html[data-theme="light"] .di-warning p{color:#713f12}
+
+@media(max-width:600px){.draft-intelligence{padding:11px}.di-head strong{font-size:14px}.di-side-switch button{padding:6px 8px}.di-map{gap:5px;padding:8px}.di-map strong{font-size:12px}.di-map small{font-size:9px}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="./icons/icon-180.png"/>
@@ -807,6 +829,7 @@ html[data-theme="light"] .theme-choice.selected{background:#dbeafe;color:#1d4ed8
   </label>
   <details class="offmeta-details"><summary>Mode caveat</summary><div>Expands My Slot beyond primary and documented flex lanes. Nonstandard placements are experimental, lane performance is unverified, and previews use conservative archetype-based builds. Your saved roster data is not changed.</div></details>
 </div></div>
+<div class="draft-intelligence" id="draftIntelligence" aria-live="polite"></div>
 <div class="blind-panel blind-status-panel" id="blindPickPanel">
   <div class="blind-status-line">
     <div class="blind-status-copy"><span class="blind-title">Gold–Platinum Blind Pick Mode</span><span class="blind-copy">• No bans, blind enemy draft</span></div>
@@ -969,9 +992,9 @@ html[data-theme="light"] .theme-choice.selected{background:#dbeafe;color:#1d4ed8
   </div>
   <div class="account-note" id="backupStatus">Automatic pre-migration and last-known-good snapshots are kept locally when possible.</div>
 </div></div></section>
-<div class="footer">v0.18.7 • Device / Light / Dark themes • adaptive desktop and phone draft</div>
+<div class="footer">v0.18.8 • Side-aware Draft Intelligence • Device / Light / Dark themes</div>
 </div>
 
 <script src="./draft-safety.js?v=0180-dunshan"></script>
-<script src="./app.js?v=0187-device-light-dark"></script>
+<script src="./app.js?v=0188-side-aware-draft"></script>
 </body></html>

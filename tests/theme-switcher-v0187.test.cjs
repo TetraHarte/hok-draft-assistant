@@ -79,10 +79,10 @@ test("theme switcher stays compact on phones and keeps visible icon hit targets"
   assert.match(html,/\.theme-choice:focus-visible/);
 });
 
-test("the PWA cache, app asset and changelog are synchronized to v0.18.7",()=>{
+test("the PWA cache, app asset and changelog are synchronized to v0.18.8",()=>{
   assert.match(html,/v0\.18\.7/);
-  assert.match(html,/app\.js\?v=0187-device-light-dark/);
-  assert.match(sw,/solo-draft-v0187-device-light-dark/);
-  assert.match(sw,/app\.js\?v=0187-device-light-dark/);
+  assert.match(html,/app\.js\?v=0188-side-aware-draft/);
+  assert.match(sw,/solo-draft-v0188-side-aware-draft/);
+  assert.match(sw,/app\.js\?v=0188-side-aware-draft/);
   assert.match(readme,/v0\.18\.7 — Device, Light and Dark themes/);
 });

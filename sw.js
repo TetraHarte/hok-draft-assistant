@@ -1,6 +1,6 @@
-/* v0.18.7 offline shell: desktop search refinements and phone-only tap draft. */
-const CACHE="solo-draft-v0187-device-light-dark";
-const APP_SHELL=["./","./index.html","./draft-safety.js?v=0180-dunshan","./app.js?v=0187-device-light-dark","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
+/* v0.18.8 offline shell: side-aware draft intelligence. */
+const CACHE="solo-draft-v0188-side-aware-draft";
+const APP_SHELL=["./","./index.html","./draft-safety.js?v=0180-dunshan","./app.js?v=0188-side-aware-draft","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(APP_SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("hok-draft-")||k.startsWith("solo-draft-")).filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",event=>{
