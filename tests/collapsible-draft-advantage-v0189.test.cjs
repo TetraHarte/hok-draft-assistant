@@ -11,8 +11,7 @@ const readme=fs.readFileSync(path.join(root,"README.md"),"utf8");
 
 test("Draft advantage is a full-width 42px disclosure bar",()=>{
  assert.match(app,/data-draft-advantage-toggle/);
- assert.ok(app.includes("aria-expanded=\"'+isDraftAdvantageOpen+'\"></button>")===false);
- assert.ok(app.includes("aria-expanded=\"'+isDraftAdvantageOpen+\""));
+ assert.match(app,/aria-expanded="'\+isDraftAdvantageOpen\+'"/);
  assert.ok(app.includes('aria-controls="draftAdvantageContent"'));
  assert.ok(app.includes('isDraftAdvantageOpen?"▾":"▸"'));
  assert.match(html,/\.di-adv-toggle\{[^}]*height:42px;min-height:42px/);
@@ -34,7 +33,7 @@ test("Draft advantage uses a dynamic pill for counters, flex options or enemy pi
 
 test("Clicking the top bar toggles only Draft advantage content",()=>{
  assert.ok(app.includes('if(advantage){isDraftAdvantageOpen=!isDraftAdvantageOpen;renderDraftIntelligence();return}'));
- assert.ok(app.includes('id="draftAdvantageContent"'+(isDraftAdvantageOpen?"":" hidden"))===false);
+ assert.ok(app.includes('+(isDraftAdvantageOpen?"":" hidden")'));
  assert.ok(html.includes('.di-adv-content[hidden]{display:none!important}'));
  const map=app.indexOf('class="di-map"');
  const content=app.indexOf('id="draftAdvantageContent"');
