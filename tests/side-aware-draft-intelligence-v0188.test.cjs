@@ -12,7 +12,8 @@ test("Draft Intelligence has a side selector and mirrored map orientation",()=>{
  assert.match(html,/id="draftIntelligence"/);
  assert.match(html,/\.di-map/);
  assert.match(app,/function renderDraftIntelligence\(\)/);
- assert.match(app,/const start=isRed\?"Top-right":"Bottom-left"/);\n assert.match(app,/isRed\?"↙":"↗"/);
+ assert.match(app,/const start=isRed\?"Top-right":"Bottom-left"/);
+ assert.match(app,/isRed\?"↙":"↗"/);
  assert.match(app,/push=isRed\?"Bottom-left":"Top-right"/);
  assert.match(app,/data-draft-side/);
 });
