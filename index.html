@@ -735,6 +735,19 @@ html[data-theme="light"] .di-warning p{color:#713f12}
 
 @media(max-width:600px){.draft-intelligence{padding:11px}.di-head strong{font-size:14px}.di-side-switch button{padding:6px 8px}.di-map{gap:5px;padding:8px}.di-map strong{font-size:12px}.di-map small{font-size:9px}}
 
+/* v0.18.9 compact Draft advantage disclosure */
+.di-adv-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;height:42px;min-height:42px;padding:0 2px;border:1px solid transparent;border-radius:9px;background:transparent;color:#e6edf7;text-align:left;cursor:pointer}
+.di-adv-toggle:hover{background:rgba(108,180,255,.06);border-color:#263e5b}
+.di-adv-toggle:focus-visible{outline:2px solid #6cb4ff;outline-offset:2px}
+.di-adv-title{font-size:13px;font-weight:850;color:inherit}
+.di-adv-meta{display:flex;align-items:center;gap:8px}
+.di-chevron{width:14px;text-align:center;color:#aab8ca;font-size:16px;line-height:1}
+.di-adv-content{padding:1px 0 2px}
+.di-adv-content[hidden]{display:none!important}
+html[data-theme="light"] .di-adv-toggle{color:#0f172a}
+html[data-theme="light"] .di-adv-toggle:hover{background:#eff6ff;border-color:#cbd5e1}
+html[data-theme="light"] .di-chevron{color:#475569}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="./icons/icon-180.png"/>
@@ -992,9 +1005,9 @@ html[data-theme="light"] .di-warning p{color:#713f12}
   </div>
   <div class="account-note" id="backupStatus">Automatic pre-migration and last-known-good snapshots are kept locally when possible.</div>
 </div></div></section>
-<div class="footer">v0.18.8 • Side-aware Draft Intelligence • Device / Light / Dark themes</div>
+<div class="footer">v0.18.9 • Collapsible Draft Advantage • Side-aware Draft Intelligence</div>
 </div>
 
 <script src="./draft-safety.js?v=0180-dunshan"></script>
-<script src="./app.js?v=0188-side-aware-draft"></script>
+<script src="./app.js?v=0189-collapsible-draft-advantage"></script>
 </body></html>
