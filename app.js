@@ -33,7 +33,7 @@ for(const a of state.accounts){
   for(const k of ["allies","enemies","bans"]){if(!Array.isArray(a.workspace[k])||a.workspace[k].length!==5)a.workspace[k]=[null,null,null,null,null];}
   if(typeof a.workspace.myPick!=="string")a.workspace.myPick=null;
 }
-{const activeProfile=state.accounts.find(a=>a.id===state.active)||state.accounts[0];state.active=activeProfile.id;state.rank=activeProfile.workspace.rank;state.role=activeProfile.workspace.role;state.myPick=activeProfile.workspace.myPick||null;state.offMetaLaneMode=!!activeProfile.workspace.offMetaLaneMode;state.allies=[...activeProfile.workspace.allies];state.enemies=[...activeProfile.workspace.enemies];state.bans=[...activeProfile.workspace.bans];}
+{const activeProfile=state.accounts.find(a=>a.id===state.active)||state.accounts[0];state.active=activeProfile.id;state.rank=activeProfile.workspace.rank;state.role=activeProfile.workspace.role;state.myPick=activeProfile.workspace.myPick||null;state.offMetaLaneMode=!!activeProfile.workspace.offMetaLaneMode;state.draftSide=activeProfile.workspace.draftSide==="blue"?"blue":"red";state.allies=[...activeProfile.workspace.allies];state.enemies=[...activeProfile.workspace.enemies];state.bans=[...activeProfile.workspace.bans];}
 if(Number(state.schemaVersion||0)<DATA_SCHEMA_VERSION){
   try{localStorage.setItem(PRE_MIGRATION_KEY,JSON.stringify({savedAt:Date.now(),fromVersion:Number(state.schemaVersion||0),state}))}catch(e){}
   state.schemaVersion=DATA_SCHEMA_VERSION;
