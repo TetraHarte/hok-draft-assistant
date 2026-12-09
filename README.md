@@ -1,4 +1,16 @@
-# HoK Solo Draft Assistant v0.18.7 — Device-Aware Daylight and Night Themes
+## v0.18.8 — Side-aware Draft Intelligence
+
+- Added a live Draft Intelligence module with an account-specific Crimson / Red and Azure / Blue side selector.
+- Displays the side-relative map orientation and mirrored start / push references.
+- Reads visible enemy picks and the existing owned-hero recommendation pool to surface direct matchup counter-picks where recorded, peel / disengage options, and documented flexible-lane choices.
+- Macro guidance flags potential early skirmish pressure from visible enemy archetypes and cautions against forced level 1–2 trades when the matchup is uncertain.
+- Gold–Platinum Blind Pick suppresses enemy counter-draft claims because enemy picks are hidden.
+- Side preference is stored inside each account workspace. Older accounts and backups default to Red; no data-schema migration, roster edits, score changes or Hero Power changes.
+- Updated the PWA asset and service-worker cache to v0.18.8.
+
+# HoK Solo Draft Assistant v0.18.8 — Side-aware Draft Intelligence
+
+## v0.18.7 — Device-Aware Daylight and Night Themes
 
 ## v0.18.7 — Device, Light and Dark themes
 
