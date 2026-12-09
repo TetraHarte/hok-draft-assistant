@@ -48,6 +48,7 @@ for(const a of state.accounts){
 }
 
 const PHONE_DEVICE = typeof document!=="undefined" && !!document.documentElement?.classList?.contains("phone-device");
+let isDraftAdvantageOpen=false,draftAdvantageModeKey="";
 let picker={group:"allies",index:0},rosterFilter="All",powerLaneFilter="All",powerSort="highest";
 let desktopPickerGroup="allies",desktopPickerIndex=0,desktopPickerLaneFilter="All",desktopPickerOwnedOnly=false,desktopPickerPage=1;
 const DESKTOP_PICKER_PAGE_SIZE=18;
@@ -1610,6 +1611,12 @@ function renderDraftIntelligence(){
  const counter=pool.filter(x=>x.b.match.laneStrong.length||x.b.match.strong.length).slice(0,3);
  const defensive=pool.filter(x=>{const tr=candidateTraits(x.h);return tr.includes("peel")||tr.includes("cc")||tr.includes("frontline")}).slice(0,3);
  const flexNames=["Biron","Sun Ce","Flowborn","Ziya"].filter(n=>{const h=hero(n);return h&&heroPlaysLane(h,state.role)&&heroLanes(h).length>1});
+ const advantageMode=isBlindRank()?"blind":enemyNames.length?"enemies":"empty";
+ if(advantageMode!==draftAdvantageModeKey){
+  draftAdvantageModeKey=advantageMode;
+  isDraftAdvantageOpen=advantageMode==="enemies";
+ }
+ const advantageBadge=isBlindRank()?"Enemy hidden":counter.length?(counter.length+" counter"+(counter.length===1?"":"s")):flexNames.length?(flexNames.length+" flex"):enemyNames.length?(enemyNames.length+" enemy pick"+(enemyNames.length===1?"":"s")):"No enemy picks";
  const chip=(n,detail="")=>'<span class="di-chip">'+esc(displayName(hero(n))||n)+(detail?' · '+esc(detail):"")+'</span>';
  const counterHtml=counter.length?counter.map(x=>chip(x.h.n,x.b.match.laneStrong.length?"lane edge":"matchup edge")).join(""):'<span class="di-muted">'+(enemyNames.length?"No direct counter signal in the current owned shortlist; composition fit remains active.":"Enter visible enemy picks to surface direct counter-pick evidence.")+'</span>';
  const peelHtml=defensive.length?defensive.map(x=>chip(x.h.n,candidateTraits(x.h).filter(t=>["peel","cc","frontline"].includes(t)).slice(0,2).join(" / "))).join(""):'<span class="di-muted">No owned peel/frontline option surfaced in the current lane shortlist.</span>';
@@ -1619,7 +1626,8 @@ function renderDraftIntelligence(){
  const pickNote=isBlindRank()?"Blind Pick: enemy picks are hidden, so counter-draft signals are intentionally suppressed.":enemyNames.length?"Reactive window: "+enemyNames.length+" enemy pick"+(enemyNames.length===1?"":"s")+" recorded. Use matchup evidence where available.":"Later-pick guidance: enter Blue's priority locks as they appear; the module will surface owned answers.";
  root.innerHTML='<div class="di-head"><div><div class="di-kicker">Draft assistant module</div><strong>'+sideName+' side</strong></div><div class="di-side-switch" role="group" aria-label="Draft side"><button type="button" data-draft-side="red" class="'+(isRed?"active red":"")+'" aria-pressed="'+isRed+'">Crimson</button><button type="button" data-draft-side="blue" class="'+(!isRed?"active blue":"")+'" aria-pressed="'+(!isRed)+'">Azure</button></div></div>'+
  '<div class="di-map"><div><span class="di-label">MAP ORIENTATION</span><strong>'+start+' start</strong><small>'+sideName+' opening side</small></div><span class="di-arrow" aria-hidden="true">'+(isRed?"↙":"↗")+'</span><div><span class="di-label">LANE PRESSURE</span><strong>'+push+' push</strong><small>Mirrored map reference</small></div></div>'+
- '<div class="di-section"><div class="di-section-title"><strong>Draft advantage</strong><span class="di-state">'+(isBlindRank()?"Enemy hidden":enemyNames.length+" enemy picks")+'</span></div><div class="di-copy">'+esc(pickNote)+'</div><div class="di-subtitle">Counter-picks</div><div class="di-chips">'+counterHtml+'</div><div class="di-subtitle">Peel / disengage options</div><div class="di-chips">'+peelHtml+'</div><div class="di-subtitle">Flexible lane options · '+esc(state.role)+'</div><div class="di-chips">'+flexHtml+'</div></div>'+
+ '<div class="di-section"><button type="button" class="di-adv-toggle" data-draft-advantage-toggle aria-expanded="'+isDraftAdvantageOpen+'" aria-controls="draftAdvantageContent" aria-label="'+(isDraftAdvantageOpen?"Collapse":"Expand")+' Draft advantage"><span class="di-adv-title">Draft advantage</span><span class="di-adv-meta"><span class="di-state">'+esc(advantageBadge)+'</span><span class="di-chevron" aria-hidden="true">'+(isDraftAdvantageOpen?"▾":"▸")+'</span></span></button>'+
+ '<div class="di-adv-content" id="draftAdvantageContent"'+(isDraftAdvantageOpen?"":" hidden")+'><div class="di-copy">'+esc(pickNote)+'</div><div class="di-subtitle">Counter-picks</div><div class="di-chips">'+counterHtml+'</div><div class="di-subtitle">Peel / disengage options</div><div class="di-chips">'+peelHtml+'</div><div class="di-subtitle">Flexible lane options · '+esc(state.role)+'</div><div class="di-chips">'+flexHtml+'</div></div></div>'+
  '<div class="di-warning"><strong>Macro / Roam note</strong><p>Remember the '+(isRed?"Crimson":"Azure")+' map orientation: start '+start.toLowerCase()+', push reference '+push.toLowerCase()+'. '+esc(macro)+'</p></div>';
 }
 function renderDraftSummary(){
@@ -1855,7 +1863,7 @@ function wireEvents(){
   });
   $("accountSelect").addEventListener("change",e=>activateAccount(e.target.value));
   $("roleSelect").addEventListener("change",e=>{state.role=e.target.value;quickHeldNames=null;save();refreshSlotEntry();if(isBlindRank())analyze(true);else liveAnalyze()});
-   $("draftIntelligence").addEventListener("click",e=>{const b=e.target.closest("[data-draft-side]");if(!b)return;state.draftSide=b.dataset.draftSide==="blue"?"blue":"red";save();renderDraftIntelligence();setStatus((state.draftSide==="red"?"Crimson / Red":"Azure / Blue")+" side selected for this account.");});
+   $("draftIntelligence").addEventListener("click",e=>{const advantage=e.target.closest("[data-draft-advantage-toggle]");if(advantage){isDraftAdvantageOpen=!isDraftAdvantageOpen;renderDraftIntelligence();return}const b=e.target.closest("[data-draft-side]");if(!b)return;state.draftSide=b.dataset.draftSide==="blue"?"blue":"red";save();renderDraftIntelligence();setStatus((state.draftSide==="red"?"Crimson / Red":"Azure / Blue")+" side selected for this account.");});
   $("offMetaLaneMode").addEventListener("change",e=>{const wasOffMeta=state.myPick&&isOffMetaPick(hero(state.myPick));state.offMetaLaneMode=!!e.target.checked;updateOffMetaLaneUI();if(!state.offMetaLaneMode&&wasOffMeta)state.myPick=null;touchDraftPage=0;touchDraftLane="All";save();refreshSlotEntry();analyze(true);setStatus(state.offMetaLaneMode?"Off-Meta Lane Mode enabled for "+state.role+". All owned heroes can be considered; nonstandard roles are marked experimental.":wasOffMeta?"Off-Meta Lane Mode disabled; the experimental My Slot pick was cleared.":"Off-Meta Lane Mode disabled. Standard lane eligibility restored.")});$("rankSelect").addEventListener("change",e=>{state.rank=e.target.value;quickReset();if(acct().workspace)acct().workspace.rank=state.rank;save();renderQuickAccounts();updateRankModeUI();updateClockUI();analyze(true)});
   $("phaseButtons").addEventListener("click",e=>{const b=e.target.closest("[data-phase]");if(b)setDraftPhase(b.dataset.phase)});$("timerStart").addEventListener("click",toggleTimer);$("timerReset").addEventListener("click",resetTimer);
   $("matchIntent").addEventListener("change",e=>{acct().draftIntent=e.target.value==="normal"?"normal":"ranked";quickHeldNames=null;save();analyze(true)});
