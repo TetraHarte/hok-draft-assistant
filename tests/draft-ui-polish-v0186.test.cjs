@@ -69,9 +69,9 @@ test("Quick Decision replaces the duplicate Hero Picker helper with a direct-pic
 });
 
 test("v0.18.6 release labels and the service-worker cache are synchronized",()=>{
-  assert.ok(html.includes("v0.18.7"));
-  assert.match(html,/app\.js\?v=0187-device-light-dark/);
-  assert.match(sw,/solo-draft-v0187-device-light-dark/);
-  assert.match(sw,/app\.js\?v=0187-device-light-dark/);
+  assert.ok(html.includes("v0.18.8"));
+  assert.match(html,/app\.js\?v=0188-side-aware-draft/);
+  assert.match(sw,/solo-draft-v0188-side-aware-draft/);
+  assert.match(sw,/app\.js\?v=0188-side-aware-draft/);
   assert.match(readme,/v0\.18\.6 — Compact controls and faster blind-pick actions/);
 });
