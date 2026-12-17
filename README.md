@@ -28,6 +28,13 @@
 - Adds contextual draft tips and itemization reminders without changing existing draft scoring.
 - Updated CI syntax checks and the PWA asset/cache version to v0.19.0.
 
+## v0.19.1 — Live My Pick composition refresh
+
+- Refreshes both Team Composition Detector cards immediately when the desktop recommendation Pick button changes `state.myPick`, matching the touch-first flow.
+- No scoring or classification changes; bumps the app asset and PWA cache to v0.19.1.
+
+# HoK Solo Draft Assistant v0.19.1 — Live My Pick composition refresh
+
 # HoK Solo Draft Assistant v0.19.0 — Team Composition Detector
 
 # HoK Solo Draft Assistant v0.18.9 — Collapsible Draft advantage
