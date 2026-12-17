@@ -748,6 +748,18 @@ html[data-theme="light"] .di-adv-toggle{color:#0f172a}
 html[data-theme="light"] .di-adv-toggle:hover{background:#eff6ff;border-color:#cbd5e1}
 html[data-theme="light"] .di-chevron{color:#475569}
 
+/* v0.19.0 Team Composition Detector */
+.comp-detector-wrap{margin-top:12px}.comp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.comp-card{min-width:0;background:#0d1829;border:1px solid #293d57;border-radius:12px;padding:11px 12px;color:#e6edf7}
+.comp-card-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.comp-card-header strong{font-size:13px;font-weight:850}.comp-count{font-size:10px;color:#9fb2c9;white-space:nowrap}
+.comp-badges{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 9px}.comp-badge{font-size:10px;font-weight:750;padding:4px 7px;border-radius:999px;background:rgba(88,166,255,.13);border:1px solid rgba(88,166,255,.38);color:#b7d9ff;line-height:1.2}
+.comp-badge--balanced{background:rgba(52,211,153,.13);border-color:rgba(52,211,153,.42);color:#6ee7b7}.comp-badge--warn{background:rgba(248,81,73,.12);border-color:rgba(248,81,73,.43);color:#ffaaaa}.comp-badge--neutral{background:rgba(148,163,184,.1);border-color:#475569;color:#cbd5e1}
+.comp-dmg-bar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:#243247;margin:8px 0 5px}.comp-dmg-phys{display:block;height:100%;background:#f0883e}.comp-dmg-mag{display:block;height:100%;background:#a371f7}
+.comp-meta{display:flex;justify-content:space-between;gap:8px;color:#aabbd0;font-size:10px}.comp-advice{margin-top:9px;padding-top:8px;border-top:1px solid rgba(148,163,184,.16);font-size:11px;line-height:1.4;color:#d4e0ef}.comp-footnote,.comp-muted{margin-top:7px;color:#8296ae;font-size:9px;line-height:1.35}
+html[data-theme="light"] .comp-card{background:#fff;border-color:#cbd5e1;color:#0f172a;box-shadow:0 5px 16px rgba(15,23,42,.045)}html[data-theme="light"] .comp-count,html[data-theme="light"] .comp-meta,html[data-theme="light"] .comp-advice{color:#334155}html[data-theme="light"] .comp-footnote,html[data-theme="light"] .comp-muted{color:#64748b}
+html[data-theme="light"] .comp-badge{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}html[data-theme="light"] .comp-badge--balanced{background:#ecfdf5;border-color:#86efac;color:#047857}html[data-theme="light"] .comp-badge--warn{background:#fff1f2;border-color:#fda4af;color:#9f1239}html[data-theme="light"] .comp-badge--neutral{background:#f1f5f9;border-color:#cbd5e1;color:#475569}html[data-theme="light"] .comp-advice{border-color:#e2e8f0}
+@media(max-width:720px){.comp-grid{grid-template-columns:1fr}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="./icons/icon-180.png"/>
@@ -874,6 +886,7 @@ html[data-theme="light"] .di-chevron{color:#475569}
 <div class="panel">
 <div class="section-title"><span id="allySectionTitle">Allies</span><span class="draft-slot-tools"><span class="muted" id="allySectionHint">tap a slot, then a hero</span><button type="button" class="btn" id="clearDraft">Clear</button></span></div><div class="slots" id="allySlots"></div>
 <div class="enemy-only"><div class="section-title" style="margin-top:13px"><span>Enemies</span></div><div class="slots" id="enemySlots"></div></div>
+<section id="team-comp-detector" class="comp-detector-wrap" aria-label="Team Composition Detector"><div class="comp-grid"><div id="ally-comp-card" class="comp-card" aria-live="polite"></div><div id="enemy-comp-card" class="comp-card" aria-live="polite"></div></div></section>
 <div class="ban-only"><div class="section-title" style="margin-top:13px"><span>Bans</span></div><div class="slots" id="banSlots"></div></div>
 <div id="slotEntryPanel" class="slot-entry hidden" aria-label="Draft slot hero search">
   <div class="slot-entry-head"><strong id="slotEntryTitle">Choose a hero</strong><button type="button" class="btn" id="slotEntryClose">Cancel</button></div>
@@ -1005,9 +1018,10 @@ html[data-theme="light"] .di-chevron{color:#475569}
   </div>
   <div class="account-note" id="backupStatus">Automatic pre-migration and last-known-good snapshots are kept locally when possible.</div>
 </div></div></section>
-<div class="footer">v0.18.9 • Collapsible Draft Advantage • Side-aware Draft Intelligence</div>
+<div class="footer">v0.19.0 • Team Composition Detector • Side-aware Draft Intelligence</div>
 </div>
 
 <script src="./draft-safety.js?v=0180-dunshan"></script>
-<script src="./app.js?v=0189-collapsible-draft-advantage"></script>
+<script src="./compDetector.js?v=0190-team-comp-detector"></script>
+<script src="./app.js?v=0190-team-comp-detector"></script>
 </body></html>

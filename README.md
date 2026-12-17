@@ -16,6 +16,20 @@
 - Does not change draft scoring, counter evidence, recommendations, side orientation, or account data.
 - Updated the PWA asset and service-worker cache to v0.18.9.
 
+## v0.19.0 — Team Composition Detector
+
+- Added a dependency-free `compDetector.js` module loaded locally before the main app and included in the PWA offline shell.
+- Renders side-by-side Ally and Enemy composition cards directly below the draft pick slots, with live 0–5 pick counts.
+- Returns up to two primary identities per side: Early-Game, Mid-Game / Snowball, Late-Game, Teamfight / Control Heavy, Poke / Siege, Split-Push / Mobility, and All-Around Balanced.
+- Structural warnings are independent: Squishy / Lacks Frontline and weighted Physical / Magical Damage Skewed.
+- Damage weighting reduces tank/support contribution; hybrid profiles split their weight; true damage is tracked separately and excluded from physical/magical skew.
+- Partial drafts are evaluated live. Curated profiles are distinguished from archetype estimates; unknown heroes remain unclassified.
+- Blind Pick includes My Pick in ally evaluation when a free team slot exists; enemy picks remain hidden.
+- Adds contextual draft tips and itemization reminders without changing existing draft scoring.
+- Updated CI syntax checks and the PWA asset/cache version to v0.19.0.
+
+# HoK Solo Draft Assistant v0.19.0 — Team Composition Detector
+
 # HoK Solo Draft Assistant v0.18.9 — Collapsible Draft advantage
 
 # HoK Solo Draft Assistant v0.18.8 — Side-aware Draft Intelligence
