@@ -1707,7 +1707,7 @@ let expandedRecommendationNames=new Set(),recommendationExpansionInitialized=fal
 function selectRecommendation(name,source="Solo Queue Recommendations"){
  const h=hero(name);if(!h)return;
  if(!acct().owned.includes(h.n)||(!heroPlaysLane(h,state.role)&&!state.offMetaLaneMode)){setStatus("My Slot only accepts owned heroes eligible for "+state.role+" unless Off-Meta Lane Mode is enabled.");return}
- state.myPick=h.n;save();renderDraftSummary();renderTouchDraftPanel();
+ state.myPick=h.n;save();renderDraftSummary();renderTeamCompositionCards();renderTouchDraftPanel();
  document.querySelectorAll("[data-rec-pick]").forEach(btn=>{const picked=btn.dataset.recPick===h.n;btn.disabled=picked;btn.textContent=picked?"Picked":"Pick";btn.setAttribute("aria-pressed",String(picked))});
  if(!PHONE_DEVICE)renderDesktopHeroPicker();
  renderQuickDecision();
