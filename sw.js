@@ -1,6 +1,6 @@
-/* v0.18.9 offline shell: collapsible Draft advantage. */
-const CACHE="solo-draft-v0189-collapsible-draft-advantage";
-const APP_SHELL=["./","./index.html","./draft-safety.js?v=0180-dunshan","./app.js?v=0189-collapsible-draft-advantage","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
+/* v0.19.0 offline shell: Team Composition Detector. */
+const CACHE="solo-draft-v0190-team-comp-detector";
+const APP_SHELL=["./","./index.html","./draft-safety.js?v=0180-dunshan","./compDetector.js?v=0190-team-comp-detector","./app.js?v=0190-team-comp-detector","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(APP_SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("hok-draft-")||k.startsWith("solo-draft-")).filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",event=>{
@@ -11,7 +11,7 @@ self.addEventListener("fetch",event=>{
   return;
  }
  // Load core scripts and styles from the network first; keep an offline copy as fallback.
- if(url.pathname.endsWith("/draft-safety.js")||url.pathname.endsWith("/app.js")||url.pathname.endsWith("/game-switch.js")||url.pathname.endsWith("/game-switch.css")){
+ if(url.pathname.endsWith("/draft-safety.js")||url.pathname.endsWith("/compDetector.js")||url.pathname.endsWith("/app.js")||url.pathname.endsWith("/game-switch.js")||url.pathname.endsWith("/game-switch.css")){
    event.respondWith((async()=>{
      try{
        const response=await fetch(event.request);
