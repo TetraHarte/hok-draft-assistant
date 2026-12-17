@@ -20,6 +20,7 @@ jobs:
       - name: Syntax checks
         run: |
           node --check app.js
+          node --check compDetector.js
           node --check draft-safety.js
           node --check sw.js
       - name: All repository tests
