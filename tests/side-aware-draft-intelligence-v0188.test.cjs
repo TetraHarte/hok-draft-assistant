@@ -34,10 +34,10 @@ test("Draft side persists per account and legacy workspaces default safely",()=>
  assert.match(app,/a\.workspace\.draftSide="red"/);
  assert.match(app,/draftSide:"red"/);
 });
-test("v0.19.0 app and service-worker assets are synchronized",()=>{
+test("v0.19.1 app and service-worker assets are synchronized",()=>{
  assert.match(html,/v0\.18\.8/);
- assert.match(html,/app\.js\?v=0190-team-comp-detector/);
- assert.match(sw,/solo-draft-v0190-team-comp-detector/);
- assert.match(sw,/app\.js\?v=0190-team-comp-detector/);
+ assert.match(html,/app\.js\?v=0191-my-pick-live/);
+ assert.match(sw,/solo-draft-v0191-my-pick-live/);
+ assert.match(sw,/app\.js\?v=0191-my-pick-live/);
  assert.match(readme,/v0\.18\.8 — Side-aware Draft Intelligence/);
 });
