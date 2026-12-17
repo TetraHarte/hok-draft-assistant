@@ -42,7 +42,7 @@ test("every top-five card contains the score breakdown and its own adaptive buil
 
 test("each card has a one-click Pick action that saves My Slot and refreshes the visible draft summary",()=>{
   assert.ok(app.includes('function selectRecommendation(name,source="Solo Queue Recommendations")'));
-  assert.match(app,/state\.myPick=h\.n;save\(\);renderDraftSummary\(\);renderTouchDraftPanel\(\)/);
+  assert.match(app,/state\.myPick=h\.n;save\(\);renderDraftSummary\(\);renderTeamCompositionCards\(\);renderTouchDraftPanel\(\)/);
   assert.match(app,/data-rec-pick=/);
   assert.match(app,/\$\("recommendations"\)\.addEventListener\("click",e=>\{[\s\S]*data-rec-pick[\s\S]*data-rec-toggle/);
   assert.match(app,/setStatus\(displayName\(h\)\+" set as My Slot from "\+source\+"\."\)/);
@@ -57,8 +57,8 @@ test("Hero Power appears once as the numeric account badge, not again in rationa
 
 test("v0.18.6 version and service-worker cache are synchronized",()=>{
   assert.ok(html.includes("v0.18.9"));
-  assert.match(html,/app\.js\?v=0190-team-comp-detector/);
-  assert.match(sw,/solo-draft-v0190-team-comp-detector/);
-  assert.match(sw,/app\.js\?v=0190-team-comp-detector/);
+  assert.match(html,/app\.js\?v=0191-my-pick-live/);
+  assert.match(sw,/solo-draft-v0191-my-pick-live/);
+  assert.match(sw,/app\.js\?v=0191-my-pick-live/);
   assert.match(readme,/v0\.18\.6 — Compact controls and faster blind-pick actions/);
 });
