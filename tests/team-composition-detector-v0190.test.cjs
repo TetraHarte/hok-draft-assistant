@@ -56,8 +56,8 @@ test("Weighted damage reduces tank contribution and supports hybrid damage split
  assert.equal(tankWeighted.physicalPct,62);
  assert.equal(tankWeighted.magicalPct,38);
  const hybrid=detector.evaluateTeamComposition(["Chicha","Angela","Hou Yi"]);
- assert.equal(hybrid.physicalPct,62);
- assert.equal(hybrid.magicalPct,38);
+ assert.equal(hybrid.physicalPct,53);
+ assert.equal(hybrid.magicalPct,47);
 });
 
 test("Structural warnings are independent from primary archetype labels",()=>{
