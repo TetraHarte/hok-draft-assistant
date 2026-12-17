@@ -111,8 +111,8 @@ test("Original Roam-specific templates and existing draft role filters are prese
 test("Saved-account schema and PWA cache version remain compatible",()=>{
  assert.match(app,/const DATA_SCHEMA_VERSION=161;/);
  assert.match(app,/const STORAGE="hokDraftAssistantV01";/);
- assert.ok(html.includes("v0.19.0 • Team Composition Detector"));
- assert.match(html,/app\.js\?v=0190-team-comp-detector/);
- assert.match(sw,/solo-draft-v0190-team-comp-detector/);
- assert.match(sw,/app\.js\?v=0190-team-comp-detector/);
+ assert.ok(html.includes("v0.19.1 • Live My Pick Composition Refresh"));
+ assert.match(html,/app\.js\?v=0191-my-pick-live/);
+ assert.match(sw,/solo-draft-v0191-my-pick-live/);
+ assert.match(sw,/app\.js\?v=0191-my-pick-live/);
 });
