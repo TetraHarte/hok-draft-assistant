@@ -94,6 +94,7 @@ test("Draft UI, app wiring and service-worker cache include the standalone offli
  assert.match(html,/compDetector\.js\?v=0190-team-comp-detector/);
  assert.match(app,/HOKCompDetector\.initialize\(HEROES\)/);
  assert.match(app,/function renderTeamCompositionCards\(\)/);
+ assert.match(app,/state\.myPick=h\.n;save\(\);renderDraftSummary\(\);renderTeamCompositionCards\(\);renderTouchDraftPanel\(\)/);
  assert.match(app,/allyPicks\.push\(state\.myPick\)/);
  assert.match(sw,/compDetector\.js\?v=0190-team-comp-detector/);
  assert.match(sw,/solo-draft-v0190-team-comp-detector/);
