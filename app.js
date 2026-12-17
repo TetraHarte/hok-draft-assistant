@@ -153,6 +153,7 @@ function setExtensionSyncState(s,message="",extra={}){
 }
 
 const hero=n=>HEROES.find(h=>h.n===n);
+if(window.HOKCompDetector)window.HOKCompDetector.initialize(HEROES);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const TYPE_TRAITS={"Vanguard Tank":["frontline","cc","engage","durable"],"Guardian Tank":["frontline","peel","cc","durable"],"Heavy Fighter":["frontline","sustain","damage","duelist"],"Duelist Fighter":["damage","duelist","mobility"],"Charger":["engage","mobility","cc","damage"],"Berserker":["sustain","damage","duelist"],"Assassin Fighter":["damage","mobility","duelist"],"Roving Assassin":["assassin","mobility","damage","splitpush"],"Burst Assassin":["assassin","burst","mobility"],"Ambush Mage":["burst","mobility","damage"],"Artillery Mage":["poke","waveclear","damage"],"Formation Mage":["zone","waveclear","damage"],"Control Mage":["cc","zone","waveclear","damage"],"DPS Marksman":["damage","dps","objective","scaling"],"Nimble Marksman":["damage","dps","mobility","objective"],"Artillery Marksman":["damage","poke","objective"],"Buff Support":["support","utility","sustain","peel"],"Tactical Support":["support","utility","peel"],"Offensive Support":["support","cc","engage"],"Defensive Support":["support","frontline","peel","cc"],"Tank Marksman":["sustain","objective","utility"]};
@@ -1129,6 +1130,13 @@ function renderSlots(){
    return `<button type="button" class="slot ${n?"filled":""}${roleClass}" data-slot-group="${g}" data-slot-index="${i}">${n?`<span class="x" data-clear="1">×</span><div class="slot-content"><span class="slot-hero-name">${esc(displayName(h))}</span>${showRole?`<span class="slot-role-tag role-tag-${meta.key}" title="${esc(meta.title)}">${meta.label}</span>`:""}</div>`:emptyLabel}</button>`;
   }).join("");
  }
+ renderTeamCompositionCards();
+}
+function renderTeamCompositionCards(){
+ if(!window.HOKCompDetector)return;
+ const allyPicks=state.allies.filter(Boolean).slice(0,5);
+ if(state.myPick&&!allyPicks.includes(state.myPick)&&allyPicks.length<5)allyPicks.push(state.myPick);
+ window.HOKCompDetector.render({allyPicks,enemyPicks:isBlindRank()?[]:state.enemies.filter(Boolean),blindPick:isBlindRank()});
 }
 /* Desktop restores the persistent Hero Picker; phone devices keep the touch-first panel. */
 function renderModes(){
@@ -1715,7 +1723,7 @@ if(state.role==="Roam"){
  if(roles.status!=="primary"&&roles.status!=="incomplete")issueHtml+='<div class="warning-line">Roam lane coverage: '+esc(roles.reason)+'</div>';
  else if(roles.status==="primary")issueHtml+='<div class="muted">Roam lane coverage: Four distinct primary lanes are possible; assigned roles still need confirmation.</div>';
 }
-if(!isBlindRank()&&enemy.length)issueHtml+=`<div class="issues">${enemy.map(x=>`<span class="issue enemyissue">Enemy: ${esc(x)}</span>`).join("")}</div>`;if(!isBlindRank()){const directEnemies=state.enemies.filter(Boolean).filter(n=>directCountersOf(n).length||(STRONG_AGAINST[n]||[]).length);if(state.enemies.some(Boolean)&&!directEnemies.length)issueHtml+=`<div class="muted" style="margin-bottom:8px">No direct matchup record found for the entered enemy heroes; using composition logic.</div>`}$("teamIssues").innerHTML=issueHtml;renderDraftSummary();renderDraftIntelligence();$("recommendations").innerHTML=pool.length?pool.map((x,i)=>{
+if(!isBlindRank()&&enemy.length)issueHtml+=`<div class="issues">${enemy.map(x=>`<span class="issue enemyissue">Enemy: ${esc(x)}</span>`).join("")}</div>`;if(!isBlindRank()){const directEnemies=state.enemies.filter(Boolean).filter(n=>directCountersOf(n).length||(STRONG_AGAINST[n]||[]).length);if(state.enemies.some(Boolean)&&!directEnemies.length)issueHtml+=`<div class="muted" style="margin-bottom:8px">No direct matchup record found for the entered enemy heroes; using composition logic.</div>`}$("teamIssues").innerHTML=issueHtml;renderDraftSummary();renderDraftIntelligence();renderTeamCompositionCards();$("recommendations").innerHTML=pool.length?pool.map((x,i)=>{
  const h=x.h,b=x.b,tr=candidateTraits(h),type=pickType(h,b),conf=confidenceInfo(h,b),open=expandedRecommendationNames.has(h.n);
  const roleLabel=isOffMetaPick(h)?"Off-Meta":isNonRoamFlex(h)?"Flex":isRoamFlex(h)?"Roam":draftLaneLabel(h).replace(/ Lane/g,"");
  const traitsLine=tr.slice(0,3).map(t=>String(t).replace(/-/g," ")).join(" · ");
