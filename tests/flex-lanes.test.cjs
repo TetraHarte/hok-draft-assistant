@@ -111,7 +111,7 @@ test("Original Roam-specific templates and existing draft role filters are prese
 test("Saved-account schema and PWA cache version remain compatible",()=>{
  assert.match(app,/const DATA_SCHEMA_VERSION=161;/);
  assert.match(app,/const STORAGE="hokDraftAssistantV01";/);
- assert.ok(html.includes("v0.19.2 • Live My Pick Composition Refresh"));
+ assert.ok(html.includes("v0.19.2 • Da Qiao aliases and Meowsen roster"));
  assert.match(html,/app\.js\?v=0192-meowsen-daqiao-roster/);
  assert.match(sw,/solo-draft-v0192-meowsen-daqiao-roster/);
  assert.match(sw,/app\.js\?v=0192-meowsen-daqiao-roster/);
