@@ -1,6 +1,6 @@
 /* v0.19.1 offline shell: live My Pick composition refresh. */
-const CACHE="solo-draft-v0191-my-pick-live";
-const APP_SHELL=["./","./index.html","./draft-safety.js?v=0180-dunshan","./compDetector.js?v=0190-team-comp-detector","./app.js?v=0191-my-pick-live","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
+const CACHE="solo-draft-v0192-meowsen-daqiao-roster";
+const APP_SHELL=["./","./index.html","./draft-safety.js?v=0180-dunshan","./compDetector.js?v=0190-team-comp-detector","./app.js?v=0192-meowsen-daqiao-roster","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(APP_SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("hok-draft-")||k.startsWith("solo-draft-")).filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",event=>{
