@@ -31,9 +31,9 @@ const added={
  "Chano":["Jungle"],"Fang":["Jungle"],"Kongming":["Jungle"],"Sima Yi":["Mid Lane"]
 };
 
-test("All 120 heroes remain unique; 42 multi-lane heroes hold 46 extra lane assignments",()=>{
- assert.equal(a.HEROES.length,120);
- assert.equal(new Set(a.HEROES.map(x=>x.n)).size,120);
+test("All 121 heroes remain unique; 42 multi-lane heroes hold 46 extra lane assignments",()=>{
+ assert.equal(a.HEROES.length,121);
+ assert.equal(new Set(a.HEROES.map(x=>x.n)).size,121);
  assert.equal(a.HEROES.filter(h=>(h.secondaryLanes||[]).length).length,42);
  assert.equal(a.HEROES.reduce((s,h)=>s+(h.secondaryLanes||[]).length,0),46);
  assert.equal(Object.keys(added).length,30);
@@ -111,8 +111,8 @@ test("Original Roam-specific templates and existing draft role filters are prese
 test("Saved-account schema and PWA cache version remain compatible",()=>{
  assert.match(app,/const DATA_SCHEMA_VERSION=161;/);
  assert.match(app,/const STORAGE="hokDraftAssistantV01";/);
- assert.ok(html.includes("v0.19.1 • Live My Pick Composition Refresh"));
- assert.match(html,/app\.js\?v=0191-my-pick-live/);
- assert.match(sw,/solo-draft-v0191-my-pick-live/);
- assert.match(sw,/app\.js\?v=0191-my-pick-live/);
+ assert.ok(html.includes("v0.19.2 • Da Qiao aliases and Meowsen roster"));
+ assert.match(html,/app\.js\?v=0192-meowsen-daqiao-roster/);
+ assert.match(sw,/solo-draft-v0192-meowsen-daqiao-roster/);
+ assert.match(sw,/app\.js\?v=0192-meowsen-daqiao-roster/);
 });

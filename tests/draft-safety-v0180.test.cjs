@@ -33,9 +33,9 @@ function setup({intent="ranked",rank="Platinum",allies=[],enemies=[],owned=null}
 const standard=["Lian Po","Musashi","Angela","Lady Sun"];
 const protector=["Lian Po","Luna","Angela","Lady Sun"];
 const fourWrong=["Lian Po","Dun","Angela","Lady Sun"];
-test("120 unique heroes, Dunshan aliases and provisional Roam equipment",()=>{
- assert.equal(a.HEROES.length,120);
- assert.equal(new Set(a.HEROES.map(h=>h.n)).size,120);
+test("121 unique heroes, Dunshan aliases and provisional Roam equipment",()=>{
+ assert.equal(a.HEROES.length,121);
+ assert.equal(new Set(a.HEROES.map(h=>h.n)).size,121);
  assert.equal(a.hero("Dunshan").lane,"Roam");
  assert.equal(a.hero("Dunshan").tier,"S");
  assert.equal(a.hero("Dunshan").archetype,"Vanguard Tank");
@@ -144,7 +144,7 @@ test("Patch tags stay visible but do not apply fabricated +/- hero strength poin
 });
 test("Hero Explorer is accessible, app scripts load in order and PWA includes new safety module",()=>{
  for(const id of ["matchIntent","heroExplorer","heroExplorerResult"])assert.match(html,new RegExp('id="'+id+'"'));
- assert.ok(html.indexOf('draft-safety.js?v=0180-dunshan')<html.indexOf('app.js?v=0191-my-pick-live'));
+ assert.ok(html.indexOf('draft-safety.js?v=0180-dunshan')<html.indexOf('app.js?v=0192-meowsen-daqiao-roster'));
  assert.match(sw,/draft-safety\.js\?v=0180-dunshan/);
  assert.match(sw,/mlbb\/index\.html/);
  assert.match(html,/v0\.18\.5/);

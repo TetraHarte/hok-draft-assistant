@@ -33,7 +33,14 @@
 - Refreshes both Team Composition Detector cards immediately when the desktop recommendation Pick button changes `state.myPick`, matching the touch-first flow.
 - No scoring or classification changes; bumps the app asset and PWA cache to v0.19.1.
 
-# HoK Solo Draft Assistant v0.19.1 — Live My Pick composition refresh
+## v0.19.2 — Da Qiao aliases and Meowsen roster
+
+- Kept Da Qiao as the canonical **Roam** hero with **Mid Lane** secondary eligibility; added `Diao Qiao`, `DiaoQiao`, and `大乔` as searchable and import aliases so alternate spelling resolves to the same hero.
+- Added **Meowsen** (also known as CatBoom / Katboom / Shen Mengxi / 沈梦溪) as a **Mid Lane • Artillery Mage**, with a provisional **B-tier** drafting baseline while Global-server post-release performance data develops. He is not registered as a Roamer.
+- Both heroes participate in draft search, lane eligibility, owned-hero recommendations, and the Team Composition Detector through the existing archetype profiles. Existing account ownership and saved-data schema are unchanged.
+- Bumped the app asset and offline PWA cache to v0.19.2.
+
+# HoK Solo Draft Assistant v0.19.2 — Da Qiao aliases and Meowsen roster
 
 # HoK Solo Draft Assistant v0.19.0 — Team Composition Detector
 
@@ -112,7 +119,7 @@
 ## Android / Samsung Galaxy PWA
 
 - The assistant can be installed on a Samsung phone as a standalone PWA; no APK or native Android build is required.
-- The app uses the existing web engine, 120-hero roster, v0.18.0 draft-safety module, manifest and offline service worker.
+- The app uses the existing web engine, 121-hero roster, v0.18.0 draft-safety module, manifest and offline service worker.
 - Recommended browser: Chrome for Android. Samsung Internet can add the app to the Home Screen; depending on version, this may be a browser shortcut rather than a standalone PWA.
 - Install and data-transfer instructions: [ANDROID_INSTALL.md](./ANDROID_INSTALL.md).
 - Browser/device storage is separate. Export the account backup before moving from desktop, iPhone, Chrome or Samsung Internet, then validate and restore it on the Samsung phone.
