@@ -25,8 +25,8 @@ vm.runInContext(app.slice(0,bootstrap)+
 const api=context.testApi;
 const wang=api.hero("Wang Wei");
 
-test("Wang Wei remains unique after adding Dunshan as the 120th hero",()=>{
- assert.equal(api.HEROES.length,120);
+test("Wang Wei and Dunshan remain unique in the 121-hero catalogue",()=>{
+ assert.equal(api.HEROES.length,121);
  assert.equal(api.HEROES.filter(h=>h.n==="Wang Wei").length,1);
  assert.ok(wang);
  assert.equal(wang.lane,"Mid Lane");
@@ -63,7 +63,7 @@ test("draft only offers owned Wang Wei when player is assigned Mid Lane",()=>{
 });
 test("offline shell and version are updated together",()=>{
  assert.match(html,/v0\.18\.5/);
- assert.match(html,/app\.js\?v=0191-my-pick-live/);
- assert.match(sw,/solo-draft-v0191-my-pick-live/);
- assert.match(sw,/app\.js\?v=0191-my-pick-live/);
+ assert.match(html,/app\.js\?v=0192-meowsen-daqiao-roster/);
+ assert.match(sw,/solo-draft-v0192-meowsen-daqiao-roster/);
+ assert.match(sw,/app\.js\?v=0192-meowsen-daqiao-roster/);
 });
