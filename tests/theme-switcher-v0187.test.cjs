@@ -79,10 +79,10 @@ test("theme switcher stays compact on phones and keeps visible icon hit targets"
   assert.match(html,/\.theme-choice:focus-visible/);
 });
 
-test("the PWA cache, app asset and changelog are synchronized to v0.19.1",()=>{
+test("the PWA cache, app asset and changelog are synchronized to v0.19.2",()=>{
   assert.match(html,/v0\.18\.7/);
-  assert.match(html,/app\.js\?v=0191-my-pick-live/);
-  assert.match(sw,/solo-draft-v0191-my-pick-live/);
-  assert.match(sw,/app\.js\?v=0191-my-pick-live/);
+  assert.match(html,/app\.js\?v=0192-meowsen-daqiao-roster/);
+  assert.match(sw,/solo-draft-v0192-meowsen-daqiao-roster/);
+  assert.match(sw,/app\.js\?v=0192-meowsen-daqiao-roster/);
   assert.match(readme,/v0\.18\.7 — Device, Light and Dark themes/);
 });
