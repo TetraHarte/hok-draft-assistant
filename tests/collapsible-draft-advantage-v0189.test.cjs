@@ -50,7 +50,7 @@ test("The map and Macro / Roam note remain outside the collapsible content",()=>
 });
 
 test("v0.18.9 PWA app and service-worker assets are synchronized",()=>{
- assert.match(html,/v0\.19\.1/);
+ assert.match(html,/v0\.19\.2/);
  assert.match(html,/app\.js\?v=0192-meowsen-daqiao-roster/);
  assert.match(sw,/solo-draft-v0192-meowsen-daqiao-roster/);
  assert.match(sw,/app\.js\?v=0192-meowsen-daqiao-roster/);
