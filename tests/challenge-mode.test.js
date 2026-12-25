@@ -1,0 +1,63 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const classesApi = require("../hero-classes.js");
+const challenge = require("../challenge-mode.js");
+
+const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+const match = app.match(/const HEROES=(\[.*?\]);\nconst META_SNAPSHOT/s);
+assert.ok(match, "HEROES catalogue must remain parseable JSON");
+const heroes = JSON.parse(match[1]);
+const byName = new Map(heroes.map(hero => [hero.n, hero]));
+const hero = name => {
+  const found = byName.get(name);
+  assert.ok(found, "Expected hero exists: " + name);
+  return found;
+};
+
+const metadata = classesApi.apply(heroes);
+assert.equal(metadata.assigned, heroes.length);
+assert.deepEqual(metadata.missing, []);
+assert.equal(heroes.length, 121);
+for (const entry of heroes) {
+  assert.ok(Array.isArray(entry.classes) && entry.classes.length > 0, "Missing classes: " + entry.n);
+  assert.ok(entry.classes.length <= 3, "Unexpected class depth: " + entry.n);
+}
+
+for (const name of [
+  "Donghuang", "Dunshan", "Liu Shan", "Zhang Fei", "Zhuangzi",
+  "Da Qiao", "Annette", "Dolia", "Dyadia", "Kui", "Sakeer", "Sun Bin",
+  "Cai Yan", "Yaria", "Guiguzi", "Ming", "Flowborn (Roamer)"
+]) assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Roam"), true, name + " should be Roam-legal");
+
+for (const name of ["Liang", "Mozi", "Shi", "Ziya", "Yuhuan", "Wang Zhaojun"]) {
+  assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Roam"), true, name + " should be a Mage/Roam pick");
+}
+for (const name of ["Da Qiao", "Annette", "Dolia", "Sakeer", "Sun Bin", "Shi", "Liang", "Ziya", "Mozi", "Yuhuan", "Wang Zhaojun"]) {
+  assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Mid Lane"), true, name + " should be on the Mid shortlist");
+}
+for (const name of ["Lapulapu", "Arthur", "Ata", "Lian Po", "Xiang Yu", "Bai Qi", "Dharma", "Guan Yu", "Flowborn (Tank)"]) {
+  assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Roam"), false, name + " must be excluded by class/lane legality");
+}
+assert.deepEqual(hero("Lapulapu").classes, ["Fighter", "Tank", "Support"]);
+assert.equal(challenge.isChallengeClassLegal(hero("Lapulapu")), false, "Tertiary Support must not qualify");
+
+// Tank/Mage + Roam lane means Liu Bang passes the literal Mage + Roam predicate.
+assert.equal(challenge.isHeroLegalForChallenge(hero("Liu Bang"), "Roam"), true);
+
+for (const role of ["Clash Lane", "Jungle", "Farm Lane"]) {
+  for (const entry of heroes) assert.equal(challenge.isHeroLegalForChallenge(entry, role), false);
+}
+assert.equal(challenge.isHeroLegalForChallenge(hero("Arthur"), "Clash Lane", false), true);
+assert.equal(challenge.isHeroLegalForChallenge({ name: "Princess Frost", classes: ["Mage"], lanes: ["Mid Lane", "Roam"] }, "Mid"), true);
+
+assert.equal(challenge.resolveRankBand("Gold", "auto"), "gold-platinum");
+assert.equal(challenge.resolveRankBand("Platinum", "auto"), "gold-platinum");
+assert.equal(challenge.resolveRankBand("Diamond", "auto"), "diamond-low");
+assert.equal(challenge.resolveRankBand("Grandmaster", "auto"), "master-grandmaster");
+assert.equal(challenge.scoreChallengePick(hero("Liang"), { role: "Mid Lane", rank: "Gold" }).score, 18);
+assert.equal(challenge.scoreChallengePick(hero("Dyadia"), { role: "Roam", rank: "Master" }).score, 18);
+assert.ok(challenge.scoreChallengePick(hero("Dunshan"), { role: "Roam", rank: "Diamond", allies: [hero("Liang")] }).tags.includes("Needed frontline"));
+
+console.log("Support / Roam Challenge regression passed (" + heroes.length + " heroes).");
