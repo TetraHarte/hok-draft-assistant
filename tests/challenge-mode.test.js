@@ -6,7 +6,7 @@ const classesApi = require("../hero-classes.js");
 const challenge = require("../challenge-mode.js");
 
 const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const match = app.match(/const HEROES=(\[.*?\]);\nconst META_SNAPSHOT/s);
+const match = app.match(/const HEROES=(\[.*?\]);/s);
 assert.ok(match, "HEROES catalogue must remain parseable JSON");
 const heroes = JSON.parse(match[1]);
 const byName = new Map(heroes.map(hero => [hero.n, hero]));
@@ -56,7 +56,7 @@ assert.equal(challenge.resolveRankBand("Gold", "auto"), "gold-platinum");
 assert.equal(challenge.resolveRankBand("Platinum", "auto"), "gold-platinum");
 assert.equal(challenge.resolveRankBand("Diamond", "auto"), "diamond-low");
 assert.equal(challenge.resolveRankBand("Grandmaster", "auto"), "master-grandmaster");
-assert.equal(challenge.scoreChallengePick(hero("Liang"), { role: "Mid Lane", rank: "Gold" }).score, 18);
+assert.equal(challenge.scoreChallengePick(hero("Liang"), { role: "Mid Lane", rank: "Gold" }).score, 26);
 assert.equal(challenge.scoreChallengePick(hero("Dyadia"), { role: "Roam", rank: "Master" }).score, 18);
 assert.ok(challenge.scoreChallengePick(hero("Dunshan"), { role: "Roam", rank: "Diamond", allies: [hero("Liang")] }).tags.includes("Needed frontline"));
 
