@@ -1,0 +1,26 @@
+name: Support-Roam Challenge Regression
+on:
+  pull_request:
+    paths:
+      - "app.js"
+      - "hero-classes.js"
+      - "challenge-mode.js"
+      - "tests/challenge-mode.test.js"
+      - ".github/workflows/challenge-regression.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "hero-classes.js"
+      - "challenge-mode.js"
+      - "tests/challenge-mode.test.js"
+      - ".github/workflows/challenge-regression.yml"
+jobs:
+  challenge-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tests/challenge-mode.test.js
