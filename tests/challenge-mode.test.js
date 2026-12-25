@@ -45,6 +45,10 @@ assert.equal(challenge.isChallengeClassLegal(hero("Lapulapu")), false, "Tertiary
 
 // Tank/Mage + Roam lane means Liu Bang passes the literal Mage + Roam predicate.
 assert.equal(challenge.isHeroLegalForChallenge(hero("Liu Bang"), "Roam"), true);
+// Support class is sufficient for the Roam queue even when lane metadata differs.
+assert.equal(challenge.isHeroLegalForChallenge({ name: "Support Flex", classes: ["Support"], lanes: ["Mid Lane"] }, "Roam"), true);
+// Mage eligibility still requires the Roam lane designation.
+assert.equal(challenge.isHeroLegalForChallenge({ name: "Mage without Roam", classes: ["Mage"], lanes: ["Mid Lane"] }, "Roam"), false);
 
 for (const role of ["Clash Lane", "Jungle", "Farm Lane"]) {
   for (const entry of heroes) assert.equal(challenge.isHeroLegalForChallenge(entry, role), false);
