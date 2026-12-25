@@ -40,12 +40,12 @@ test("My Slot selection is per-account and old backups remain compatible",()=>{
   assert.match(app,/state\.myPick=activeProfile\.workspace\.myPick\|\|null/);
   assert.match(app,/if\(typeof a\.workspace\.myPick!==\"string\"\)a\.workspace\.myPick=null/);
   assert.match(app,/state\.myPick=null/);
-  assert.match(app,/const DATA_SCHEMA_VERSION=161/);
+  assert.match(app,/const DATA_SCHEMA_VERSION=162/);
 });
 
 test("touch UI is sized for direct tapping and offline shell cache refreshes",()=>{
   assert.match(html,/touch-action:manipulation/);
   assert.match(html,/min-height:48px/);
-  assert.match(sw,/solo-draft-v0192-meowsen-daqiao-roster/);
+  assert.match(sw,/solo-draft-v0200-support-roam-challenge/);
   assert.match(html,/id="touchDraftPanel"/);
 });

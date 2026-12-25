@@ -30,7 +30,7 @@ test("Off-Meta Lane Mode is a high-visibility Lab Mode switch with an expandable
   assert.match(html,/<details class="offmeta-details">/);
   assert.match(html,/lane performance is unverified/);
   assert.match(app,/function updateOffMetaLaneUI\(\)/);
-  assert.match(app,/root\.classList\.toggle\("is-active",!!input\.checked\)/);
+  assert.match(app,/root\.classList\.toggle\("is-active",!!input\.checked&&!state\.challengeMode\)/);
   assert.match(app,/updateOffMetaLaneUI\(\);if\(!state\.offMetaLaneMode&&wasOffMeta\)/);
 });
 
@@ -70,8 +70,8 @@ test("Quick Decision replaces the duplicate Hero Picker helper with a direct-pic
 
 test("v0.18.6 release labels and the service-worker cache are synchronized",()=>{
   assert.ok(html.includes("v0.18.9"));
-  assert.match(html,/app\.js\?v=0192-meowsen-daqiao-roster/);
-  assert.match(sw,/solo-draft-v0192-meowsen-daqiao-roster/);
-  assert.match(sw,/app\.js\?v=0192-meowsen-daqiao-roster/);
+  assert.match(html,/app\.js\?v=0200-support-roam-challenge/);
+  assert.match(sw,/solo-draft-v0200-support-roam-challenge/);
+  assert.match(sw,/app\.js\?v=0200-support-roam-challenge/);
   assert.match(readme,/v0\.18\.6 — Compact controls and faster blind-pick actions/);
 });

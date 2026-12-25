@@ -50,7 +50,7 @@ test("desktop restores the always-visible Hero Picker without requiring a slot c
 test("desktop group selection supports allies, enemies, bans and owned My Slot", () => {
   assert.match(app, /const groups=isBlindRank\(\)\?\["allies","myPick"\]:\["allies","enemies","bans","myPick"\]/);
   assert.match(app, /if\(myPickMode&&!owned\.has\(h\.n\)\)return false/);
-  assert.match(app, /if\(myPickMode&&!\(heroPlaysLane\(h,state\.role\)\|\|state\.offMetaLaneMode\)\)return false/);
+  assert.match(app, /if\(myPickMode&&!isMyPickRoleLegal\(h\)\)return false/);
   assert.match(app, /data-desktop-mode/);
   assert.match(app, /data-desktop-hero/);
 });

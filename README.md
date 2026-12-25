@@ -1,3 +1,16 @@
+## v0.20.0 — Support / Roam-Only Challenge
+
+- Added an account-specific Support / Roam-Only Challenge toggle. It restricts only My Slot and owned-hero recommendations to Roam and Mid Lane; ally, enemy and ban entry remain unrestricted.
+- Added ordered primary/secondary/tertiary class metadata for all 121 catalogue heroes. Challenge legality considers only the first two class tags.
+- Roam accepts eligible Support-class heroes, while Mage-class heroes require a Roam lane tag. Liu Bang, Wang Zhaojun (Princess Frost), and Ziya are explicit challenge exclusions. Mid uses a curated shortlist with experimental Support-Mid placements; Wang Zhaojun and Ziya are not included.
+- Added adaptive rank-band scoring for Mid tempo, macro Roam, dual-lane flexibility and missing frontline coverage. Diamond V–III vs II–I can be selected because the stored rank field does not track Diamond divisions.
+- Enforced the same legality predicate before scoring, in the desktop and mobile My Slot pickers, and in direct selection handlers.
+- Added standalone regression tests and a GitHub Actions workflow. Upgraded local schema to 162 and refreshed the PWA offline cache.
+
+## v0.20.0 — Support / Roam-Only Challenge
+
+- Work in progress: class-driven hero eligibility and challenge-mode regression coverage.
+
 ## v0.18.8 — Side-aware Draft Intelligence
 
 - Added a live Draft Intelligence module with an account-specific Crimson / Red and Azure / Blue side selector.

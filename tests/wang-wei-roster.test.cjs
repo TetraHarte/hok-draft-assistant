@@ -63,7 +63,7 @@ test("draft only offers owned Wang Wei when player is assigned Mid Lane",()=>{
 });
 test("offline shell and version are updated together",()=>{
  assert.match(html,/v0\.18\.5/);
- assert.match(html,/app\.js\?v=0192-meowsen-daqiao-roster/);
- assert.match(sw,/solo-draft-v0192-meowsen-daqiao-roster/);
- assert.match(sw,/app\.js\?v=0192-meowsen-daqiao-roster/);
+ assert.match(html,/app\.js\?v=0200-support-roam-challenge/);
+ assert.match(sw,/solo-draft-v0200-support-roam-challenge/);
+ assert.match(sw,/app\.js\?v=0200-support-roam-challenge/);
 });
