@@ -335,6 +335,18 @@ button,.btn,.tab,.mode,.hero,.quick-account,.roster-hero{touch-action:manipulati
  .touch-pick-card,.touch-hero-card{padding:8px}
 }
 .offmeta-control{margin-top:11px;padding:11px 12px;border:1px solid #3b5d7b;border-radius:12px;background:#0a1727}.offmeta-control label{display:flex;align-items:center;gap:9px;margin:0;color:#fff;font-weight:800}.offmeta-control input{width:20px;height:20px;min-height:20px;accent-color:#68b5ff}.offmeta-note{font-size:11px;color:#aebfd4;line-height:1.4;margin:6px 0 0 29px}
+.challenge-control{margin-top:11px;padding:10px 12px;border:1px solid #315d7c;border-radius:12px;background:#091a2a;transition:border-color .15s,box-shadow .15s,background .15s}
+.challenge-control.is-active{border-color:#4da3d9;background:linear-gradient(120deg,rgba(27,88,128,.32),rgba(13,50,66,.24));box-shadow:0 0 0 1px rgba(77,163,217,.18),0 0 17px rgba(77,163,217,.12)}
+.challenge-rank-row{display:grid;grid-template-columns:minmax(130px,.35fr) minmax(0,1fr);gap:9px;align-items:center;margin-top:9px}
+.challenge-rank-row label{margin:0;color:#aebfd4;font-size:11px;font-weight:750}
+.challenge-rank-row select{min-height:38px;padding:8px 10px;font-size:12px}
+.challenge-tag{color:#b7e2ff;border-color:#39749c;background:rgba(38,104,148,.14)}
+html[data-theme="light"] .challenge-control{background:#eaf3fb;border-color:#b6d4e8;color:#0f172a}
+html[data-theme="light"] .challenge-control.is-active{background:linear-gradient(120deg,#e0f2fe,#eefcfb);border-color:#0284c7;box-shadow:0 0 0 1px rgba(2,132,199,.12)}
+html[data-theme="light"] .challenge-control .offmeta-card,html[data-theme="light"] .challenge-control .offmeta-card-copy strong,html[data-theme="light"] .challenge-control .offmeta-card-copy strong span{color:#0f172a}
+html[data-theme="light"] .challenge-control .offmeta-card-copy small,html[data-theme="light"] .challenge-control .offmeta-details{color:#475569}
+html[data-theme="light"] .challenge-control .offmeta-details summary{color:#0369a1}
+html[data-theme="light"] .challenge-rank-row label{color:#334155}
 /* v0.18.5 compact, independently expandable Solo Queue recommendations */
 #recommendationPanel{scroll-margin-top:78px}
 .rec-compact{padding:8px 10px;margin-bottom:6px}
@@ -853,6 +865,20 @@ html[data-theme="light"] .comp-badge{background:#eff6ff;border-color:#bfdbfe;col
     <span class="offmeta-switch"><input type="checkbox" id="offMetaLaneMode" role="switch" aria-label="Enable Off-Meta Lane Mode"/><span class="offmeta-slider" aria-hidden="true"></span></span>
   </label>
   <details class="offmeta-details"><summary>Mode caveat</summary><div>Expands My Slot beyond primary and documented flex lanes. Nonstandard placements are experimental, lane performance is unverified, and previews use conservative archetype-based builds. Your saved roster data is not changed.</div></details>
+</div>
+<div class="challenge-control" id="challengeControl">
+  <label class="offmeta-card" for="supportRoamChallenge">
+    <span class="offmeta-card-copy"><strong>Support / Roam-Only Challenge <span>Roam + Mid</span></strong><small>Restricts My Slot to first/second-class Supports or Roam-tagged Mages. Ally, enemy and ban slots remain unrestricted.</small></span>
+    <span class="offmeta-switch"><input type="checkbox" id="supportRoamChallenge" role="switch" aria-label="Enable Support / Roam-Only Challenge"/><span class="offmeta-slider" aria-hidden="true"></span></span>
+  </label>
+  <div class="challenge-rank-row"><label for="challengeRankBand">Scoring focus</label><select id="challengeRankBand">
+    <option value="auto">Automatic — Gold/Plat: Mid · Diamond defaults V–III · Master/GM: Roam</option>
+    <option value="gold-platinum">Gold / Platinum — Mid tempo</option>
+    <option value="diamond-low">Diamond V–III — Mid tempo + flex</option>
+    <option value="diamond-high">Diamond II–I — Macro Roam</option>
+    <option value="master-grandmaster">Master / Grandmaster — Utility and counterplay</option>
+  </select></div>
+  <details class="offmeta-details"><summary>Challenge rules</summary><div>Only the first two class tags count. Roam accepts Support-class heroes with a Roam lane tag and Mage-class heroes with a Roam lane tag. Mid uses the curated challenge shortlist; Annette, Dolia, Sakeer and Sun Bin are experimental Support-Mid placements. The same rules apply before scoring and in both My Slot pickers.</div></details>
 </div></div>
 <div class="draft-intelligence" id="draftIntelligence" aria-live="polite"></div>
 <div class="blind-panel blind-status-panel" id="blindPickPanel">
@@ -1018,10 +1044,12 @@ html[data-theme="light"] .comp-badge{background:#eff6ff;border-color:#bfdbfe;col
   </div>
   <div class="account-note" id="backupStatus">Automatic pre-migration and last-known-good snapshots are kept locally when possible.</div>
 </div></div></section>
-<div class="footer">v0.19.2 • Da Qiao aliases and Meowsen roster</div>
+<div class="footer">v0.20.0 • Support / Roam Challenge</div>
 </div>
 
 <script src="./draft-safety.js?v=0180-dunshan"></script>
 <script src="./compDetector.js?v=0190-team-comp-detector"></script>
-<script src="./app.js?v=0192-meowsen-daqiao-roster"></script>
+<script src="./hero-classes.js?v=0200-ordered-class-tags"></script>
+<script src="./challenge-mode.js?v=0200-support-roam-challenge"></script>
+<script src="./app.js?v=0200-support-roam-challenge"></script>
 </body></html>
