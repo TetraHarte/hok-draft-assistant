@@ -21,7 +21,7 @@
     "Haya":["Mage"],"Heino":["Mage"],"Hou Yi":["Marksman"],"Huang Zhong":["Marksman"],"Jing":["Assassin"],
     "Kaizer":["Fighter","Tank"],"Kongming":["Assassin","Mage"],"Kui":["Mage","Support"],"Lady Sun":["Marksman"],
     "Lady Zhen":["Mage"],"Lam":["Assassin"],"Lapulapu":["Fighter","Tank","Support"],"Li Bai":["Assassin"],
-    "Li Xin":["Fighter"],"Lian Po":["Tank"],"Liang":["Mage"],"Liu Bang":["Tank","Mage"],"Liu Bei":["Fighter"],
+    "Li Xin":["Fighter"],"Lian Po":["Tank"],"Liang":["Mage"],"Liu Bang":["Mage","Tank"],"Liu Bei":["Fighter"],
     "Liu Shan":["Tank","Support"],"Lorion":["Mage"],"Lu Bu":["Fighter","Tank"],"Luara":["Marksman"],
     "Luban No.7":["Marksman"],"Luna":["Fighter","Mage"],"Mai Shiranui":["Assassin","Mage"],"Marco Polo":["Marksman"],
     "Mayene":["Fighter"],"Meng Ya":["Marksman"],"Menki":["Fighter","Tank"],"Meowsen":["Mage"],"Mi Yue":["Mage","Assassin"],
