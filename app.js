@@ -2005,3 +2005,4 @@ function wireExtensionMessages(){
 
 if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="Use the always-visible Hero Picker below; no slot click is needed.";const note=$("quickEntryNote");if(note)note.textContent="Tap a Quick Decision card to set My Slot directly."}
 try{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.18.7 device-aware light and dark themes • phone tap-to-select • 120 heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
+
