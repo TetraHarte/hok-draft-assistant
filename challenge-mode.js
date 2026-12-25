@@ -13,6 +13,7 @@
   const MID_TEMPO_PRIORITY = new Set(["Liang", "Mozi", "Shi", "Wang Zhaojun", "Da Qiao"]);
   const ROAM_MACRO_PRIORITY = new Set(["Dyadia", "Da Qiao", "Shi", "Annette", "Zhang Fei", "Donghuang"]);
   const VALID_BANDS = new Set(["auto", "gold-platinum", "diamond-low", "diamond-high", "master-grandmaster"]);
+  const EXCLUDED_CHALLENGE_HEROES = new Set(["Liu Bang"]);
 
   function canonicalName(hero) {
     const name = String(hero?.n || hero?.name || hero?.canonicalName || "");
@@ -42,7 +43,7 @@
   function isHeroLegalForChallenge(hero, targetRole, enabled = true) {
     if (!enabled) return true;
     const role = normalizeRole(targetRole);
-    if (!ALLOWED_QUEUE_ROLES.includes(role) || !isChallengeClassLegal(hero)) return false;
+    if (!ALLOWED_QUEUE_ROLES.includes(role) || EXCLUDED_CHALLENGE_HEROES.has(canonicalName(hero)) || !isChallengeClassLegal(hero)) return false;
     const lanes = heroLanes(hero);
     if (role === "Roam") return true;
     return MID_LEGAL_SET.has(canonicalName(hero));
@@ -89,7 +90,7 @@
   }
 
   return Object.freeze({
-    ALLOWED_QUEUE_ROLES, MID_LEGAL_HEROES, heroClasses, heroLanes,
+    ALLOWED_QUEUE_ROLES, MID_LEGAL_HEROES, EXCLUDED_CHALLENGE_HEROES, heroClasses, heroLanes,
     isChallengeClassLegal, isHeroLegalForChallenge, resolveRankBand, scoreChallengePick
   });
 });
