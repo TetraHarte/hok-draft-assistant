@@ -44,8 +44,9 @@ assert.deepEqual(hero("Lapulapu").classes, ["Fighter", "Tank", "Support"]);
 assert.deepEqual(hero("Liu Bang").classes, ["Mage", "Tank"], "Liu Bang class order must place Mage before Tank");
 assert.equal(challenge.isChallengeClassLegal(hero("Lapulapu")), false, "Tertiary Support must not qualify");
 
-// Tank/Mage + Roam lane means Liu Bang passes the literal Mage + Roam predicate.
-assert.equal(challenge.isHeroLegalForChallenge(hero("Liu Bang"), "Roam"), true);
+// Liu Bang is explicitly excluded from this challenge despite the Mage + Roam class rule.
+assert.equal(challenge.isHeroLegalForChallenge(hero("Liu Bang"), "Roam"), false);
+assert.ok(challenge.EXCLUDED_CHALLENGE_HEROES.has("Liu Bang"));
 // Support class is sufficient for the Roam queue even when lane metadata differs.
 assert.equal(challenge.isHeroLegalForChallenge({ name: "Support Flex", classes: ["Support"], lanes: ["Mid Lane"] }, "Roam"), true);
 // Mage eligibility still requires the Roam lane designation.
