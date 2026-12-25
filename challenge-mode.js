@@ -7,13 +7,13 @@
   const ALLOWED_QUEUE_ROLES = Object.freeze(["Roam", "Mid Lane"]);
   const MID_LEGAL_HEROES = Object.freeze([
     "Da Qiao", "Annette", "Dolia", "Sakeer", "Sun Bin",
-    "Shi", "Liang", "Ziya", "Mozi", "Yuhuan", "Wang Zhaojun"
+    "Shi", "Liang", "Mozi", "Yuhuan"
   ]);
   const MID_LEGAL_SET = new Set(MID_LEGAL_HEROES);
-  const MID_TEMPO_PRIORITY = new Set(["Liang", "Mozi", "Shi", "Wang Zhaojun", "Da Qiao"]);
+  const MID_TEMPO_PRIORITY = new Set(["Liang", "Mozi", "Shi", "Da Qiao"]);
   const ROAM_MACRO_PRIORITY = new Set(["Dyadia", "Da Qiao", "Shi", "Annette", "Zhang Fei", "Donghuang"]);
   const VALID_BANDS = new Set(["auto", "gold-platinum", "diamond-low", "diamond-high", "master-grandmaster"]);
-  const EXCLUDED_CHALLENGE_HEROES = new Set(["Liu Bang"]);
+  const EXCLUDED_CHALLENGE_HEROES = new Set(["Liu Bang", "Wang Zhaojun", "Ziya"]);
 
   function canonicalName(hero) {
     const name = String(hero?.n || hero?.name || hero?.canonicalName || "");
