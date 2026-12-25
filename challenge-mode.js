@@ -44,7 +44,7 @@
     const role = normalizeRole(targetRole);
     if (!ALLOWED_QUEUE_ROLES.includes(role) || !isChallengeClassLegal(hero)) return false;
     const lanes = heroLanes(hero);
-    if (role === "Roam") return lanes.includes("Roam");
+    if (role === "Roam") return true;
     return MID_LEGAL_SET.has(canonicalName(hero));
   }
 
