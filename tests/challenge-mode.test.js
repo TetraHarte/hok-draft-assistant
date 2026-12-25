@@ -31,10 +31,10 @@ for (const name of [
   "Cai Yan", "Yaria", "Guiguzi", "Ming", "Flowborn (Roamer)"
 ]) assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Roam"), true, name + " should be Roam-legal");
 
-for (const name of ["Liang", "Mozi", "Shi", "Ziya", "Yuhuan", "Wang Zhaojun"]) {
+for (const name of ["Liang", "Mozi", "Shi", "Yuhuan"]) {
   assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Roam"), true, name + " should be a Mage/Roam pick");
 }
-for (const name of ["Da Qiao", "Annette", "Dolia", "Sakeer", "Sun Bin", "Shi", "Liang", "Ziya", "Mozi", "Yuhuan", "Wang Zhaojun"]) {
+for (const name of ["Da Qiao", "Annette", "Dolia", "Sakeer", "Sun Bin", "Shi", "Liang", "Mozi", "Yuhuan"]) {
   assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Mid Lane"), true, name + " should be on the Mid shortlist");
 }
 for (const name of ["Lapulapu", "Arthur", "Ata", "Lian Po", "Xiang Yu", "Bai Qi", "Dharma", "Guan Yu", "Flowborn (Tank)"]) {
@@ -47,6 +47,15 @@ assert.equal(challenge.isChallengeClassLegal(hero("Lapulapu")), false, "Tertiary
 // Liu Bang is explicitly excluded from this challenge despite the Mage + Roam class rule.
 assert.equal(challenge.isHeroLegalForChallenge(hero("Liu Bang"), "Roam"), false);
 assert.ok(challenge.EXCLUDED_CHALLENGE_HEROES.has("Liu Bang"));
+for (const name of ["Wang Zhaojun", "Ziya"]) {
+  assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Roam"), false, name + " is explicitly excluded from Roam");
+  assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Mid Lane"), false, name + " is explicitly excluded from Mid");
+  assert.ok(challenge.EXCLUDED_CHALLENGE_HEROES.has(name));
+}
+assert.equal(challenge.isHeroLegalForChallenge({ name: "Princess Frost", classes: ["Mage"], lanes: ["Mid Lane", "Roam"] }, "Roam"), false,
+  "Princess Frost alias must resolve to the Wang Zhaojun exclusion");
+assert.equal(challenge.isHeroLegalForChallenge({ name: "Princess Frost", classes: ["Mage"], lanes: ["Mid Lane", "Roam"] }, "Mid Lane"), false,
+  "Princess Frost alias must remain excluded from Mid");
 // Support class is sufficient for the Roam queue even when lane metadata differs.
 assert.equal(challenge.isHeroLegalForChallenge({ name: "Support Flex", classes: ["Support"], lanes: ["Mid Lane"] }, "Roam"), true);
 // Mage eligibility still requires the Roam lane designation.
@@ -56,7 +65,7 @@ for (const role of ["Clash Lane", "Jungle", "Farm Lane"]) {
   for (const entry of heroes) assert.equal(challenge.isHeroLegalForChallenge(entry, role), false);
 }
 assert.equal(challenge.isHeroLegalForChallenge(hero("Arthur"), "Clash Lane", false), true);
-assert.equal(challenge.isHeroLegalForChallenge({ name: "Princess Frost", classes: ["Mage"], lanes: ["Mid Lane", "Roam"] }, "Mid"), true);
+assert.equal(challenge.isHeroLegalForChallenge({ name: "Princess Frost", classes: ["Mage"], lanes: ["Mid Lane", "Roam"] }, "Mid"), false);
 
 assert.equal(challenge.resolveRankBand("Gold", "auto"), "gold-platinum");
 assert.equal(challenge.resolveRankBand("Platinum", "auto"), "gold-platinum");
