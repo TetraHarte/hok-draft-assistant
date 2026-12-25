@@ -41,6 +41,7 @@ for (const name of ["Lapulapu", "Arthur", "Ata", "Lian Po", "Xiang Yu", "Bai Qi"
   assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Roam"), false, name + " must be excluded by class/lane legality");
 }
 assert.deepEqual(hero("Lapulapu").classes, ["Fighter", "Tank", "Support"]);
+assert.deepEqual(hero("Liu Bang").classes, ["Mage", "Tank"], "Liu Bang class order must place Mage before Tank");
 assert.equal(challenge.isChallengeClassLegal(hero("Lapulapu")), false, "Tertiary Support must not qualify");
 
 // Tank/Mage + Roam lane means Liu Bang passes the literal Mage + Roam predicate.
