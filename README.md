@@ -1,3 +1,7 @@
+## v0.20.0 — Support / Roam-Only Challenge
+
+- Work in progress: class-driven hero eligibility and challenge-mode regression coverage.
+
 ## v0.18.8 — Side-aware Draft Intelligence
 
 - Added a live Draft Intelligence module with an account-specific Crimson / Red and Azure / Blue side selector.
