@@ -79,7 +79,7 @@ test("Off-Meta Mode is saved per account without changing the storage schema",()
  a.state.offMetaLaneMode=true;
  a.snapshotWorkspace();
  assert.equal(a.state.accounts[0].workspace.offMetaLaneMode,true);
- assert.equal(a.DATA_SCHEMA_VERSION,161);
+ assert.equal(a.DATA_SCHEMA_VERSION,162);
  assert.match(app,/state\.offMetaLaneMode=!!activeProfile\.workspace\.offMetaLaneMode/);
  assert.match(app,/state\.offMetaLaneMode=!!w\.offMetaLaneMode/);
  assert.match(app,/offMetaLaneMode:false/);
@@ -91,10 +91,10 @@ test("Samsung and desktop My Slot can browse the complete off-meta owned pool by
  assert.match(app,/function openMyPickEntry\(\)/);
  assert.match(app,/function renderSlotMatches\(\)/);
  assert.match(app,/myPickMode=picker\.group==="myPick"/);
- assert.match(app,/if\(state\.offMetaLaneMode\)\{/);
+ assert.match(app,/if\(state\.offMetaLaneMode&&!state\.challengeMode\)\{/);
  assert.match(app,/list=list\.filter\(x=>x\.h\.lane===touchDraftLane\)/);
  assert.match(app,/touchDraftPage\*TOUCH_PAGE_SIZE/);
  assert.match(app,/function touchSelectHero\(name\)/);
- assert.match(sw,/solo-draft-v0192-meowsen-daqiao-roster/);
- assert.match(sw,/app\.js\?v=0192-meowsen-daqiao-roster/);
+ assert.match(sw,/solo-draft-v0200-support-roam-challenge/);
+ assert.match(sw,/app\.js\?v=0200-support-roam-challenge/);
 });
