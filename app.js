@@ -621,21 +621,26 @@ const ROAM_BUILDS={
 function isRoamFlex(h){return state.role==="Roam"&&Boolean(h&&ROAM_PROFILES[h.n])}
 function isNonRoamFlex(h){return !!h&&state.role!=="Roam"&&state.role!==h.lane&&heroPlaysLane(h,state.role)}
 function isChallengeMidPlacement(h){return !!h&&!!state.challengeMode&&state.role==="Mid Lane"&&!heroPlaysLane(h,"Mid Lane")&&!!window.HOKChallenge?.isHeroLegalForChallenge(h,"Mid Lane",true)}
+function challengeMidUtilityProfile(h){return !!h&&!!state.challengeMode&&state.role==="Mid Lane"?window.HOKChallenge?.challengeMidUtilityProfile(h):null}
+function isChallengeMidUtility(h){return Boolean(challengeMidUtilityProfile(h))}
 function isChallengeOffMetaRoam(h){return !!h&&!!state.challengeMode&&state.role==="Roam"&&!!window.HOKChallenge?.isOffMetaChallengeRoamer(h)}
 function challengeOffMetaRoamProfile(h){return isChallengeOffMetaRoam(h)?window.HOKChallenge?.offMetaChallengeRoamerProfile(h):null}
 function isMyPickRoleLegal(h){if(!h)return false;if(state.challengeMode)return !!window.HOKChallenge?.isHeroLegalForChallenge(h,state.role,true);return heroPlaysLane(h,state.role)||state.offMetaLaneMode}
 function isOffMetaPick(h){return !!h&&!state.challengeMode&&!!state.offMetaLaneMode&&state.role!==h.lane&&!heroPlaysLane(h,state.role)}
 function isFlexibleDraftPick(h){return isNonRoamFlex(h)||isOffMetaPick(h)||isChallengeMidPlacement(h)||isChallengeOffMetaRoam(h)}
-function candidateTraits(h){const profile=challengeOffMetaRoamProfile(h);return isRoamFlex(h)?ROAM_PROFILES[h.n].traits:profile?profile.traits:traits(h)}
+function candidateTraits(h){const midProfile=challengeMidUtilityProfile(h),profile=challengeOffMetaRoamProfile(h);return midProfile?midProfile.traits:isRoamFlex(h)?ROAM_PROFILES[h.n].traits:profile?profile.traits:traits(h)}
 function candidateStats(h){
-  const profile=challengeOffMetaRoamProfile(h);
+  const midProfile=challengeMidUtilityProfile(h),profile=challengeOffMetaRoamProfile(h);
+  if(midProfile)return midProfile.stats;
   if(profile)return profile.stats;
   if(isRoamFlex(h))return ROAM_PROFILES[h.n].stats;
   const stats=baseStats(h);
   return isFlexibleDraftPick(h)?[Math.min(stats[0],4),Math.min(stats[1],4),Math.min(stats[2],3)]:stats;
 }
 function tierForLane(h,lane){
+  const midProfile=lane==="Mid Lane"&&state.challengeMode?window.HOKChallenge?.challengeMidUtilityProfile(h):null;
   const offMetaProfile=challengeOffMetaRoamProfile(h);
+  if(midProfile)return midProfile.tier;
   if(lane==="Roam"&&offMetaProfile)return offMetaProfile.tier;
   if(lane==="Roam"&&ROAM_PROFILES[h?.n])return ROAM_PROFILES[h.n].tier;
   if(h&&lane!==h.lane&&heroPlaysLane(h,lane))return ["S","A"].includes(h.tier)?"B":h.tier;
@@ -644,7 +649,7 @@ function tierForLane(h,lane){
   return h?.tier;
 }
 function candidateTier(h){return tierForLane(h,state.role)}
-function candidateFocus(h){const profile=challengeOffMetaRoamProfile(h);return isRoamFlex(h)?ROAM_PROFILES[h.n].focus:profile?profile.focus:null}
+function candidateFocus(h){const midProfile=challengeMidUtilityProfile(h),profile=challengeOffMetaRoamProfile(h);return midProfile?midProfile.focus:isRoamFlex(h)?ROAM_PROFILES[h.n].focus:profile?profile.focus:null}
 
 function traits(h){const t=TYPE_TRAITS[h?.archetype]||[];return h?.n==="Dun"?[...new Set([...t,"engage"])]:t} function baseStats(h){return BASE[h?.archetype]||BASE.Flexible} function heroLanes(h){return h?[h.lane,...(h.secondaryLanes||[])]:[]}
 function teammateRoleMeta(h){
@@ -656,7 +661,7 @@ function teammateRoleMeta(h){
 }
 function heroPlaysLane(h,lane){return heroLanes(h).includes(lane)}
 function laneLabel(h){return heroLanes(h).join(" / ")}
-function draftLaneLabel(h){if(isChallengeOffMetaRoam(h))return "OFF-META ROAM → Roam";if(isChallengeMidPlacement(h))return "CHALLENGE FLEX → "+state.role;if(isOffMetaPick(h))return "OFF-META → "+state.role;if(isNonRoamFlex(h))return "FLEX → "+state.role;return laneLabel(h)}
+function draftLaneLabel(h){if(isChallengeMidUtility(h))return "UTILITY MID → Mid Lane";if(isChallengeOffMetaRoam(h))return "OFF-META ROAM → Roam";if(isChallengeMidPlacement(h))return "CHALLENGE FLEX → "+state.role;if(isOffMetaPick(h))return "OFF-META → "+state.role;if(isNonRoamFlex(h))return "FLEX → "+state.role;return laneLabel(h)}
 function searchable(h){return [h.n,...(h.aliases||[]),...heroLanes(h),h.archetype].join(" ").toLowerCase()}
 function displayName(h){if(!h)return "Unknown";if(h.n==="Lady Zhen")return "Princess Zhen";if(h.n==="Wang Zhaojun")return "Princess Frost";if(h.n==="Gao Changgong")return "Prince of Lanling";if(h.n==="Ao'yin")return "Ao'yin / Loong";if(h.n==="Arli")return "Arli / Gongsun Li";return h.n}
 function setStatus(s){$("status").textContent=s}
@@ -1477,7 +1482,17 @@ function enemyBuildSignals(){
   const p=enemyProfile();return{blind:false,frontline:p.includes("Heavy frontline"),sustain:p.includes("High sustain"),dive:p.includes("Heavy dive"),cc:p.includes("Heavy CC")};
 }
 function swapOne(items,from,to){const x=[...items],i=x.indexOf(from);if(i>=0)x[i]=to;else if(!x.includes(to))x[x.length-1]=to;return x}
+function adaptiveChallengeMidUtilityBuild(h){
+ const base={label:"Utility Mid",items:["Boots of Tranquility","Holy Grail","Frozen Breath","Dawnlight","Ominous Premonition","Succubus Cloak"],spell:"Flash",arcana:"10 Nightmare • 10 Harmony • 10 Mind's Eye",source:"Challenge-only utility Mid template • experimental; no roaming equipment"};
+ const sig=enemyBuildSignals(),variants=[{name:"Utility Mid",items:[...base.items],why:"Support-oriented Mid setup emphasizing CC, ally utility, sustain and defensive value while retaining Mid-lane economy."}];
+ let chosen={...base,why:"Experimental Dyadia Mid setup: prioritize team utility, sustain and control instead of a pure damage build. This is a Mid-lane itemization template, not a roaming build."};
+ if(sig.sustain){const items=[...base.items];items[3]="Venomous Staff";const why="Enemy healing justifies an anti-heal slot while keeping the utility core.";variants.push({name:"Anti-heal utility",items,why});chosen={...base,label:"Anti-heal utility",items,why};}
+ if(sig.frontline){const items=[...base.items];items[4]="Void Staff";const why="Enemy frontline makes magic penetration more useful without abandoning the utility core.";variants.push({name:"Anti-frontline utility",items,why});if(!sig.sustain)chosen={...base,label:"Anti-frontline utility",items,why};}
+ if(sig.dive||sig.cc){const items=[...base.items];items[0]="Boots of Resistance";items[5]="Frigid Charge";const why="Defensive boots and a control-oriented final slot help against dive or heavy crowd control.";variants.push({name:"Anti-dive / CC",items,why});if(!sig.sustain&&!sig.frontline)chosen={...base,label:"Anti-dive / CC",items,why};}
+ return {...chosen,variants:variants.slice(0,4),swaps:["Keep Mid-lane economy; do not buy roaming equipment","CC, sustain and utility over burst-first damage","Adjust anti-heal and defensive slots to visible threats"]};
+}
 function adaptiveBuild(h){
+  if(isChallengeMidUtility(h))return adaptiveChallengeMidUtilityBuild(h);
   if(isChallengeOffMetaRoam(h))return adaptiveChallengeOffMetaRoamBuild(h);
   if(isRoamFlex(h))return adaptiveFlexRoamBuild(h);
   const base=structuredClone(isChallengeMidPlacement(h)?offMetaBuildBaseline(h):isOffMetaPick(h)?offMetaBuildBaseline(h):isNonRoamFlex(h)?flexRoleBaseline(h):(BUILD_OVERRIDES[h.n]||genericBuild(h))),sig=enemyBuildSignals(),variants=[];
@@ -1505,7 +1520,7 @@ function renderBuildPreview(h){
   const b=adaptiveBuild(h);
   const items=b.items.slice(0,6).map((it,i)=>`<div class="item-card ${ITEM_KIND[it]||""}"><div class="item-icon">${esc(itemInitials(it))}</div><div class="item-name">${esc(it)}</div><div class="item-num">${i+1}</div></div>`).join("");
   const vars=b.variants.map((v,i)=>`<div class="variant-card ${i===0&&b.label==="Standard"?"recommended":v.name===b.label?"recommended":""}"><strong>${esc(v.name)}</strong><span>${esc(v.why)}</span></div>`).join("");
-  return `<div class="build-preview"><div class="build-head"><div class="build-title">${isChallengeOffMetaRoam(h)?"Off-Meta Roam Build Preview":isRoamFlex(h)?"Roam-Specific Build Preview":isChallengeMidPlacement(h)?"Challenge Mid Build Preview":isOffMetaPick(h)?"Experimental Off-Meta Build Preview":isNonRoamFlex(h)?"Provisional Flex Build Preview":"Adaptive Build Preview"}</div><span class="build-badge">${esc(b.label)}</span></div><div class="item-strip">${items}</div><div class="build-reason">${esc(b.why)} <span class="muted">• ${esc(b.source)}</span></div>${isChallengeOffMetaRoam(h)?`<div class="hero-meta">Challenge-only CC / utility Roam experiment. The template uses roaming, defensive and utility items instead of a pure AD build; its lane performance and item tuning remain unverified.</div>`:isRoamFlex(h)?`<div class="hero-meta">Start with basic roaming-income gear. Slot 1 shows its eventual upgraded item, not the first full-price purchase.</div>`:isChallengeMidPlacement(h)?`<div class="hero-meta">Challenge-approved Support Mid experiment. This is an archetype fallback, not a validated Mid build; confirm items and spell in-game.</div>`:isOffMetaPick(h)?`<div class="hero-meta">Experimental placement: this is an archetype fallback, not a tested build for ${esc(state.role)}. Confirm items and spell in-game.</div>`:isNonRoamFlex(h)?`<div class="hero-meta">Flex build is an unverified starting template, not a hero-specific recommendation. Jungle: buy the basic jungle component first.</div>`:""}<div class="build-swaps">${b.swaps.map(x=>`<span class="swap-chip">${esc(x)}</span>`).join("")}</div><details class="build-details"><summary>Show alternatives, spell & Arcana</summary><div class="build-variants">${vars}</div><div class="hero-meta" style="margin-top:7px">Spell: ${esc(b.spell)} • Arcana: ${esc(b.arcana)}</div></details></div>`;
+  return `<div class="build-preview"><div class="build-head"><div class="build-title">${isChallengeMidUtility(h)?"Utility Mid Build Preview":isChallengeOffMetaRoam(h)?"Off-Meta Roam Build Preview":isRoamFlex(h)?"Roam-Specific Build Preview":isChallengeMidPlacement(h)?"Challenge Mid Build Preview":isOffMetaPick(h)?"Experimental Off-Meta Build Preview":isNonRoamFlex(h)?"Provisional Flex Build Preview":"Adaptive Build Preview"}</div><span class="build-badge">${esc(b.label)}</span></div><div class="item-strip">${items}</div><div class="build-reason">${esc(b.why)} <span class="muted">• ${esc(b.source)}</span></div>${isChallengeMidUtility(h)?`<div class="hero-meta">Challenge-only Dyadia Utility Mid experiment. This support-oriented build uses CC, sustain and defensive utility without roaming equipment; Mid-lane performance and item tuning remain unverified.</div>`:isChallengeOffMetaRoam(h)?`<div class="hero-meta">Challenge-only CC / utility Roam experiment. The template uses roaming, defensive and utility items instead of a pure AD build; its lane performance and item tuning remain unverified.</div>`:isRoamFlex(h)?`<div class="hero-meta">Start with basic roaming-income gear. Slot 1 shows its eventual upgraded item, not the first full-price purchase.</div>`:isChallengeMidPlacement(h)?`<div class="hero-meta">Challenge-approved Support Mid experiment. This is an archetype fallback, not a validated Mid build; confirm items and spell in-game.</div>`:isOffMetaPick(h)?`<div class="hero-meta">Experimental placement: this is an archetype fallback, not a tested build for ${esc(state.role)}. Confirm items and spell in-game.</div>`:isNonRoamFlex(h)?`<div class="hero-meta">Flex build is an unverified starting template, not a hero-specific recommendation. Jungle: buy the basic jungle component first.</div>`:""}<div class="build-swaps">${b.swaps.map(x=>`<span class="swap-chip">${esc(x)}</span>`).join("")}</div><details class="build-details"><summary>Show alternatives, spell & Arcana</summary><div class="build-variants">${vars}</div><div class="hero-meta" style="margin-top:7px">Spell: ${esc(b.spell)} • Arcana: ${esc(b.arcana)}</div></details></div>`;
 }
 function scoreBreakdown(h){
  const [solo,carry,ease]=candidateStats(h),w=RANK_WEIGHT[state.rank],issues=allyIssues(),enemy=enemyProfile(),match=matchupInfo(h),syn=synergyInfo(h),comfort=heroPowerComfort(h);
@@ -1650,15 +1665,16 @@ function quickAddAlly(name){
  state.allies[i]=name;picker={group:"allies",index:Math.min(3,i+1)};$("quickAllyInput").value="";$("quickAllyMatches").innerHTML="";
  save();renderSlots();refreshSlotEntry();liveAnalyze();setStatus(displayName(hero(name))+" recorded as teammate "+(i+1));
 }
-function confidenceInfo(h,b){const allies=visibleAllies().filter(Boolean).length,enemies=isBlindRank()?0:state.enemies.filter(Boolean).length,total=allies+enemies;let level="Low",why=isBlindRank()?"Limited teammate information":"Sparse draft information";if(isBlindRank()){if(allies>=3){level="High";why="Most teammate choices visible"}else if(allies>=1){level="Medium";why="Partial teammate composition"}}else if((b.match.evidence>=1&&total>=4)||total>=7){level="High";why=b.match.evidence?"Direct matchup evidence + developed draft":"Developed team compositions"}else if(total>=3||b.match.evidence>=1){level="Medium";why=b.match.evidence?"Some direct matchup evidence":"Partial composition information"}if(isChallengeMidPlacement(h)){level="Low";why="Challenge-approved Support Mid experiment; Mid performance is unverified"}else if(isOffMetaPick(h)){level="Low";why="Off-meta lane evidence and role-specific performance are unverified"}else if(isNonRoamFlex(h)){if(level==="High")level="Medium";why="Flex-role matchups and scoring are provisional"}if(state.role==="Roam"&&!candidateTraits(h).includes("frontline")&&!isOffMetaPick(h)&&!isChallengeOffMetaRoam(h)){
+function confidenceInfo(h,b){const allies=visibleAllies().filter(Boolean).length,enemies=isBlindRank()?0:state.enemies.filter(Boolean).length,total=allies+enemies;let level="Low",why=isBlindRank()?"Limited teammate information":"Sparse draft information";if(isBlindRank()){if(allies>=3){level="High";why="Most teammate choices visible"}else if(allies>=1){level="Medium";why="Partial teammate composition"}}else if((b.match.evidence>=1&&total>=4)||total>=7){level="High";why=b.match.evidence?"Direct matchup evidence + developed draft":"Developed team compositions"}else if(total>=3||b.match.evidence>=1){level="Medium";why=b.match.evidence?"Some direct matchup evidence":"Partial composition information"}if(isChallengeMidPlacement(h)){level="Low";why=isChallengeMidUtility(h)?"Challenge-approved utility Mid experiment; Mid performance is unverified":"Challenge-approved Support Mid experiment; Mid performance is unverified"}else if(isOffMetaPick(h)){level="Low";why="Off-meta lane evidence and role-specific performance are unverified"}else if(isNonRoamFlex(h)){if(level==="High")level="Medium";why="Flex-role matchups and scoring are provisional"}if(state.role==="Roam"&&!candidateTraits(h).includes("frontline")&&!isOffMetaPick(h)&&!isChallengeOffMetaRoam(h)){
  const v=safetyFor(h);
  if(["recommended","ally-compatible"].includes(v.status)){level="Medium";why=v.status==="ally-compatible"?"Allied structure fits; enemy champions are hidden":"Draft structure and visible enemy threats screened"}
  else{level="Low";why="Draft coverage, enemy information or counter-risk requires review"}
 }if(isChallengeOffMetaRoam(h)){level="Low";why="Challenge-only off-meta Roam experiment; CC utility and tank itemization are unverified"}return{level,why,cls:level.toLowerCase()}}
-function pickType(h,b){if(isChallengeOffMetaRoam(h))return{label:"Off-Meta Roam · Experimental",cls:"risk"};if(isChallengeMidPlacement(h))return{label:"Challenge Flex · Experimental",cls:"risk"};if(isOffMetaPick(h))return{label:"Off-Meta · Experimental",cls:"risk"};if(state.role==="Roam"){const v=safetyFor(h);if(v.status==="recommended")return{label:"Draft-compatible",cls:"synergy"};if(v.status==="ally-compatible")return{label:"Ally fit; enemy hidden",cls:"synergy"};if(v.status!=="frontline")return{label:"Conditional — review",cls:"risk"}}const [solo,carry,ease]=candidateStats(h);if(isBlindRank()){if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced blind pick",cls:"safe"}}if(b.match.laneDanger.length)return{label:"Risky countered pick",cls:"risk"};if(b.match.laneStrong.length||b.match.strong.length>=2)return{label:"Counterpick",cls:"counter"};if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(state.enemies.filter(Boolean).length<=1&&solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced pick",cls:"safe"}}
+function pickType(h,b){if(isChallengeMidUtility(h))return{label:"Utility Mid · Experimental",cls:"risk"};if(isChallengeOffMetaRoam(h))return{label:"Off-Meta Roam · Experimental",cls:"risk"};if(isChallengeMidPlacement(h))return{label:"Challenge Flex · Experimental",cls:"risk"};if(isOffMetaPick(h))return{label:"Off-Meta · Experimental",cls:"risk"};if(state.role==="Roam"){const v=safetyFor(h);if(v.status==="recommended")return{label:"Draft-compatible",cls:"synergy"};if(v.status==="ally-compatible")return{label:"Ally fit; enemy hidden",cls:"synergy"};if(v.status!=="frontline")return{label:"Conditional — review",cls:"risk"}}const [solo,carry,ease]=candidateStats(h);if(isBlindRank()){if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced blind pick",cls:"safe"}}if(b.match.laneDanger.length)return{label:"Risky countered pick",cls:"risk"};if(b.match.laneStrong.length||b.match.strong.length>=2)return{label:"Counterpick",cls:"counter"};if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(state.enemies.filter(Boolean).length<=1&&solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced pick",cls:"safe"}}
 function reason(h,b){
  const tr=candidateTraits(h),issues=allyIssues(),enemy=enemyProfile(),bits=[],stats=candidateStats(h),solo=stats[0],carry=stats[1],m=b||scoreBreakdown(h);
- if(isChallengeOffMetaRoam(h))bits.push("challenge-approved off-meta Roam experiment; CC and utility tank itemization are unverified");
+ if(isChallengeMidUtility(h))bits.push("challenge-approved utility Mid experiment; support-style itemization and lane performance are unverified");
+ else if(isChallengeOffMetaRoam(h))bits.push("challenge-approved off-meta Roam experiment; CC and utility tank itemization are unverified");
  else if(isChallengeMidPlacement(h))bits.push("challenge-approved experimental Mid placement; performance is unverified");
  else if(isOffMetaPick(h))bits.push("experimental off-meta placement in "+state.role+"; lane performance is unverified");
  else if(isNonRoamFlex(h))bits.push("documented "+state.role+" flex; provisional off-role strength");
@@ -1805,7 +1821,7 @@ if(state.role==="Roam"){
 }
 if(!isBlindRank()&&enemy.length)issueHtml+=`<div class="issues">${enemy.map(x=>`<span class="issue enemyissue">Enemy: ${esc(x)}</span>`).join("")}</div>`;if(!isBlindRank()){const directEnemies=state.enemies.filter(Boolean).filter(n=>directCountersOf(n).length||(STRONG_AGAINST[n]||[]).length);if(state.enemies.some(Boolean)&&!directEnemies.length)issueHtml+=`<div class="muted" style="margin-bottom:8px">No direct matchup record found for the entered enemy heroes; using composition logic.</div>`}$("teamIssues").innerHTML=issueHtml;renderDraftSummary();renderDraftIntelligence();renderTeamCompositionCards();$("recommendations").innerHTML=pool.length?pool.map((x,i)=>{
  const h=x.h,b=x.b,tr=candidateTraits(h),type=pickType(h,b),conf=confidenceInfo(h,b),open=expandedRecommendationNames.has(h.n);
- const roleLabel=isChallengeOffMetaRoam(h)?"Off-Meta Roam":isOffMetaPick(h)?"Off-Meta":isNonRoamFlex(h)?"Flex":isRoamFlex(h)?"Roam":draftLaneLabel(h).replace(/ Lane/g,"");
+ const roleLabel=isChallengeMidUtility(h)?"Utility Mid":isChallengeOffMetaRoam(h)?"Off-Meta Roam":isOffMetaPick(h)?"Off-Meta":isNonRoamFlex(h)?"Flex":isRoamFlex(h)?"Roam":draftLaneLabel(h).replace(/ Lane/g,"");
  const traitsLine=tr.slice(0,3).map(t=>String(t).replace(/-/g," ")).join(" · ");
  const detailId="recommendationDetails"+i;
  return '<article class="rec rec-compact '+(i===0?"rec-top-pick ":"")+(open?"is-open ":"")+(state.myPick===h.n?"is-picked":"")+'" data-rec-card="'+esc(h.n)+'">'+
@@ -2099,5 +2115,5 @@ function wireExtensionMessages(){
 }
 
 if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="Use the always-visible Hero Picker below; no slot click is needed.";const note=$("quickEntryNote");if(note)note.textContent="Tap a Quick Decision card to set My Slot directly."}
-try{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.21.0 • Support / Roam Challenge • Off-Meta Roam experiments • phone tap-to-select • "+HEROES.length+" heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
+try{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.21.1 • Support / Roam Challenge • Dyadia Utility Mid • Off-Meta Roam experiments • phone tap-to-select • "+HEROES.length+" heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
 
