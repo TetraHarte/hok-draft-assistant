@@ -95,4 +95,36 @@ assert.equal(challenge.scoreChallengePick(hero("Liang"), { role: "Mid Lane", ran
 assert.equal(challenge.scoreChallengePick(hero("Dyadia"), { role: "Roam", rank: "Master" }).score, 18);
 assert.ok(challenge.scoreChallengePick(hero("Dunshan"), { role: "Roam", rank: "Diamond", allies: [hero("Liang")] }).tags.includes("Needed frontline"));
 
+
+const challengeRoamers = heroes.filter(entry => challenge.isHeroLegalForChallenge(entry, "Roam"));
+assert.equal(challenge.ROAM_SYNERGY_LIMIT, 5, "Each Roamer has a finite five-partner catalogue");
+assert.equal(challengeRoamers.length, 26, "The legal Challenge Roam pool contains 26 heroes");
+assert.equal(Object.keys(challenge.ROAM_SYNERGY_PROFILES).length, challengeRoamers.length,
+  "Every legal standard and off-meta Roamer has a synergy profile");
+for (const entry of challengeRoamers) {
+  const profile = challenge.roamSynergyProfile(entry);
+  assert.ok(profile.length >= 2 && profile.length <= challenge.ROAM_SYNERGY_LIMIT,
+    entry.n + " must have multiple partners within the finite cap");
+  assert.equal(new Set(profile.map(pair => pair.partner)).size, profile.length,
+    entry.n + " must not contain duplicate partners");
+  for (const pair of profile) {
+    assert.ok(byName.has(pair.partner), entry.n + " partner must exist in the hero catalogue: " + pair.partner);
+    assert.ok(pair.type && pair.reason && ["kit", "camp", "role"].includes(pair.basis),
+      entry.n + " partner needs an explained synergy and evidence category");
+  }
+}
+const doliaAllain = challenge.scoreRoamSynergies(hero("Dolia"), [hero("Allain")]);
+assert.equal(doliaAllain.matches.length, 1, "Dolia should recognize Allain as an ally synergy");
+assert.equal(doliaAllain.matches[0].type, "Bruiser Ultimate reset");
+assert.equal(doliaAllain.matches[0].score, 9, "Kit-based synergies receive the strongest evidence weight");
+assert.equal(challenge.scoreRoamSynergies(hero("Dolia"), ["Allain"]).score, doliaAllain.score,
+  "Partner matching must work from names and must not depend on account ownership");
+const offMetaMatch = challenge.scoreRoamSynergies(hero("Princess Zhen"), ["Zhang Fei"]);
+assert.equal(offMetaMatch.matches[0].partner, "Zhang Fei",
+  "Off-meta Roam profiles must use their partner catalogue");
+assert.equal(challenge.roamSynergyProfile(hero("Dyadia")).length, 5,
+  "Dyadia's standard Support Roam profile must have multiple partner options");
+assert.ok(app.includes("scoreRoamSynergies"), "The live recommendation scorer must consume the Roam synergy catalogue");
+assert.ok(app.includes("partnerMatches"), "Recommendation cards must expose matched partner-specific explanations");
+
 console.log("Support / Roam Challenge regression passed (" + heroes.length + " heroes).");
