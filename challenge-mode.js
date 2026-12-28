@@ -65,7 +65,9 @@
   function isHeroLegalForChallenge(hero, targetRole, enabled = true) {
     if (!enabled) return true;
     const role = normalizeRole(targetRole);
-    if (!ALLOWED_QUEUE_ROLES.includes(role) || EXCLUDED_CHALLENGE_HEROES.has(canonicalName(hero)) || !isChallengeClassLegal(hero)) return false;
+    if (!ALLOWED_QUEUE_ROLES.includes(role) || EXCLUDED_CHALLENGE_HEROES.has(canonicalName(hero))) return false;
+    if (role === "Roam" && isOffMetaChallengeRoamer(hero)) return true;
+    if (!isChallengeClassLegal(hero)) return false;
     const lanes = heroLanes(hero);
     if (role === "Roam") return true;
     return MID_LEGAL_SET.has(canonicalName(hero));
@@ -113,7 +115,9 @@
   }
 
   return Object.freeze({
-    ALLOWED_QUEUE_ROLES, MID_LEGAL_HEROES, EXCLUDED_CHALLENGE_HEROES, heroClasses, heroLanes,
+    ALLOWED_QUEUE_ROLES, MID_LEGAL_HEROES, EXCLUDED_CHALLENGE_HEROES,
+    OFF_META_CHALLENGE_ROAMER_PROFILES, heroClasses, heroLanes,
+    offMetaChallengeRoamerProfile, isOffMetaChallengeRoamer,
     isChallengeClassLegal, isHeroLegalForChallenge, resolveRankBand, scoreChallengePick
   });
 });
