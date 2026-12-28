@@ -11,7 +11,7 @@ assert.ok(match, "HEROES catalogue must remain parseable JSON");
 const heroes = JSON.parse(match[1]);
 const byName = new Map(heroes.map(hero => [hero.n, hero]));
 const hero = name => {
-  const found = byName.get(name);
+  const found = byName.get(name) || heroes.find(entry => (entry.aliases || []).some(alias => alias.toLowerCase() === name.toLowerCase()));
   assert.ok(found, "Expected hero exists: " + name);
   return found;
 };
