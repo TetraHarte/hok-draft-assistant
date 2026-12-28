@@ -1,3 +1,12 @@
+## v0.22.0 — Partner-Specific Roam Synergy Catalogue
+
+- Added a data-driven partner catalogue for all **26 Support / Roam Challenge candidates**: 21 standard Support / flex-Roam picks and all five Challenge-only off-meta roam experiments.
+- Added **122 teammate pairings**, capped at five per Roamer. Profiles are available regardless of account ownership; an ally only needs to be entered in the draft.
+- Each pairing explains its tactical interaction and is categorized as a **kit interaction**, **observed in-game pairing trend**, or **role-fit inference**. Those evidence categories receive different recommendation weights; observed pick frequency is not treated as a win-rate signal.
+- Integrated matched partner data into the Roam score, recommendation reason and detail tags. Dolia now explicitly recognizes Allain as a situational Bruiser Ultimate-reset partner, alongside her established reset partners.
+- Preserved existing hero eligibility, exclusions, off-meta classifications, and the separate Utility Mid treatment for Dyadia. Added regression checks for all 26 profiles, partner validity, the five-partner cap, off-meta matches and Dolia–Allain.
+- Bumped the app and PWA cache to v0.22.0.
+
 ## v0.21.1 — Dyadia Utility Mid Dual Classification
 
 - Dyadia remains eligible as a **standard Support Roam** pick under the existing class-based rule.
