@@ -868,7 +868,7 @@ html[data-theme="light"] .comp-badge{background:#eff6ff;border-color:#bfdbfe;col
 </div>
 <div class="challenge-control" id="challengeControl">
   <label class="offmeta-card" for="supportRoamChallenge">
-    <span class="offmeta-card-copy"><strong>Support / Roam-Only Challenge <span>Roam + Mid</span></strong><small>Restricts My Slot to eligible Supports, Roam-tagged Mages and explicitly approved Off-Meta Roam experiments. Ally, enemy and ban slots remain unrestricted.</small></span>
+    <span class="offmeta-card-copy"><strong>Support / Roam-Only Challenge <span>Roam + Mid</span></strong><small>Restricts My Slot to eligible Supports, Roam-tagged Mages, approved Off-Meta Roam experiments and the curated Utility Mid experiments. Ally, enemy and ban slots remain unrestricted.</small></span>
     <span class="offmeta-switch"><input type="checkbox" id="supportRoamChallenge" role="switch" aria-label="Enable Support / Roam-Only Challenge"/><span class="offmeta-slider" aria-hidden="true"></span></span>
   </label>
   <div class="challenge-rank-row"><label for="challengeRankBand">Scoring focus</label><select id="challengeRankBand">
@@ -878,7 +878,7 @@ html[data-theme="light"] .comp-badge{background:#eff6ff;border-color:#bfdbfe;col
     <option value="diamond-high">Diamond II–I — Macro Roam</option>
     <option value="master-grandmaster">Master / Grandmaster — Utility and counterplay</option>
   </select></div>
-  <details class="offmeta-details"><summary>Challenge rules</summary><div>Only the first two class tags count. Roam accepts Support-class heroes and Mage-class heroes with a Roam lane tag. Off-Meta Roam experiments: Angela, Garuda, Princess Zhen (Lady Zhen), Prince of Lanling (Gao Changgong) and Milady. They use an experimental CC / utility-tank profile, without changing their normal lane data. Dyadia is already a standard Support Roam pick. Mid remains a separate curated shortlist; Annette, Dolia, Sakeer and Sun Bin are experimental Support-Mid placements. Liu Bang, Princess Frost (Wang Zhaojun) and Ziya remain excluded. The same rules apply before scoring and in both My Slot pickers.</div></details>
+  <details class="offmeta-details"><summary>Challenge rules</summary><div>Only the first two class tags count. Roam accepts Support-class heroes and Mage-class heroes with a Roam lane tag. Off-Meta Roam experiments: Angela, Garuda, Princess Zhen (Lady Zhen), Prince of Lanling (Gao Changgong) and Milady. They use an experimental CC / utility-tank profile, without changing their normal lane data. Dyadia is already a standard Support Roam pick. Mid remains a separate curated shortlist; Annette, Dolia, Sakeer and Sun Bin are experimental Support-Mid placements, while Dyadia is an experimental Utility Mid pick with a dedicated non-Roam build. Dyadia also remains a standard Support Roam pick. Liu Bang, Princess Frost (Wang Zhaojun) and Ziya remain excluded. The same rules apply before scoring and in both My Slot pickers.</div></details>
 </div></div>
 <div class="draft-intelligence" id="draftIntelligence" aria-live="polite"></div>
 <div class="blind-panel blind-status-panel" id="blindPickPanel">
@@ -1044,12 +1044,12 @@ html[data-theme="light"] .comp-badge{background:#eff6ff;border-color:#bfdbfe;col
   </div>
   <div class="account-note" id="backupStatus">Automatic pre-migration and last-known-good snapshots are kept locally when possible.</div>
 </div></div></section>
-<div class="footer">v0.21.0 • Support / Roam Challenge</div>
+<div class="footer">v0.21.1 • Support / Roam Challenge</div>
 </div>
 
 <script src="./draft-safety.js?v=0180-dunshan"></script>
 <script src="./compDetector.js?v=0190-team-comp-detector"></script>
 <script src="./hero-classes.js?v=0200-ordered-class-tags"></script>
-<script src="./challenge-mode.js?v=0210-off-meta-roam-challenge"></script>
-<script src="./app.js?v=0210-off-meta-roam-challenge"></script>
+<script src="./challenge-mode.js?v=0211-dyadia-utility-mid"></script>
+<script src="./app.js?v=0211-dyadia-utility-mid"></script>
 </body></html>
