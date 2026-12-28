@@ -10,6 +10,14 @@
     "Shi", "Liang", "Mozi", "Yuhuan"
   ]);
   const MID_LEGAL_SET = new Set(MID_LEGAL_HEROES);
+  const OFF_META_CHALLENGE_ROAMER_PROFILES = Object.freeze({
+    "Angela": Object.freeze({ tier: "C", stats: Object.freeze([3, 2, 3]), traits: Object.freeze(["cc", "utility", "peel"]), focus: "Ranged CC and utility" }),
+    "Garuda": Object.freeze({ tier: "C", stats: Object.freeze([3, 2, 3]), traits: Object.freeze(["cc", "utility", "poke"]), focus: "Ranged control and utility" }),
+    "Lady Zhen": Object.freeze({ tier: "C", stats: Object.freeze([3, 2, 3]), traits: Object.freeze(["cc", "utility", "zone"]), focus: "Control and zone denial" }),
+    "Gao Changgong": Object.freeze({ tier: "C", stats: Object.freeze([2, 3, 2]), traits: Object.freeze(["cc", "utility", "mobility", "assassin"]), focus: "Mobile pick pressure and utility" }),
+    "Milady": Object.freeze({ tier: "C", stats: Object.freeze([3, 2, 3]), traits: Object.freeze(["cc", "utility", "zone"]), focus: "Control, zone denial and utility" })
+  });
+  const OFF_META_CHALLENGE_ROAMER_SET = new Set(Object.keys(OFF_META_CHALLENGE_ROAMER_PROFILES));
   const MID_TEMPO_PRIORITY = new Set(["Liang", "Mozi", "Shi", "Da Qiao"]);
   const ROAM_MACRO_PRIORITY = new Set(["Dyadia", "Da Qiao", "Shi", "Annette", "Zhang Fei", "Donghuang"]);
   const VALID_BANDS = new Set(["auto", "gold-platinum", "diamond-low", "diamond-high", "master-grandmaster"]);
@@ -17,7 +25,13 @@
 
   function canonicalName(hero) {
     const name = String(hero?.n || hero?.name || hero?.canonicalName || "");
-    return name === "Princess Frost" ? "Wang Zhaojun" : name;
+    const aliases = {
+      "Princess Frost": "Wang Zhaojun",
+      "Princess Zhen": "Lady Zhen",
+      "Lanling": "Gao Changgong",
+      "Prince of Lanling": "Gao Changgong"
+    };
+    return aliases[name] || name;
   }
 
   function heroClasses(hero) {
@@ -27,6 +41,14 @@
   function heroLanes(hero) {
     if (Array.isArray(hero?.lanes)) return hero.lanes;
     return [hero?.lane, ...(Array.isArray(hero?.secondaryLanes) ? hero.secondaryLanes : [])].filter(Boolean);
+  }
+
+  function offMetaChallengeRoamerProfile(hero) {
+    return OFF_META_CHALLENGE_ROAMER_PROFILES[canonicalName(hero)] || null;
+  }
+
+  function isOffMetaChallengeRoamer(hero) {
+    return OFF_META_CHALLENGE_ROAMER_SET.has(canonicalName(hero));
   }
 
   function isChallengeClassLegal(hero) {
@@ -72,6 +94,7 @@
       score += 18;
       tags.push("Mid tempo priority");
     }
+    if (role === "Roam" && isOffMetaChallengeRoamer(hero)) tags.push("Off-Meta Roam · CC / utility experiment");
     if (role === "Roam" && ["diamond-high", "master-grandmaster"].includes(rankBand) && ROAM_MACRO_PRIORITY.has(name)) {
       score += 18;
       tags.push("Macro Roam priority");
