@@ -621,16 +621,22 @@ const ROAM_BUILDS={
 function isRoamFlex(h){return state.role==="Roam"&&Boolean(h&&ROAM_PROFILES[h.n])}
 function isNonRoamFlex(h){return !!h&&state.role!=="Roam"&&state.role!==h.lane&&heroPlaysLane(h,state.role)}
 function isChallengeMidPlacement(h){return !!h&&!!state.challengeMode&&state.role==="Mid Lane"&&!heroPlaysLane(h,"Mid Lane")&&!!window.HOKChallenge?.isHeroLegalForChallenge(h,"Mid Lane",true)}
+function isChallengeOffMetaRoam(h){return !!h&&!!state.challengeMode&&state.role==="Roam"&&!!window.HOKChallenge?.isOffMetaChallengeRoamer(h)}
+function challengeOffMetaRoamProfile(h){return isChallengeOffMetaRoam(h)?window.HOKChallenge?.offMetaChallengeRoamerProfile(h):null}
 function isMyPickRoleLegal(h){if(!h)return false;if(state.challengeMode)return !!window.HOKChallenge?.isHeroLegalForChallenge(h,state.role,true);return heroPlaysLane(h,state.role)||state.offMetaLaneMode}
 function isOffMetaPick(h){return !!h&&!state.challengeMode&&!!state.offMetaLaneMode&&state.role!==h.lane&&!heroPlaysLane(h,state.role)}
-function isFlexibleDraftPick(h){return isNonRoamFlex(h)||isOffMetaPick(h)||isChallengeMidPlacement(h)}
-function candidateTraits(h){return isRoamFlex(h)?ROAM_PROFILES[h.n].traits:traits(h)}
+function isFlexibleDraftPick(h){return isNonRoamFlex(h)||isOffMetaPick(h)||isChallengeMidPlacement(h)||isChallengeOffMetaRoam(h)}
+function candidateTraits(h){const profile=challengeOffMetaRoamProfile(h);return isRoamFlex(h)?ROAM_PROFILES[h.n].traits:profile?profile.traits:traits(h)}
 function candidateStats(h){
+  const profile=challengeOffMetaRoamProfile(h);
+  if(profile)return profile.stats;
   if(isRoamFlex(h))return ROAM_PROFILES[h.n].stats;
   const stats=baseStats(h);
   return isFlexibleDraftPick(h)?[Math.min(stats[0],4),Math.min(stats[1],4),Math.min(stats[2],3)]:stats;
 }
 function tierForLane(h,lane){
+  const offMetaProfile=challengeOffMetaRoamProfile(h);
+  if(lane==="Roam"&&offMetaProfile)return offMetaProfile.tier;
   if(lane==="Roam"&&ROAM_PROFILES[h?.n])return ROAM_PROFILES[h.n].tier;
   if(h&&lane!==h.lane&&heroPlaysLane(h,lane))return ["S","A"].includes(h.tier)?"B":h.tier;
   if(h&&state.challengeMode&&lane==="Mid Lane"&&isChallengeMidPlacement(h))return ["S","A"].includes(h.tier)?"B":h.tier;
@@ -1472,6 +1478,7 @@ function enemyBuildSignals(){
 }
 function swapOne(items,from,to){const x=[...items],i=x.indexOf(from);if(i>=0)x[i]=to;else if(!x.includes(to))x[x.length-1]=to;return x}
 function adaptiveBuild(h){
+  if(isChallengeOffMetaRoam(h))return adaptiveChallengeOffMetaRoamBuild(h);
   if(isRoamFlex(h))return adaptiveFlexRoamBuild(h);
   const base=structuredClone(isChallengeMidPlacement(h)?offMetaBuildBaseline(h):isOffMetaPick(h)?offMetaBuildBaseline(h):isNonRoamFlex(h)?flexRoleBaseline(h):(BUILD_OVERRIDES[h.n]||genericBuild(h))),sig=enemyBuildSignals(),variants=[];
   const safe={...base,label:sig.blind?"Safe blind":"Standard",items:[...base.items]};
@@ -1643,15 +1650,16 @@ function quickAddAlly(name){
  state.allies[i]=name;picker={group:"allies",index:Math.min(3,i+1)};$("quickAllyInput").value="";$("quickAllyMatches").innerHTML="";
  save();renderSlots();refreshSlotEntry();liveAnalyze();setStatus(displayName(hero(name))+" recorded as teammate "+(i+1));
 }
-function confidenceInfo(h,b){const allies=visibleAllies().filter(Boolean).length,enemies=isBlindRank()?0:state.enemies.filter(Boolean).length,total=allies+enemies;let level="Low",why=isBlindRank()?"Limited teammate information":"Sparse draft information";if(isBlindRank()){if(allies>=3){level="High";why="Most teammate choices visible"}else if(allies>=1){level="Medium";why="Partial teammate composition"}}else if((b.match.evidence>=1&&total>=4)||total>=7){level="High";why=b.match.evidence?"Direct matchup evidence + developed draft":"Developed team compositions"}else if(total>=3||b.match.evidence>=1){level="Medium";why=b.match.evidence?"Some direct matchup evidence":"Partial composition information"}if(isChallengeMidPlacement(h)){level="Low";why="Challenge-approved Support Mid experiment; Mid performance is unverified"}else if(isOffMetaPick(h)){level="Low";why="Off-meta lane evidence and role-specific performance are unverified"}else if(isNonRoamFlex(h)){if(level==="High")level="Medium";why="Flex-role matchups and scoring are provisional"}if(state.role==="Roam"&&!candidateTraits(h).includes("frontline")&&!isOffMetaPick(h)){
+function confidenceInfo(h,b){const allies=visibleAllies().filter(Boolean).length,enemies=isBlindRank()?0:state.enemies.filter(Boolean).length,total=allies+enemies;let level="Low",why=isBlindRank()?"Limited teammate information":"Sparse draft information";if(isBlindRank()){if(allies>=3){level="High";why="Most teammate choices visible"}else if(allies>=1){level="Medium";why="Partial teammate composition"}}else if((b.match.evidence>=1&&total>=4)||total>=7){level="High";why=b.match.evidence?"Direct matchup evidence + developed draft":"Developed team compositions"}else if(total>=3||b.match.evidence>=1){level="Medium";why=b.match.evidence?"Some direct matchup evidence":"Partial composition information"}if(isChallengeMidPlacement(h)){level="Low";why="Challenge-approved Support Mid experiment; Mid performance is unverified"}else if(isOffMetaPick(h)){level="Low";why="Off-meta lane evidence and role-specific performance are unverified"}else if(isNonRoamFlex(h)){if(level==="High")level="Medium";why="Flex-role matchups and scoring are provisional"}if(state.role==="Roam"&&!candidateTraits(h).includes("frontline")&&!isOffMetaPick(h)&&!isChallengeOffMetaRoam(h)){
  const v=safetyFor(h);
  if(["recommended","ally-compatible"].includes(v.status)){level="Medium";why=v.status==="ally-compatible"?"Allied structure fits; enemy champions are hidden":"Draft structure and visible enemy threats screened"}
  else{level="Low";why="Draft coverage, enemy information or counter-risk requires review"}
-}return{level,why,cls:level.toLowerCase()}}
-function pickType(h,b){if(isChallengeMidPlacement(h))return{label:"Challenge Flex · Experimental",cls:"risk"};if(isOffMetaPick(h))return{label:"Off-Meta · Experimental",cls:"risk"};if(state.role==="Roam"){const v=safetyFor(h);if(v.status==="recommended")return{label:"Draft-compatible",cls:"synergy"};if(v.status==="ally-compatible")return{label:"Ally fit; enemy hidden",cls:"synergy"};if(v.status!=="frontline")return{label:"Conditional — review",cls:"risk"}}const [solo,carry,ease]=candidateStats(h);if(isBlindRank()){if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced blind pick",cls:"safe"}}if(b.match.laneDanger.length)return{label:"Risky countered pick",cls:"risk"};if(b.match.laneStrong.length||b.match.strong.length>=2)return{label:"Counterpick",cls:"counter"};if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(state.enemies.filter(Boolean).length<=1&&solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced pick",cls:"safe"}}
+}if(isChallengeOffMetaRoam(h)){level="Low";why="Challenge-only off-meta Roam experiment; CC utility and tank itemization are unverified"}return{level,why,cls:level.toLowerCase()}}
+function pickType(h,b){if(isChallengeOffMetaRoam(h))return{label:"Off-Meta Roam · Experimental",cls:"risk"};if(isChallengeMidPlacement(h))return{label:"Challenge Flex · Experimental",cls:"risk"};if(isOffMetaPick(h))return{label:"Off-Meta · Experimental",cls:"risk"};if(state.role==="Roam"){const v=safetyFor(h);if(v.status==="recommended")return{label:"Draft-compatible",cls:"synergy"};if(v.status==="ally-compatible")return{label:"Ally fit; enemy hidden",cls:"synergy"};if(v.status!=="frontline")return{label:"Conditional — review",cls:"risk"}}const [solo,carry,ease]=candidateStats(h);if(isBlindRank()){if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced blind pick",cls:"safe"}}if(b.match.laneDanger.length)return{label:"Risky countered pick",cls:"risk"};if(b.match.laneStrong.length||b.match.strong.length>=2)return{label:"Counterpick",cls:"counter"};if(b.repairPart>=30)return{label:"Team fix",cls:"teamfix"};if(b.syn.explicit.length)return{label:"Synergy pick",cls:"synergy"};if(state.enemies.filter(Boolean).length<=1&&solo>=4&&ease>=3)return{label:"Safe blind pick",cls:"safe"};if(carry>=5)return{label:"Carry pick",cls:"carry"};return{label:"Balanced pick",cls:"safe"}}
 function reason(h,b){
  const tr=candidateTraits(h),issues=allyIssues(),enemy=enemyProfile(),bits=[],stats=candidateStats(h),solo=stats[0],carry=stats[1],m=b||scoreBreakdown(h);
- if(isChallengeOffMetaRoam(h))bits.push("challenge-approved off-meta Roam experiment; CC and utility tank itemization are unverified");\n else if(isChallengeMidPlacement(h))bits.push("challenge-approved experimental Mid placement; performance is unverified");
+ if(isChallengeOffMetaRoam(h))bits.push("challenge-approved off-meta Roam experiment; CC and utility tank itemization are unverified");
+ else if(isChallengeMidPlacement(h))bits.push("challenge-approved experimental Mid placement; performance is unverified");
  else if(isOffMetaPick(h))bits.push("experimental off-meta placement in "+state.role+"; lane performance is unverified");
  else if(isNonRoamFlex(h))bits.push("documented "+state.role+" flex; provisional off-role strength");
  if(m.challengeTags?.length)bits.push(m.challengeTags[0]);
