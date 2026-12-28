@@ -1,3 +1,21 @@
+## v0.21.1 — Dyadia Utility Mid Dual Classification
+
+- Dyadia remains eligible as a **standard Support Roam** pick under the existing class-based rule.
+- Added Dyadia to the Challenge Mid shortlist as a separate **Utility Mid · Experimental** placement, without changing her global primary-lane assignment or standard Roam classification.
+- Added a dedicated Mid profile using CC, ally utility, peel and sustain traits, conservative C-tier scoring and Low confidence.
+- Added a separate utility-Mid build preview built around control, sustain and defensive utility. It uses no roaming equipment and is explicitly marked experimental; item tuning and Mid-lane performance remain unverified.
+- Added regression coverage for both legal role selections, both classifications, scoring labels and the dedicated utility-Mid profile. Updated the PWA cache to v0.21.1.
+
+## v0.21.0 — Off-Meta Roam Challenge Pool
+
+- Expanded the Support / Roam-Only Challenge with a separate **Off-Meta Roam** group: Angela, Garuda, Lady Zhen (displayed as Princess Zhen), Gao Changgong (Prince of Lanling), and Milady.
+- Added alias lookup for **Princess Zhen** and **Lanling** without changing the canonical hero records or normal lane assignments.
+- The five picks are eligible only for the Challenge's Roam role. They remain ineligible for the Challenge Mid shortlist and are not globally registered as Roam heroes.
+- Added explicit Low-confidence experimental profiles using crowd-control and utility traits; these picks retain the normal team-composition safety screen.
+- Added a provisional utility / tank Roam build template with roaming equipment, defensive boots and utility / survivability items rather than a pure AD setup. The template is an experiment, not a verified optimal build.
+- Dyadia remains in the standard Support-class Roam pool and is not duplicated in the Off-Meta Roam group; v0.21.1 additionally gives her a distinct Utility Mid experiment.
+- Kept the existing exclusions for Liu Bang, Wang Zhaojun (Princess Frost), and Ziya. Updated regression coverage and the PWA asset cache to v0.21.0.
+
 ## v0.20.0 — Support / Roam-Only Challenge
 
 - Added an account-specific Support / Roam-Only Challenge toggle. It restricts only My Slot and owned-hero recommendations to Roam and Mid Lane; ally, enemy and ban entry remain unrestricted.
@@ -6,10 +24,6 @@
 - Added adaptive rank-band scoring for Mid tempo, macro Roam, dual-lane flexibility and missing frontline coverage. Diamond V–III vs II–I can be selected because the stored rank field does not track Diamond divisions.
 - Enforced the same legality predicate before scoring, in the desktop and mobile My Slot pickers, and in direct selection handlers.
 - Added standalone regression tests and a GitHub Actions workflow. Upgraded local schema to 162 and refreshed the PWA offline cache.
-
-## v0.20.0 — Support / Roam-Only Challenge
-
-- Work in progress: class-driven hero eligibility and challenge-mode regression coverage.
 
 ## v0.18.8 — Side-aware Draft Intelligence
 

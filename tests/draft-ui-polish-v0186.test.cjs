@@ -70,8 +70,8 @@ test("Quick Decision replaces the duplicate Hero Picker helper with a direct-pic
 
 test("v0.18.6 release labels and the service-worker cache are synchronized",()=>{
   assert.ok(html.includes("v0.18.9"));
-  assert.match(html,/app\.js\?v=0200-support-roam-challenge/);
-  assert.match(sw,/solo-draft-v0200-support-roam-challenge/);
-  assert.match(sw,/app\.js\?v=0200-support-roam-challenge/);
+  assert.match(html,/app\.js\?v=0211-dyadia-utility-mid/);
+  assert.match(sw,/solo-draft-v0211-dyadia-utility-mid/);
+  assert.match(sw,/app\.js\?v=0211-dyadia-utility-mid/);
   assert.match(readme,/v0\.18\.6 — Compact controls and faster blind-pick actions/);
 });
