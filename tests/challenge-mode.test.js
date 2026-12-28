@@ -101,6 +101,8 @@ assert.equal(challenge.ROAM_SYNERGY_LIMIT, 5, "Each Roamer has a finite five-par
 assert.equal(challengeRoamers.length, 26, "The legal Challenge Roam pool contains 26 heroes");
 assert.equal(Object.keys(challenge.ROAM_SYNERGY_PROFILES).length, challengeRoamers.length,
   "Every legal standard and off-meta Roamer has a synergy profile");
+assert.equal(Object.values(challenge.ROAM_SYNERGY_PROFILES).reduce((total, profile) => total + profile.length, 0), 122,
+  "The complete Roam catalogue contains 122 teammate pairings");
 for (const entry of challengeRoamers) {
   const profile = challenge.roamSynergyProfile(entry);
   assert.ok(profile.length >= 2 && profile.length <= challenge.ROAM_SYNERGY_LIMIT,
