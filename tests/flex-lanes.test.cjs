@@ -111,8 +111,8 @@ test("Original Roam-specific templates and existing draft role filters are prese
 test("Saved-account schema and PWA cache version remain compatible",()=>{
  assert.match(app,/const DATA_SCHEMA_VERSION=162;/);
  assert.match(app,/const STORAGE="hokDraftAssistantV01";/);
- assert.ok(html.includes("v0.21.1 • Support / Roam Challenge"));
- assert.match(html,/app\.js\?v=0211-dyadia-utility-mid/);
- assert.match(sw,/solo-draft-v0211-dyadia-utility-mid/);
- assert.match(sw,/app\.js\?v=0211-dyadia-utility-mid/);
+ assert.ok(html.includes("v0.22.0 • Support / Roam Challenge"));
+ assert.match(html,/app\.js\?v=0220-roam-synergy-catalogue/);
+ assert.match(sw,/solo-draft-v0220-roam-synergy-catalogue/);
+ assert.match(sw,/app\.js\?v=0220-roam-synergy-catalogue/);
 });

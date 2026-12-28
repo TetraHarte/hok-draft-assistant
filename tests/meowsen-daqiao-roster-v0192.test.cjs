@@ -81,9 +81,9 @@ test("Da Qiao and Meowsen receive Team Composition Detector profiles",()=>{
  assert.deepEqual(Array.from(result.unknown),[]);
 });
 test("v0.19.2 app, README and offline PWA shell are synchronized",()=>{
- assert.ok(html.includes("v0.21.1 • Support / Roam Challenge"));
- assert.match(html,/app\.js\?v=0211-dyadia-utility-mid/);
- assert.match(sw,/solo-draft-v0211-dyadia-utility-mid/);
- assert.match(sw,/app\.js\?v=0211-dyadia-utility-mid/);
+ assert.ok(html.includes("v0.22.0 • Support / Roam Challenge"));
+ assert.match(html,/app\.js\?v=0220-roam-synergy-catalogue/);
+ assert.match(sw,/solo-draft-v0220-roam-synergy-catalogue/);
+ assert.match(sw,/app\.js\?v=0220-roam-synergy-catalogue/);
  assert.match(readme,/v0\.19\.2 — Da Qiao aliases and Meowsen roster/);
 });
