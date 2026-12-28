@@ -1346,9 +1346,8 @@ function explicitSynergyPartners(name){const out=[];for(const pair of EXPLICIT_S
 function synergyInfo(h){
  const allies=visibleAllies().filter(Boolean),legacy=explicitSynergyPartners(h.n).filter(n=>allies.includes(n)),labels=[],tr=candidateTraits(h);
  const roam=state.role==="Roam"&&window.HOKChallenge?window.HOKChallenge.scoreRoamSynergies(h,allies):{matches:[],score:0};
- const roamPartners=new Set(roam.matches.map(entry=>entry.partner));
  const explicit=[...new Set([...legacy,...roam.matches.map(entry=>entry.partner)])];
- const legacyOnly=legacy.filter(name=>!roamPartners.has(name));
+ const additionalRoamScore=roam.matches.filter(entry=>!legacy.includes(entry.partner)).reduce((sum,entry)=>sum+entry.score,0);
  let generic=0;
  const allyHeroes=allies.map(hero).filter(Boolean),allyTraits=new Set(allyHeroes.flatMap(a=>traits(a)));
  const allyHasFarm=allyHeroes.some(a=>a.lane==="Farm Lane");
@@ -1360,7 +1359,7 @@ function synergyInfo(h){
  if((tr.includes("support")||tr.includes("peel"))&&allyHasFarm){generic+=2;labels.push("protects farm carry")}
  if(tr.includes("assassin")&&(allyTraits.has("cc")||allyTraits.has("engage"))){generic+=2;labels.push("assassin follow-up")}
  generic=Math.min(generic,7);
- return{explicit,partnerMatches:roam.matches,labels:[...new Set(labels)].slice(0,3),score:legacyOnly.length*9+roam.score+generic};
+ return{explicit,partnerMatches:roam.matches,labels:[...new Set(labels)].slice(0,3),score:Math.min(18,legacy.length*9+additionalRoamScore+generic)};
 }
 function blindPickBonus(h){const enemies=isBlindRank()?0:state.enemies.filter(Boolean).length;if(enemies>=2)return 0;const [solo,carry,ease]=candidateStats(h),tr=candidateTraits(h);let b=(solo-3)*(isBlindRank()?5:3)+(ease-2)*(isBlindRank()?3:2);if(tr.includes("sustain")||tr.includes("mobility")||tr.includes("frontline"))b+=isBlindRank()?4:2;return Math.max(0,b)}
 
