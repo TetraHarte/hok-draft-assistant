@@ -36,7 +36,7 @@ for (const name of [
 for (const name of ["Liang", "Mozi", "Shi", "Yuhuan"]) {
   assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Roam"), true, name + " should be a Mage/Roam pick");
 }
-for (const name of ["Da Qiao", "Annette", "Dolia", "Sakeer", "Sun Bin", "Shi", "Liang", "Mozi", "Yuhuan"]) {
+for (const name of ["Da Qiao", "Annette", "Dolia", "Sakeer", "Sun Bin", "Shi", "Liang", "Mozi", "Yuhuan", "Dyadia"]) {
   assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Mid Lane"), true, name + " should be on the Mid shortlist");
 }
 for (const name of ["Lapulapu", "Arthur", "Ata", "Lian Po", "Xiang Yu", "Bai Qi", "Dharma", "Guan Yu", "Flowborn (Tank)"]) {
@@ -61,7 +61,12 @@ assert.equal(challenge.isOffMetaChallengeRoamer(hero("Princess Zhen")), true);
 assert.equal(challenge.isOffMetaChallengeRoamer(hero("Lanling")), true);
 assert.ok(challenge.scoreChallengePick(hero("Angela"), { role: "Roam", rank: "Master" }).tags.includes("Off-Meta Roam · CC / utility experiment"));
 assert.equal(challenge.isOffMetaChallengeRoamer(hero("Dyadia")), false, "Dyadia remains a standard Support Roam pick");
-assert.equal(challenge.isHeroLegalForChallenge(hero("Dyadia"), "Roam"), true);
+assert.equal(challenge.isHeroLegalForChallenge(hero("Dyadia"), "Roam"), true, "Dyadia remains eligible as a standard Support Roam pick");
+assert.equal(challenge.isChallengeMidUtilityPick(hero("Dyadia")), true, "Dyadia also receives a separate experimental Utility Mid classification");
+assert.deepEqual(challenge.challengeMidUtilityProfile(hero("Dyadia")).traits, ["cc", "utility", "peel", "sustain"]);
+assert.equal(challenge.challengeMidUtilityProfile(hero("Dyadia")).tier, "C");
+assert.equal(challenge.isHeroLegalForChallenge(hero("Dyadia"), "Mid Lane"), true, "Dyadia is eligible in the challenge Mid queue");
+assert.ok(challenge.scoreChallengePick(hero("Dyadia"), { role: "Mid Lane", rank: "Platinum" }).tags.includes("Utility Mid · Experimental (CC / sustain)"));
 for (const name of ["Wang Zhaojun", "Ziya"]) {
   assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Roam"), false, name + " is explicitly excluded from Roam");
   assert.equal(challenge.isHeroLegalForChallenge(hero(name), "Mid Lane"), false, name + " is explicitly excluded from Mid");
