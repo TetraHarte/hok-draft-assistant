@@ -1343,7 +1343,25 @@ function matchupInfo(h){
   return{strong,danger,laneStrong,laneDanger,score:raw*rankScale,evidence:strong.length+danger.length};
 }
 function explicitSynergyPartners(name){const out=[];for(const pair of EXPLICIT_SYNERGY){if(pair[0]===name)out.push(pair[1]);else if(pair[1]===name)out.push(pair[0])}return out}
-function synergyInfo(h){const allies=visibleAllies().filter(Boolean),explicit=explicitSynergyPartners(h.n).filter(n=>allies.includes(n)),labels=[],tr=candidateTraits(h);let generic=0;const allyHeroes=allies.map(hero).filter(Boolean);const allyTraits=new Set(allyHeroes.flatMap(a=>traits(a)));const allyHasFarm=allyHeroes.some(a=>a.lane==="Farm Lane");const allyHasSquishy=allyHeroes.filter(a=>["Farm Lane","Mid Lane"].includes(a.lane)).length>=2;if((tr.includes("frontline")||tr.includes("peel"))&&allyHasSquishy){generic+=3;labels.push("frontline for carries")}if(tr.includes("engage")&&(allyTraits.has("burst")||allyTraits.has("damage")||allyTraits.has("dps"))){generic+=2;labels.push("engage + follow-up")}if(tr.includes("cc")&&allyTraits.has("assassin")){generic+=2;labels.push("CC setup for assassin")}if((tr.includes("dps")||tr.includes("damage"))&&(allyTraits.has("frontline")||allyTraits.has("cc"))){generic+=2;labels.push("damage behind setup")}if((tr.includes("support")||tr.includes("peel"))&&allyHasFarm){generic+=2;labels.push("protects farm carry")}if(tr.includes("assassin")&&(allyTraits.has("cc")||allyTraits.has("engage"))){generic+=2;labels.push("assassin follow-up")}generic=Math.min(generic,7);return{explicit,labels:[...new Set(labels)].slice(0,3),score:explicit.length*9+generic}}
+function synergyInfo(h){
+ const allies=visibleAllies().filter(Boolean),legacy=explicitSynergyPartners(h.n).filter(n=>allies.includes(n)),labels=[],tr=candidateTraits(h);
+ const roam=state.role==="Roam"&&window.HOKChallenge?window.HOKChallenge.scoreRoamSynergies(h,allies):{matches:[],score:0};
+ const roamPartners=new Set(roam.matches.map(entry=>entry.partner));
+ const explicit=[...new Set([...legacy,...roam.matches.map(entry=>entry.partner)])];
+ const legacyOnly=legacy.filter(name=>!roamPartners.has(name));
+ let generic=0;
+ const allyHeroes=allies.map(hero).filter(Boolean),allyTraits=new Set(allyHeroes.flatMap(a=>traits(a)));
+ const allyHasFarm=allyHeroes.some(a=>a.lane==="Farm Lane");
+ const allyHasSquishy=allyHeroes.filter(a=>["Farm Lane","Mid Lane"].includes(a.lane)).length>=2;
+ if((tr.includes("frontline")||tr.includes("peel"))&&allyHasSquishy){generic+=3;labels.push("frontline for carries")}
+ if(tr.includes("engage")&&(allyTraits.has("burst")||allyTraits.has("damage")||allyTraits.has("dps"))){generic+=2;labels.push("engage + follow-up")}
+ if(tr.includes("cc")&&allyTraits.has("assassin")){generic+=2;labels.push("CC setup for assassin")}
+ if((tr.includes("dps")||tr.includes("damage"))&&(allyTraits.has("frontline")||allyTraits.has("cc"))){generic+=2;labels.push("damage behind setup")}
+ if((tr.includes("support")||tr.includes("peel"))&&allyHasFarm){generic+=2;labels.push("protects farm carry")}
+ if(tr.includes("assassin")&&(allyTraits.has("cc")||allyTraits.has("engage"))){generic+=2;labels.push("assassin follow-up")}
+ generic=Math.min(generic,7);
+ return{explicit,partnerMatches:roam.matches,labels:[...new Set(labels)].slice(0,3),score:legacyOnly.length*9+roam.score+generic};
+}
 function blindPickBonus(h){const enemies=isBlindRank()?0:state.enemies.filter(Boolean).length;if(enemies>=2)return 0;const [solo,carry,ease]=candidateStats(h),tr=candidateTraits(h);let b=(solo-3)*(isBlindRank()?5:3)+(ease-2)*(isBlindRank()?3:2);if(tr.includes("sustain")||tr.includes("mobility")||tr.includes("frontline"))b+=isBlindRank()?4:2;return Math.max(0,b)}
 
 function heroPowerComfort(h){
@@ -1682,7 +1700,7 @@ function reason(h,b){
  if(m.comfort?.score>=7)bits.push("high account familiarity");else if(m.comfort?.score>=4)bits.push("account familiarity boost");
  if(isBlindRank()&&solo>=4)bits.push("safe blind-pick profile");
  if(m.match.laneStrong.length)bits.push("lane matchup edge into "+m.match.laneStrong.slice(0,2).map(n=>displayName(hero(n))).join(" + "));else if(m.match.strong.length)bits.push("direct matchup edge into "+m.match.strong.slice(0,2).map(n=>displayName(hero(n))).join(" + "));
- if(m.syn.explicit.length)bits.push("documented synergy with "+m.syn.explicit.slice(0,2).map(n=>displayName(hero(n))).join(" + "));
+ if(m.syn.partnerMatches?.length){const p=m.syn.partnerMatches[0];bits.push(displayName(hero(p.partner))+" synergy: "+p.type.toLowerCase()+" — "+p.reason)}else if(m.syn.explicit.length)bits.push("documented synergy with "+m.syn.explicit.slice(0,2).map(n=>displayName(hero(n))).join(" + "));
  if(solo>=5)bits.push("high solo-queue independence");else if(solo>=4)bits.push("reliable without coordinated teammates");
  if(issues.includes("No frontline")&&tr.includes("frontline"))bits.push("repairs your frontline");
  if(issues.includes("Low crowd control")&&tr.includes("cc"))bits.push("adds needed CC");
@@ -1699,7 +1717,7 @@ function detailTags(h,b){
  if(b.challengeTags?.length)html+='<div class="recommendation-label">Challenge priority</div><div class="tags">'+b.challengeTags.map(n=>'<span class="tag challenge-tag">◆ '+esc(n)+'</span>').join("")+'</div>';
  if(b.match.strong.length)html+=`<div class="recommendation-label">Direct matchup edges</div><div class="tags">${b.match.strong.map(n=>`<span class="tag match-good">✓ ${esc(displayName(hero(n)))}</span>`).join("")}</div>`;
  if(b.match.danger.length)html+=`<div class="recommendation-label">Enemy threats to this pick</div><div class="tags">${b.match.danger.map(n=>`<span class="tag match-bad">⚠ ${esc(displayName(hero(n)))}</span>`).join("")}</div>`;
- if(b.syn.explicit.length||b.syn.labels.length)html+=`<div class="recommendation-label">Synergy</div><div class="tags">${b.syn.explicit.map(n=>`<span class="tag syn-good">★ ${esc(displayName(hero(n)))}</span>`).join("")}${b.syn.labels.map(n=>`<span class="tag syn-good">+ ${esc(n)}</span>`).join("")}</div>`;
+ if(b.syn.explicit.length||b.syn.labels.length)html+=`<div class="recommendation-label">Synergy</div><div class="tags">${(b.syn.partnerMatches||[]).slice(0,3).map(p=>`<span class="tag syn-good" title="${esc(p.reason)}">${esc(displayName(hero(p.partner)))} · ${esc(p.type)}</span>`).join("")}${b.syn.explicit.filter(n=>!(b.syn.partnerMatches||[]).some(p=>p.partner===n)).map(n=>`<span class="tag syn-good">★ ${esc(displayName(hero(n)))}</span>`).join("")}${b.syn.labels.map(n=>`<span class="tag syn-good">+ ${esc(n)}</span>`).join("")}</div>`;
  if(b.comfort?.current!=null)html+=`<div class="recommendation-label">Your account</div><div class="tags"><span class="tag ${b.comfort.score>=7?"comfort-good":"comfort-mid"}">◆ ${formatPower(b.comfort.current)} Hero Power • +${Math.round(b.comfortPart)} comfort</span></div>`;
  if(b.match.laneDanger.length)html+=`<div class="warning-line">Lane warning: ${b.match.laneDanger.map(n=>esc(displayName(hero(n)))).join(" + ")}</div>`;
  return html;
@@ -2115,5 +2133,5 @@ function wireExtensionMessages(){
 }
 
 if(!PHONE_DEVICE){const hint=$("allySectionHint");if(hint)hint.textContent="Use the always-visible Hero Picker below; no slot click is needed.";const note=$("quickEntryNote");if(note)note.textContent="Tap a Quick Decision card to set My Slot directly."}
-try{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.21.1 • Support / Roam Challenge • Dyadia Utility Mid • Off-Meta Roam experiments • phone tap-to-select • "+HEROES.length+" heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
+try{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();registerMobileLifecycle();save();renderAll();showTab("draft");setStatus("v0.22.0 • Roam Synergy Catalogue • Dyadia Utility Mid • Off-Meta Roam experiments • phone tap-to-select • "+HEROES.length+" heroes loaded.")}catch(err){console.error(err);setStatus("Error: "+err.message)}
 
