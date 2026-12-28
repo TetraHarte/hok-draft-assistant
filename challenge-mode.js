@@ -180,7 +180,7 @@
       "partner": "Lady Zhen",
       "type": "Knockback into freeze",
       "reason": "Dunshan's displacement and slow make it harder for enemies to escape Lady Zhen's delayed crowd-control setup.",
-      "basis": "kit"
+      "basis": "role"
     },
     {
       "partner": "Huang Zhong",
