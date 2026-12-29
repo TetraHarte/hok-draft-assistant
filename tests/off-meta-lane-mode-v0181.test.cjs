@@ -97,6 +97,6 @@ test("Samsung and desktop My Slot can browse the complete off-meta owned pool by
  assert.match(app,/list=list\.filter\(x=>x\.h\.lane===touchDraftLane\)/);
  assert.match(app,/touchDraftPage\*TOUCH_PAGE_SIZE/);
  assert.match(app,/function touchSelectHero\(name\)/);
- assert.match(sw,/solo-draft-v0230-canonical-profiles/);
- assert.match(sw,/app\.js\?v=0230-canonical-profiles/);
+ assert.match(sw,/solo-draft-v0231-versatile-role-assignment/);
+ assert.match(sw,/app\.js\?v=0231-versatile-role-assignment/);
 });
