@@ -9,6 +9,7 @@ const root=path.resolve(__dirname,"..");
 const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
 const safety=fs.readFileSync(path.join(root,"draft-safety.js"),"utf8");
 const profiles=fs.readFileSync(path.join(root,"hero-profiles.js"),"utf8");
+const profiles=fs.readFileSync(path.join(root,"hero-profiles.js"),"utf8");
 const comp=fs.readFileSync(path.join(root,"compDetector.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
