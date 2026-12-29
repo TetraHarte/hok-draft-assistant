@@ -772,6 +772,7 @@ html[data-theme="light"] .comp-card{background:#fff;border-color:#cbd5e1;color:#
 html[data-theme="light"] .comp-badge{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}html[data-theme="light"] .comp-badge--balanced{background:#ecfdf5;border-color:#86efac;color:#047857}html[data-theme="light"] .comp-badge--warn{background:#fff1f2;border-color:#fda4af;color:#9f1239}html[data-theme="light"] .comp-badge--neutral{background:#f1f5f9;border-color:#cbd5e1;color:#475569}html[data-theme="light"] .comp-advice{border-color:#e2e8f0}
 @media(max-width:720px){.comp-grid{grid-template-columns:1fr}}
 
+.versatile-role-panel{margin:10px 0 3px;padding:11px;border:1px solid #41658a;border-radius:12px;background:rgba(24,54,82,.28)}.versatile-role-panel label{font-weight:800;color:#d5e8fb}.versatile-role-panel select{margin-top:3px}.versatile-role-panel .source-note{margin-top:6px}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="./icons/icon-180.png"/>
@@ -857,9 +858,9 @@ html[data-theme="light"] .comp-badge{background:#eff6ff;border-color:#bfdbfe;col
 </div>
 <div class="panel"><div class="grid">
 <div><label>Account</label><select id="accountSelect"></select></div>
-<div><label>Your role</label><select id="roleSelect"><option>Clash Lane</option><option>Jungle</option><option>Mid Lane</option><option>Farm Lane</option><option>Roam</option></select></div>
+<div><label>Your role</label><select id="roleSelect"><option>Clash Lane</option><option>Jungle</option><option>Mid Lane</option><option>Farm Lane</option><option>Roam</option><option>Versatile</option></select></div>
 <div class="rankfield"><label>Rank environment</label><select id="rankSelect"><option>Gold</option><option>Platinum</option><option>Diamond</option><option>Master</option><option>Grandmaster</option></select></div>
-</div><div class="offmeta-control" id="offMetaControl">
+</div><div id="versatileRolePanel" class="versatile-role-panel hidden"><div><label for="versatileAssignedRole">Role assigned by matchmaking</label><select id="versatileAssignedRole"><option value="">Choose the lane matchmaking assigned</option><option>Clash Lane</option><option>Jungle</option><option>Mid Lane</option><option>Farm Lane</option><option>Roam</option></select><div class="source-note" id="versatileRoleSummary">Versatile accepts whichever lane remains in matchmaking. Select the lane the game assigns you; lane-specific recommendations stay paused until then.</div></div></div><div class="offmeta-control" id="offMetaControl">
   <label class="offmeta-card" for="offMetaLaneMode">
     <span class="offmeta-card-copy"><strong>Lab Mode <span>Off-Meta Lane Mode</span></strong><small>Unlocks all owned heroes for your selected role with experimental archetype builds</small></span>
     <span class="offmeta-switch"><input type="checkbox" id="offMetaLaneMode" role="switch" aria-label="Enable Off-Meta Lane Mode"/><span class="offmeta-slider" aria-hidden="true"></span></span>
@@ -1052,5 +1053,5 @@ html[data-theme="light"] .comp-badge{background:#eff6ff;border-color:#bfdbfe;col
 <script src="./compDetector.js?v=0230-canonical-profiles"></script>
 <script src="./hero-classes.js?v=0200-ordered-class-tags"></script>
 <script src="./challenge-mode.js?v=0220-roam-synergy-catalogue"></script>
-<script src="./app.js?v=0230-canonical-profiles"></script>
+<script src="./app.js?v=0231-versatile-role-assignment"></script>
 </body></html>
