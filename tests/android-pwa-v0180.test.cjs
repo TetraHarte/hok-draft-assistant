@@ -26,7 +26,7 @@ test("PWA manifest is named for HoK Draft and remains standalone-installable", (
 test("mobile shell identifies Android, Samsung Internet and Chrome and offers a native install prompt", () => {
   assert.match(html, /Android &amp; iPhone PWA/);
   assert.match(html, /Mobile App Readiness/);
-  assert.ok(html.includes("v0.23.0 • Canonical Hero Profiles"));
+  assert.ok(html.includes("v0.23.1 • Canonical Hero Profiles"));
   assert.match(html, /id="installPwaButton"/);
   assert.match(html, /Android \/ iPhone install/);
   assert.match(app, /function isAndroidLike\(\)/);
@@ -40,10 +40,10 @@ test("mobile shell identifies Android, Samsung Internet and Chrome and offers a 
 });
 
 test("Android PWA keeps offline support and documents safe account backup migration", () => {
-  assert.match(sw, /solo-draft-v0230-canonical-profiles/);
+  assert.match(sw, /solo-draft-v0231-versatile-role-assignment/);
   assert.match(sw, /manifest\.webmanifest/);
   assert.match(sw, /draft-safety\.js\?v=0230-canonical-profiles/);
-  assert.match(sw, /app\.js\?v=0230-canonical-profiles/);
+  assert.match(sw, /app\.js\?v=0231-versatile-role-assignment/);
   assert.match(readme, /Android \/ Samsung Galaxy PWA/);
   assert.match(guide, /Accounts → Data Safety → Export Backup/);
   assert.match(guide, /Validate & Restore/);
