@@ -161,7 +161,7 @@ test("Hero Explorer is accessible, app scripts load in order and PWA includes ne
  for(const id of ["matchIntent","heroExplorer","heroExplorerResult"])assert.match(html,new RegExp('id="'+id+'"'));
  assert.ok(html.indexOf('hero-profiles.js?v=0230-canonical-profiles')<html.indexOf('draft-safety.js?v=0230-canonical-profiles'));
  assert.ok(html.indexOf('draft-safety.js?v=0230-canonical-profiles')<html.indexOf('app.js?v=0230-canonical-profiles'));
- assert.match(sw,/hero-profiles\\.js\\?v=0230-canonical-profiles/);
+ assert.match(sw,/hero-profiles\.js\?v=0230-canonical-profiles/);
  assert.match(sw,/draft-safety\.js\?v=0230-canonical-profiles/);
  assert.match(sw,/mlbb\/index\.html/);
  assert.match(html,/v0\.18\.5/);
