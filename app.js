@@ -156,10 +156,10 @@ function setExtensionSyncState(s,message="",extra={}){
 }
 
 const hero=n=>{const q=String(n??"").trim().toLowerCase();return HEROES.find(h=>h.n.toLowerCase()===q||(h.aliases||[]).some(a=>String(a).toLowerCase()===q))};
+if(window.HOKHeroProfiles)window.HOKHeroProfiles.initialize(HEROES);
 if(window.HOKCompDetector)window.HOKCompDetector.initialize(HEROES);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const TYPE_TRAITS={"Vanguard Tank":["frontline","cc","engage","durable"],"Guardian Tank":["frontline","peel","cc","durable"],"Heavy Fighter":["frontline","sustain","damage","duelist"],"Duelist Fighter":["damage","duelist","mobility"],"Charger":["engage","mobility","cc","damage"],"Berserker":["sustain","damage","duelist"],"Assassin Fighter":["damage","mobility","duelist"],"Roving Assassin":["assassin","mobility","damage","splitpush"],"Burst Assassin":["assassin","burst","mobility"],"Ambush Mage":["burst","mobility","damage"],"Artillery Mage":["poke","waveclear","damage"],"Formation Mage":["zone","waveclear","damage"],"Control Mage":["cc","zone","waveclear","damage"],"DPS Marksman":["damage","dps","objective","scaling"],"Nimble Marksman":["damage","dps","mobility","objective"],"Artillery Marksman":["damage","poke","objective"],"Buff Support":["support","utility","sustain","peel"],"Tactical Support":["support","utility","peel"],"Offensive Support":["support","cc","engage"],"Defensive Support":["support","frontline","peel","cc"],"Tank Marksman":["sustain","objective","utility"]};
 const BASE={"Vanguard Tank":[5,2,4],"Guardian Tank":[5,2,4],"Heavy Fighter":[5,4,4],"Duelist Fighter":[4,5,2],"Charger":[4,4,3],"Berserker":[5,4,3],"Assassin Fighter":[4,5,3],"Roving Assassin":[4,5,1],"Burst Assassin":[4,5,2],"Ambush Mage":[4,5,2],"Artillery Mage":[4,4,4],"Formation Mage":[4,4,3],"Control Mage":[4,3,4],"DPS Marksman":[3,5,4],"Nimble Marksman":[4,5,2],"Artillery Marksman":[3,5,3],"Buff Support":[3,2,4],"Tactical Support":[3,2,3],"Offensive Support":[4,2,3],"Defensive Support":[4,2,4],"Tank Marksman":[4,3,3],"Flexible":[3,3,3]};
 const RANK_WEIGHT={"Gold":{solo:7,carry:5,ease:6,fit:8,meta:3},"Platinum":{solo:7,carry:5,ease:5,fit:9,meta:4},"Diamond":{solo:6,carry:5,ease:3,fit:10,meta:5},"Master":{solo:5,carry:4,ease:2,fit:11,meta:6},"Grandmaster":{solo:4,carry:4,ease:1,fit:12,meta:7}};
 const TIER_SCORE={S:5,A:4,B:3,C:2};
@@ -651,7 +651,7 @@ function tierForLane(h,lane){
 function candidateTier(h){return tierForLane(h,state.role)}
 function candidateFocus(h){const midProfile=challengeMidUtilityProfile(h),profile=challengeOffMetaRoamProfile(h);return midProfile?midProfile.focus:isRoamFlex(h)?ROAM_PROFILES[h.n].focus:profile?profile.focus:null}
 
-function traits(h){const t=TYPE_TRAITS[h?.archetype]||[];return h?.n==="Dun"?[...new Set([...t,"engage"])]:t} function baseStats(h){return BASE[h?.archetype]||BASE.Flexible} function heroLanes(h){return h?[h.lane,...(h.secondaryLanes||[])]:[]}
+function heroProfile(h){return window.HOKHeroProfiles?.get(h)||{frontlineClass:"none",frontlineAnchor:false,secondaryFrontline:false,traits:[]}} function traits(h){return [...heroProfile(h).traits]} function baseStats(h){return BASE[h?.archetype]||BASE.Flexible} function heroLanes(h){return h?[h.lane,...(h.secondaryLanes||[])]:[]}
 function teammateRoleMeta(h){
  const lane=h?.lane||"";
  const roles={"Clash Lane":{key:"clash",label:"CLASH"},"Jungle":{key:"jungle",label:"JUNGLE"},"Mid Lane":{key:"mid",label:"MID"},"Farm Lane":{key:"farm",label:"FARM"},"Roam":{key:"roam",label:"ROAM"}};
@@ -1325,10 +1325,10 @@ function refreshSlotEntry(){if(PHONE_DEVICE){if(!isBlindRank()&&!$("slotEntryPan
 function renderRosterFilters(){const fs=["All","Clash Lane","Jungle","Mid Lane","Farm Lane","Roam"];$("rosterFilters").innerHTML=fs.map(f=>`<button type="button" class="btn mode ${rosterFilter===f?"active":""}" data-roster-filter="${f}">${f==="All"?"All":f.replace(" Lane","")}</button>`).join("")}
 function renderRoster(){const q=$("rosterSearch").value.toLowerCase().trim(),a=acct(),owned=new Set(a.owned),list=HEROES.filter(h=>(rosterFilter==="All"||heroPlaysLane(h,rosterFilter))&&searchable(h).includes(q));$("ownedCount").textContent=a.owned.length;$("rosterList").innerHTML=list.map(h=>`<button type="button" class="hero roster-hero" data-hero="${esc(h.n)}"><div><div class="hero-name">${esc(displayName(h))}</div><div class="hero-meta">${esc(laneLabel(h))} • ${esc(h.archetype)}</div></div><div><span class="pill tier${tierForLane(h,rosterFilter==="All"?h.lane:rosterFilter)}">${tierForLane(h,rosterFilter==="All"?h.lane:rosterFilter)}</span> <span class="pill ${owned.has(h.n)?"owned":""}">${owned.has(h.n)?"OWNED":"ADD"}</span></div></button>`).join("")}
 function toggleOwned(n){const a=acct();a.owned=a.owned.includes(n)?a.owned.filter(x=>x!==n):[...a.owned,n];save();renderRoster();refreshSlotEntry();renderAccounts();renderPower();liveAnalyze();setStatus(displayName(hero(n))+(a.owned.includes(n)?" added to roster.":" removed from roster."))}
-function composition(names){const hs=names.filter(Boolean).map(hero).filter(Boolean),c=t=>hs.filter(h=>traits(h).includes(t)).length;return{count:hs.length,frontline:c("frontline"),cc:c("cc"),engage:c("engage"),damage:c("damage")+c("burst")+c("dps"),peel:c("peel"),mobility:c("mobility"),poke:c("poke"),sustain:c("sustain"),assassin:c("assassin"),dps:c("dps"),support:c("support"),squishy:hs.filter(h=>["Mid Lane","Farm Lane"].includes(h.lane)).length}}
-function allyIssues(){const allyNames=visibleAllies(),t=composition(allyNames),out=[];if(isBlindRank()&&t.count<3)return out;if(t.frontline===0)out.push("No frontline");if(t.cc===0)out.push("Low crowd control");if(t.engage===0)out.push("No reliable engage");if(t.damage<=1&&t.count>=2)out.push("Low damage pressure");if(t.peel===0&&t.squishy>=2)out.push("Backline lacks peel");const farms=allyNames.filter(Boolean).map(hero).filter(h=>h?.lane==="Farm Lane").length;if(farms>=2)out.push("Multiple farm carries");if(t.frontline===0&&t.squishy>=3)out.push("Fragile composition");return out}
+function composition(names){const hs=names.filter(Boolean).map(hero).filter(Boolean),c=t=>hs.filter(h=>traits(h).includes(t)).length,profiles=hs.map(heroProfile),anchors=profiles.filter(p=>p.frontlineClass==="anchor").length,secondary=profiles.filter(p=>p.frontlineClass==="secondary").length;return{count:hs.length,frontline:anchors+secondary,frontlineAnchors:anchors,secondaryFrontline:secondary,cc:c("cc"),engage:c("engage"),damage:c("damage")+c("burst")+c("dps"),peel:c("peel"),mobility:c("mobility"),poke:c("poke"),sustain:c("sustain"),assassin:c("assassin"),dps:c("dps"),support:c("support"),squishy:hs.filter(h=>["Mid Lane","Farm Lane"].includes(h.lane)).length}}
+function allyIssues(){const allyNames=visibleAllies(),t=composition(allyNames),out=[];if(isBlindRank()&&t.count<3)return out;if(t.frontlineAnchors===0)out.push("No frontline anchor");if(t.frontline===0)out.push("No frontline");if(t.cc===0)out.push("Low crowd control");if(t.engage===0)out.push("No reliable engage");if(t.damage<=1&&t.count>=2)out.push("Low damage pressure");if(t.peel===0&&t.squishy>=2)out.push("Backline lacks peel");const farms=allyNames.filter(Boolean).map(hero).filter(h=>h?.lane==="Farm Lane").length;if(farms>=2)out.push("Multiple farm carries");if(t.frontline===0&&t.squishy>=3)out.push("Fragile composition");return out}
 function enemyProfile(){if(isBlindRank())return[];const t=composition(state.enemies),out=[];if(t.assassin>=2||t.engage>=2)out.push("Heavy dive");if(t.frontline>=2)out.push("Heavy frontline");if(t.squishy>=3)out.push("Exposed backline");if(t.cc>=3)out.push("Heavy CC");if(t.sustain>=2)out.push("High sustain");return out}
-function fitScore(h,issues,enemy){const tr=candidateTraits(h);let x=0;if(issues.includes("No frontline")&&tr.includes("frontline"))x+=4;if(issues.includes("Low crowd control")&&tr.includes("cc"))x+=3;if(issues.includes("No reliable engage")&&tr.includes("engage"))x+=3;if(issues.includes("Low damage pressure")&&(tr.includes("damage")||tr.includes("burst")||tr.includes("dps")))x+=3;if(issues.includes("Backline lacks peel")&&tr.includes("peel"))x+=3;if(issues.includes("Fragile composition")&&(tr.includes("frontline")||tr.includes("peel")))x+=3;if(enemy.includes("Heavy dive")&&(tr.includes("frontline")||tr.includes("peel")||tr.includes("cc")))x+=2.5;if(enemy.includes("Heavy frontline")&&tr.includes("dps"))x+=2.5;if(enemy.includes("Exposed backline")&&(tr.includes("engage")||tr.includes("assassin")||tr.includes("mobility")))x+=2;if(enemy.includes("Heavy CC")&&(tr.includes("poke")||tr.includes("durable")))x+=1.5;return x}
+function fitScore(h,issues,enemy){const tr=candidateTraits(h),p=heroProfile(h);let x=0;if(issues.includes("No frontline anchor")){if(p.frontlineClass==="anchor")x+=6;else if(p.frontlineClass==="secondary")x+=1.5}if(issues.includes("No frontline")&&p.frontlineClass!=="none")x+=4;if(issues.includes("Low crowd control")&&tr.includes("cc"))x+=3;if(issues.includes("No reliable engage")&&tr.includes("engage"))x+=3;if(issues.includes("Low damage pressure")&&(tr.includes("damage")||tr.includes("burst")||tr.includes("dps")))x+=3;if(issues.includes("Backline lacks peel")&&tr.includes("peel"))x+=3;if(issues.includes("Fragile composition")&&(p.frontlineClass!=="none"||tr.includes("peel")))x+=3;if(enemy.includes("Heavy dive")&&(p.frontlineClass!=="none"||tr.includes("peel")||tr.includes("cc")))x+=2.5;if(enemy.includes("Heavy frontline")&&tr.includes("dps"))x+=2.5;if(enemy.includes("Exposed backline")&&(tr.includes("engage")||tr.includes("assassin")||tr.includes("mobility")))x+=2;if(enemy.includes("Heavy CC")&&(tr.includes("poke")||tr.includes("durable")))x+=1.5;return x}
 function directCountersOf(name){const out=[];for(const [attacker,targets] of Object.entries(STRONG_AGAINST))if(targets.includes(name))out.push(attacker);return out}
 function matchupInfo(h){
   if(isBlindRank())return{strong:[],danger:[],laneStrong:[],laneDanger:[],score:0,evidence:0};
@@ -1563,8 +1563,8 @@ function alliedLaneCoverage(){
 }
 function safetyFor(h){
   if(state.role!=="Roam"||!h)return{status:"not-applicable",reasons:[]};
-  const candidate={name:h.n,lane:h.lane,archetype:h.archetype,traits:candidateTraits(h)};
-  const mapHero=n=>{const x=hero(n);return x?{name:x.n,lane:x.lane,lanes:heroLanes(x),archetype:x.archetype,traits:traits(x)}:null};
+  const candidate={name:h.n,lane:h.lane,archetype:h.archetype,profile:heroProfile(h),frontlineClass:heroProfile(h).frontlineClass,traits:candidateTraits(h)};
+  const mapHero=n=>{const x=hero(n);return x?{name:x.n,lane:x.lane,lanes:heroLanes(x),archetype:x.archetype,profile:heroProfile(x),frontlineClass:heroProfile(x).frontlineClass,traits:traits(x)}:null};
   const match=matchupInfo(h);
   const enemies=isBlindRank()?[]:state.enemies.filter(Boolean).map(mapHero).filter(Boolean);
   const allies=visibleAllies().filter(Boolean).map(mapHero).filter(Boolean);
@@ -1627,11 +1627,15 @@ function quickCandidates(pool){
  const label=x=>x.safety.status==="recommended"?"DRAFT FIT":x.safety.status==="ally-compatible"?"ALLY FIT · ENEMY UNKNOWN":x.safety.status==="conditional"?"CONDITIONAL · REVIEW":"BEST NOW";
  add(first,label(first));
  if(state.role==="Roam"){
-  const alternative=pool.find(x=>!candidateTraits(x.h).includes("frontline")&&["recommended","ally-compatible","conditional"].includes(x.safety.status));
+  const alternative=pool.find(x=>heroProfile(x.h).frontlineClass==="none"&&["recommended","ally-compatible","conditional"].includes(x.safety.status));
   if(alternative)add(alternative,label(alternative));
  }
- const needsTank=allyIssues().some(t=>t==="No frontline"||t==="Fragile composition");
- if(needsTank||result.length<2)add(pool.find(x=>!result.some(y=>y.h.n===x.h.n)&&candidateTraits(x.h).includes("frontline")),"FRONTLINE OPTION");
+ const needsTank=allyIssues().some(t=>t==="No frontline anchor"||t==="No frontline"||t==="Fragile composition");
+ if(needsTank||result.length<2){
+  const anchor=pool.find(x=>!result.some(y=>y.h.n===x.h.n)&&heroProfile(x.h).frontlineClass==="anchor");
+  if(anchor)add(anchor,"FRONTLINE ANCHOR");
+  else {const secondary=pool.find(x=>!result.some(y=>y.h.n===x.h.n)&&heroProfile(x.h).frontlineClass==="secondary");if(secondary)add(secondary,"SECONDARY FRONTLINE");}
+ }
  add(pool.find(x=>!result.some(y=>y.h.n===x.h.n)&&candidateTraits(x.h).some(t=>["damage","burst","dps","duelist"].includes(t))),"DAMAGE OPTION");
  for(const x of pool)if(result.length<3)add(x,"ALTERNATIVE");
  return result.slice(0,3);
@@ -1663,7 +1667,7 @@ function renderQuickDecision(){
     :`${known}/4 teammates known; ${unknown} still unknown. Choose a safe fallback now.`;
   $("quickNote").textContent=desc;
   $("quickChoices").innerHTML=choices.length?choices.map((x,i)=>{
-    const h=x.h,b=x.b,traitsList=candidateTraits(h),sub=traitsList.includes("frontline")?(traitsList.includes("cc")?"Frontline + CC":"Frontline / sustain"):traitsList.includes("peel")?"Peel / utility":traitsList.includes("cc")?"Crowd control":traitsList.includes("damage")?"Damage / pressure":"Utility option";
+    const h=x.h,b=x.b,traitsList=candidateTraits(h),profile=heroProfile(h),sub=profile.frontlineClass==="anchor"?(traitsList.includes("cc")?"Frontline anchor + CC":"Frontline anchor"):profile.frontlineClass==="secondary"?"Bruiser / secondary frontline":profile.peel?(profile.disengage?"Peel / disengage":"Peel / utility"):traitsList.includes("cc")?"Crowd control":traitsList.includes("damage")?"Damage / pressure":"Utility option";
     return `<button type="button" class="quick-card ${i===0?"quick-first":""}${state.myPick===h.n?" quick-picked":""}" data-quick-pick="${esc(h.n)}" aria-pressed="${String(state.myPick===h.n)}" title="Set ${esc(displayName(h))} as My Slot"><span class="quick-card-top"><span class="quick-label">${esc(x.label)}</span><span class="quick-pick-action">${state.myPick===h.n?"PICKED":"+ PICK"}</span></span><strong>${esc(displayName(h))}</strong><span class="quick-sub">${esc(sub)}</span><span class="quick-score">${Math.round(b.total)} <span>score</span></span></button>`
   }).join(""):`<div class="muted">No available owned heroes for ${esc(state.role)}. Check Roster or role.</div>`;
   const hint=$("quickUncertainty");
@@ -1701,7 +1705,8 @@ function reason(h,b){
  if(m.match.laneStrong.length)bits.push("lane matchup edge into "+m.match.laneStrong.slice(0,2).map(n=>displayName(hero(n))).join(" + "));else if(m.match.strong.length)bits.push("direct matchup edge into "+m.match.strong.slice(0,2).map(n=>displayName(hero(n))).join(" + "));
  if(m.syn.partnerMatches?.length){const p=m.syn.partnerMatches[0];bits.push(displayName(hero(p.partner))+" synergy: "+p.type.toLowerCase()+" — "+p.reason)}else if(m.syn.explicit.length)bits.push("documented synergy with "+m.syn.explicit.slice(0,2).map(n=>displayName(hero(n))).join(" + "));
  if(solo>=5)bits.push("high solo-queue independence");else if(solo>=4)bits.push("reliable without coordinated teammates");
- if(issues.includes("No frontline")&&tr.includes("frontline"))bits.push("repairs your frontline");
+ if(issues.includes("No frontline anchor")&&heroProfile(h).frontlineClass==="anchor")bits.push("adds a durable frontline anchor");else if(issues.includes("No frontline anchor")&&heroProfile(h).frontlineClass==="secondary")bits.push("adds secondary frontline durability, but does not replace a tank anchor");
+ if(issues.includes("No frontline")&&heroProfile(h).frontlineClass!=="none")bits.push("repairs your frontline");
  if(issues.includes("Low crowd control")&&tr.includes("cc"))bits.push("adds needed CC");
  if(issues.includes("No reliable engage")&&tr.includes("engage"))bits.push("adds initiation");
  if(issues.includes("Backline lacks peel")&&tr.includes("peel"))bits.push("protects your backline");
