@@ -3,6 +3,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
+require("../hero-profiles.js");
 const detector=require("../compDetector.js");
 const root=path.resolve(__dirname,"..");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
@@ -65,7 +66,9 @@ test("Structural warnings are independent from primary archetype labels",()=>{
  assert.ok(noFront.warnings.some(x=>x.key==="no-frontline"));
  assert.ok(noFront.warnings.some(x=>x.key==="magical-skew"));
  const thinFront=detector.evaluateTeamComposition(["Biron","Angela","Hou Yi"]);
- assert.ok(thinFront.warnings.some(x=>x.key==="thin-frontline"));
+ assert.ok(thinFront.warnings.some(x=>x.key==="no-frontline"),"secondary bruiser durability does not satisfy the anchor requirement");
+ assert.equal(thinFront.frontlineAnchors,0);
+ assert.equal(thinFront.secondaryFrontlineCount,1);
 });
 
 test("All-Around Balanced requires frontline, mixed damage and engage or control",()=>{
@@ -91,11 +94,11 @@ test("Composition rendering creates separate Ally and Enemy cards and respects B
 test("Draft UI, app wiring and service-worker cache include the standalone offline module",()=>{
  assert.match(html,/id="team-comp-detector"/);
  assert.ok(html.indexOf('id="enemySlots"')<html.indexOf('id="team-comp-detector"'));
- assert.match(html,/compDetector\.js\?v=0190-team-comp-detector/);
+ assert.match(html,/compDetector\.js\?v=0230-canonical-profiles/);
  assert.match(app,/HOKCompDetector\.initialize\(HEROES\)/);
  assert.match(app,/function renderTeamCompositionCards\(\)/);
  assert.match(app,/state\.myPick=h\.n;save\(\);renderDraftSummary\(\);renderTeamCompositionCards\(\);renderTouchDraftPanel\(\)/);
  assert.match(app,/allyPicks\.push\(state\.myPick\)/);
- assert.match(sw,/compDetector\.js\?v=0190-team-comp-detector/);
- assert.match(sw,/solo-draft-v0220-roam-synergy-catalogue/);
+ assert.match(sw,/compDetector\.js\?v=0230-canonical-profiles/);
+ assert.match(sw,/solo-draft-v0231-versatile-role-assignment/);
 });

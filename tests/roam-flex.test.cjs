@@ -7,6 +7,7 @@ const vm=require("node:vm");
 
 const source=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
 const safety=fs.readFileSync(path.join(__dirname,"..","draft-safety.js"),"utf8");
+const profiles=fs.readFileSync(path.join(__dirname,"..","hero-profiles.js"),"utf8");
 const bootstrap=source.lastIndexOf("\ntry{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();");
 assert.ok(bootstrap>0,"Expected recognizable browser bootstrap");
 const context={
@@ -16,6 +17,7 @@ const context={
   structuredClone:(value)=>JSON.parse(JSON.stringify(value))
 };
 vm.createContext(context);
+vm.runInContext(profiles,context);
 vm.runInContext(safety,context);
 vm.runInContext(source.slice(0,bootstrap)+
   "\nglobalThis.hokTest={HEROES,ROAM_PROFILES,ROAM_BUILDS,state,heroPlaysLane,candidateStats,candidateTraits,candidateTier,tierForLane,adaptiveBuild,scoreBreakdown,quickPool,eligibleOwnedPool};",context);

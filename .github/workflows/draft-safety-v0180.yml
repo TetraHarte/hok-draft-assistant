@@ -19,6 +19,7 @@ jobs:
           node-version: '22'
       - name: Syntax checks
         run: |
+          node --check hero-profiles.js
           node --check app.js
           node --check compDetector.js
           node --check draft-safety.js

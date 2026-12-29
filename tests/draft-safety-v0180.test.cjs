@@ -5,6 +5,7 @@ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,"..");
 const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
 const safety=fs.readFileSync(path.join(root,"draft-safety.js"),"utf8");
+const profiles=fs.readFileSync(path.join(root,"hero-profiles.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
 const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();");
@@ -17,9 +18,10 @@ const dom=new Map(),context={
  structuredClone:x=>JSON.parse(JSON.stringify(x))
 };
 vm.createContext(context);
+vm.runInContext(profiles,context);
 vm.runInContext(safety,context);
 vm.runInContext(app.slice(0,bootstrap)+
- "\nglobalThis.api={HEROES,state,hero,heroPlaysLane,heroLanes,campNameToLocal,quickPool,quickCandidates,eligibleOwnedPool,recommendationPool,safetyFor,scoreBreakdown,confidenceInfo,adaptiveBuild,renderHeroExplorer};",context);
+ "\nglobalThis.api={HEROES,state,hero,heroPlaysLane,heroLanes,campNameToLocal,quickPool,quickCandidates,eligibleOwnedPool,recommendationPool,safetyFor,scoreBreakdown,confidenceInfo,adaptiveBuild,renderHeroExplorer,composition,traits};",context);
 const a=context.api;
 function setup({intent="ranked",rank="Platinum",allies=[],enemies=[],owned=null}={}){
  a.state.active=a.state.accounts[0].id;
@@ -33,6 +35,19 @@ function setup({intent="ranked",rank="Platinum",allies=[],enemies=[],owned=null}
 const standard=["Lian Po","Musashi","Angela","Lady Sun"];
 const protector=["Lian Po","Luna","Angela","Lady Sun"];
 const fourWrong=["Lian Po","Dun","Angela","Lady Sun"];
+test("canonical profiles distinguish durable anchors, secondary bruisers and peel supports",()=>{
+ setup({intent:"normal",allies:["Allain","Musashi","Angela","Lady Sun"]});
+ const annette=a.hero("Annette"),zhang=a.hero("Zhang Fei"),allain=a.hero("Allain");
+ assert.equal(context.window.HOKHeroProfiles.get(annette).frontlineClass,"none");
+ assert.equal(context.window.HOKHeroProfiles.get(zhang).frontlineClass,"anchor");
+ assert.equal(context.window.HOKHeroProfiles.get(allain).frontlineClass,"secondary");
+ assert.ok(a.traits(annette).includes("peel"));
+ assert.ok(!a.traits(annette).includes("frontline"));
+ assert.equal(a.composition(["Zhang Fei","Allain"]).frontlineAnchors,1);
+ assert.equal(a.composition(["Zhang Fei","Allain"]).secondaryFrontline,1);
+ assert.equal(a.safetyFor(annette).status,"rejected","Annette must not bypass non-tank Roam safety as a tank anchor");
+ assert.equal(a.safetyFor(zhang).status,"frontline","Zhang Fei is a genuine frontline anchor");
+});
 test("121 unique heroes, Dunshan aliases and provisional Roam equipment",()=>{
  assert.equal(a.HEROES.length,121);
  assert.equal(new Set(a.HEROES.map(h=>h.n)).size,121);
@@ -144,8 +159,10 @@ test("Patch tags stay visible but do not apply fabricated +/- hero strength poin
 });
 test("Hero Explorer is accessible, app scripts load in order and PWA includes new safety module",()=>{
  for(const id of ["matchIntent","heroExplorer","heroExplorerResult"])assert.match(html,new RegExp('id="'+id+'"'));
- assert.ok(html.indexOf('draft-safety.js?v=0180-dunshan')<html.indexOf('app.js?v=0220-roam-synergy-catalogue'));
- assert.match(sw,/draft-safety\.js\?v=0180-dunshan/);
+ assert.ok(html.indexOf('hero-profiles.js?v=0230-canonical-profiles')<html.indexOf('draft-safety.js?v=0230-canonical-profiles'));
+ assert.ok(html.indexOf('draft-safety.js?v=0230-canonical-profiles')<html.indexOf('app.js?v=0231-versatile-role-assignment'));
+ assert.match(sw,/hero-profiles\.js\?v=0230-canonical-profiles/);
+ assert.match(sw,/draft-safety\.js\?v=0230-canonical-profiles/);
  assert.match(sw,/mlbb\/index\.html/);
  assert.match(html,/v0\.18\.5/);
 });

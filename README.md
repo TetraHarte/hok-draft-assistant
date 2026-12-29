@@ -1,3 +1,23 @@
+## v0.23.1 — Versatile Matchmaking Role Assignment
+
+- Added **Versatile** to the account-specific **Your role** selector. This represents the game's matchmaking preference that assigns whichever of the five lanes remains; it is not a sixth lane or a hero role.
+- When Versatile is selected, a separate **Role assigned by matchmaking** section appears. Choose the actual lane granted by matchmaking after entering the match; Solo Queue recommendations, Quick Decision, hero eligibility, builds, counters and composition checks then use that assigned lane.
+- Lane-specific recommendations and My Slot selection stay paused while the assignment is unknown, preventing stale recommendations for the previously selected lane.
+- The preference and assigned lane are saved separately in each account workspace. Existing account backups and saved data remain compatible; no schema migration or roster changes are required.
+- Support / Roam Challenge disables Versatile because that mode only permits Roam and Mid Lane.
+- Updated app and offline PWA cache versions to v0.23.1.
+
+## v0.23.0 — Canonical Hero Function Profiles
+
+- Added a shared, account-independent hero-profile module covering the complete 121-hero catalogue. It centralizes combat-function traits and distinguishes **durable frontline anchors**, **secondary frontline bruisers**, and heroes that do not provide frontline durability.
+- Removed the app's duplicated archetype trait table. Solo Queue composition scoring, Quick Decision role labels, Roam safety, and the Team Composition Detector now consume the same canonical profile.
+- Corrected the Defensive Support archetype so it no longer automatically grants frontline status. Annette is classified as peel / disengage utility; Zhang Fei is a frontline anchor; Allain is secondary frontline rather than a tank anchor.
+- Roam safety now requires an actual frontline anchor before approving non-anchor Roam picks. Secondary bruiser durability is reported separately and cannot silently satisfy the anchor requirement.
+- The Team Composition Detector distinguishes anchor count from secondary frontline count and flags teams without a durable anchor.
+- Added a versioned profile API and regression coverage for all 121 heroes, representative support / bruiser / tank distinctions, safety behavior, and PWA loading.
+- Preserved account data and schema. The new profile catalogue and classifications are global to every account; personal roster, rank, preferences, and Hero Power remain account-specific.
+- Updated the PWA cache and app assets to **v0.23.0**.
+
 ## v0.22.0 — Partner-Specific Roam Synergy Catalogue
 
 - Added a data-driven partner catalogue for all **26 Support / Roam Challenge candidates**: 21 standard Support / flex-Roam picks and all five Challenge-only off-meta roam experiments.

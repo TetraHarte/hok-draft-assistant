@@ -36,8 +36,8 @@ test("Draft side persists per account and legacy workspaces default safely",()=>
 });
 test("v0.19.2 app and service-worker assets are synchronized",()=>{
  assert.match(html,/v0\.18\.8/);
- assert.match(html,/app\.js\?v=0220-roam-synergy-catalogue/);
- assert.match(sw,/solo-draft-v0220-roam-synergy-catalogue/);
- assert.match(sw,/app\.js\?v=0220-roam-synergy-catalogue/);
+ assert.match(html,/app\.js\?v=0231-versatile-role-assignment/);
+ assert.match(sw,/solo-draft-v0231-versatile-role-assignment/);
+ assert.match(sw,/app\.js\?v=0231-versatile-role-assignment/);
  assert.match(readme,/v0\.18\.8 — Side-aware Draft Intelligence/);
 });

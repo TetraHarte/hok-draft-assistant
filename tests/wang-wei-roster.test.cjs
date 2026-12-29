@@ -7,6 +7,7 @@ const vm=require("node:vm");
 
 const app=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
 const safety=fs.readFileSync(path.join(__dirname,"..","draft-safety.js"),"utf8");
+const profiles=fs.readFileSync(path.join(__dirname,"..","hero-profiles.js"),"utf8");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 const sw=fs.readFileSync(path.join(__dirname,"..","sw.js"),"utf8");
 const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();");
@@ -19,6 +20,7 @@ const context={
  structuredClone:value=>JSON.parse(JSON.stringify(value))
 };
 vm.createContext(context);
+vm.runInContext(profiles,context);
 vm.runInContext(safety,context);
 vm.runInContext(app.slice(0,bootstrap)+
  "\nglobalThis.testApi={HEROES,state,hero,campNameToLocal,heroPlaysLane,searchable,baseStats,traits,scoreBreakdown,genericBuild,quickPool};",context);
@@ -63,7 +65,7 @@ test("draft only offers owned Wang Wei when player is assigned Mid Lane",()=>{
 });
 test("offline shell and version are updated together",()=>{
  assert.match(html,/v0\.18\.5/);
- assert.match(html,/app\.js\?v=0220-roam-synergy-catalogue/);
- assert.match(sw,/solo-draft-v0220-roam-synergy-catalogue/);
- assert.match(sw,/app\.js\?v=0220-roam-synergy-catalogue/);
+ assert.match(html,/app\.js\?v=0231-versatile-role-assignment/);
+ assert.match(sw,/solo-draft-v0231-versatile-role-assignment/);
+ assert.match(sw,/app\.js\?v=0231-versatile-role-assignment/);
 });

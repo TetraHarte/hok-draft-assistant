@@ -8,6 +8,7 @@ const vm=require("node:vm");
 const root=path.resolve(__dirname,"..");
 const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
 const safety=fs.readFileSync(path.join(root,"draft-safety.js"),"utf8");
+const profiles=fs.readFileSync(path.join(root,"hero-profiles.js"),"utf8");
 const comp=fs.readFileSync(path.join(root,"compDetector.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
@@ -22,6 +23,7 @@ const context={
  structuredClone:value=>JSON.parse(JSON.stringify(value))
 };
 vm.createContext(context);
+vm.runInContext(profiles,context);
 vm.runInContext(comp,context);
 vm.runInContext(safety,context);
 vm.runInContext(app.slice(0,bootstrap)+
@@ -81,9 +83,9 @@ test("Da Qiao and Meowsen receive Team Composition Detector profiles",()=>{
  assert.deepEqual(Array.from(result.unknown),[]);
 });
 test("v0.19.2 app, README and offline PWA shell are synchronized",()=>{
- assert.ok(html.includes("v0.22.0 • Support / Roam Challenge"));
- assert.match(html,/app\.js\?v=0220-roam-synergy-catalogue/);
- assert.match(sw,/solo-draft-v0220-roam-synergy-catalogue/);
- assert.match(sw,/app\.js\?v=0220-roam-synergy-catalogue/);
+ assert.ok(html.includes("v0.23.1 • Canonical Hero Profiles"));
+ assert.match(html,/app\.js\?v=0231-versatile-role-assignment/);
+ assert.match(sw,/solo-draft-v0231-versatile-role-assignment/);
+ assert.match(sw,/app\.js\?v=0231-versatile-role-assignment/);
  assert.match(readme,/v0\.19\.2 — Da Qiao aliases and Meowsen roster/);
 });
