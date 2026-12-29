@@ -5,6 +5,8 @@ const fs=require("node:fs");
 const path=require("node:path");
 
 const profiles=require("../hero-profiles.js");
+require("../draft-safety.js");
+const safety=globalThis.HOKDraftSafety;
 const root=path.resolve(__dirname,"..");
 const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
@@ -52,7 +54,6 @@ test("aliases resolve to the same canonical hero profile",()=>{
 });
 
 test("Roam safety requires a true anchor and does not treat Annette or Allain as one",()=>{
- const safety=require("../draft-safety.js");
  const allies=[
   {name:"Allain",lane:"Clash Lane",lanes:["Clash Lane"],archetype:"Berserker",traits:profiles.traits("Allain")},
   {name:"Musashi",lane:"Jungle",lanes:["Jungle"],archetype:"Assassin Fighter",traits:["assassin","damage","mobility"]},
