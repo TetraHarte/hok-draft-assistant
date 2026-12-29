@@ -7,6 +7,7 @@ const vm=require("node:vm");
 
 const app=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
 const safety=fs.readFileSync(path.join(__dirname,"..","draft-safety.js"),"utf8");
+const profiles=fs.readFileSync(path.join(__dirname,"..","hero-profiles.js"),"utf8");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 const sw=fs.readFileSync(path.join(__dirname,"..","sw.js"),"utf8");
 const bootstrap=app.lastIndexOf("\ntry{applyUiScale(initialUiScale());renderThemeSwitcher();wireEvents();");
@@ -19,6 +20,7 @@ const ctx={
  structuredClone:x=>JSON.parse(JSON.stringify(x))
 };
 vm.createContext(ctx);
+vm.runInContext(profiles,ctx);
 vm.runInContext(safety,ctx);
 vm.runInContext(app.slice(0,bootstrap)+
  "\nglobalThis.testApi={HEROES,state,hero,heroPlaysLane,laneLabel,quickPool,eligibleOwnedPool,candidateTier,candidateStats,scoreBreakdown,confidenceInfo,adaptiveBuild,isNonRoamFlex,isRoamFlex};",ctx);
@@ -111,8 +113,8 @@ test("Original Roam-specific templates and existing draft role filters are prese
 test("Saved-account schema and PWA cache version remain compatible",()=>{
  assert.match(app,/const DATA_SCHEMA_VERSION=162;/);
  assert.match(app,/const STORAGE="hokDraftAssistantV01";/);
- assert.ok(html.includes("v0.22.0 • Support / Roam Challenge"));
- assert.match(html,/app\.js\?v=0220-roam-synergy-catalogue/);
- assert.match(sw,/solo-draft-v0220-roam-synergy-catalogue/);
- assert.match(sw,/app\.js\?v=0220-roam-synergy-catalogue/);
+ assert.ok(html.includes("v0.23.0 • Canonical Hero Profiles"));
+ assert.match(html,/app\.js\?v=0230-canonical-profiles/);
+ assert.match(sw,/solo-draft-v0230-canonical-profiles/);
+ assert.match(sw,/app\.js\?v=0230-canonical-profiles/);
 });
