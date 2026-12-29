@@ -81,8 +81,8 @@ test("theme switcher stays compact on phones and keeps visible icon hit targets"
 
 test("the PWA cache, app asset and changelog are synchronized to v0.19.2",()=>{
   assert.match(html,/v0\.18\.7/);
-  assert.match(html,/app\.js\?v=0220-roam-synergy-catalogue/);
-  assert.match(sw,/solo-draft-v0220-roam-synergy-catalogue/);
-  assert.match(sw,/app\.js\?v=0220-roam-synergy-catalogue/);
+  assert.match(html,/app\.js\?v=0230-canonical-profiles/);
+  assert.match(sw,/solo-draft-v0230-canonical-profiles/);
+  assert.match(sw,/app\.js\?v=0230-canonical-profiles/);
   assert.match(readme,/v0\.18\.7 — Device, Light and Dark themes/);
 });
