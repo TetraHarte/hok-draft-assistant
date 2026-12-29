@@ -83,9 +83,9 @@ test("Da Qiao and Meowsen receive Team Composition Detector profiles",()=>{
  assert.deepEqual(Array.from(result.unknown),[]);
 });
 test("v0.19.2 app, README and offline PWA shell are synchronized",()=>{
- assert.ok(html.includes("v0.23.0 • Canonical Hero Profiles"));
- assert.match(html,/app\.js\?v=0230-canonical-profiles/);
- assert.match(sw,/solo-draft-v0230-canonical-profiles/);
- assert.match(sw,/app\.js\?v=0230-canonical-profiles/);
+ assert.ok(html.includes("v0.23.1 • Canonical Hero Profiles"));
+ assert.match(html,/app\.js\?v=0231-versatile-role-assignment/);
+ assert.match(sw,/solo-draft-v0231-versatile-role-assignment/);
+ assert.match(sw,/app\.js\?v=0231-versatile-role-assignment/);
  assert.match(readme,/v0\.19\.2 — Da Qiao aliases and Meowsen roster/);
 });
