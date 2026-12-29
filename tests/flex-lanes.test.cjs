@@ -113,8 +113,8 @@ test("Original Roam-specific templates and existing draft role filters are prese
 test("Saved-account schema and PWA cache version remain compatible",()=>{
  assert.match(app,/const DATA_SCHEMA_VERSION=162;/);
  assert.match(app,/const STORAGE="hokDraftAssistantV01";/);
- assert.ok(html.includes("v0.23.0 • Canonical Hero Profiles"));
- assert.match(html,/app\.js\?v=0230-canonical-profiles/);
- assert.match(sw,/solo-draft-v0230-canonical-profiles/);
- assert.match(sw,/app\.js\?v=0230-canonical-profiles/);
+ assert.ok(html.includes("v0.23.1 • Canonical Hero Profiles"));
+ assert.match(html,/app\.js\?v=0231-versatile-role-assignment/);
+ assert.match(sw,/solo-draft-v0231-versatile-role-assignment/);
+ assert.match(sw,/app\.js\?v=0231-versatile-role-assignment/);
 });
