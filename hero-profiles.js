@@ -47,15 +47,15 @@
     "Annette":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","peel","cc"],hardCC:true,disengage:true,shield:true,antiDive:true},
     "Zhuangzi":{frontlineClass:"secondary",addTraits:["frontline","support","utility","peel","sustain"],removeTraits:["durable"],disengage:true,antiDive:true},
     "Donghuang":{frontlineClass:"secondary",addTraits:["frontline","support","cc","engage","durable"],hardCC:true},
-    "Kui":{frontlineClass:"secondary",addTraits:["frontline","support","cc","engage"],hardCC:true},
+    "Kui":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","cc","engage"],hardCC:true},
     "Guiguzi":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","engage","cc"],hardCC:true},
-    "Dolia":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","sustain","peel"],shield:true,disengage:true},
-    "Cai Yan":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","sustain","peel"],shield:true},
+    "Dolia":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","sustain","peel"],disengage:true},
+    "Cai Yan":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","sustain","peel"]},
     "Yaria":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","peel"],shield:true},
-    "Ming":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","sustain"],shield:true},
+    "Ming":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","sustain"]},
     "Sun Bin":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","peel"],disengage:true,antiDive:true},
-    "Sakeer":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","sustain","peel"],shield:true},
-    "Da Qiao":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","peel"],disengage:true,shield:true},
+    "Sakeer":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","sustain","peel"]},
+    "Da Qiao":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","peel"],disengage:true},
     "Yuhuan":{frontlineClass:"none",removeTraits:["frontline","durable"],addTraits:["support","utility","sustain","peel"],disengage:true},
     "Mozi":{frontlineClass:"none",addTraits:["cc","poke","zone","utility","peel"],hardCC:true,antiDive:true},
     "Shi":{frontlineClass:"none",addTraits:["cc","peel","zone","utility"],hardCC:true,antiDive:true},
@@ -89,7 +89,8 @@
     const raw=nameOf(value).trim();
     if(!raw)return "";
     const key=raw.toLowerCase();
-    return aliases.get(key)||Object.keys(EXTRA_ALIASES).find(k=>k.toLowerCase()===key)?(aliases.get(key)||EXTRA_ALIASES[Object.keys(EXTRA_ALIASES).find(k=>k.toLowerCase()===key)]):raw;
+    const extra=Object.entries(EXTRA_ALIASES).find(([alias])=>alias.toLowerCase()===key)?.[1];
+    return aliases.get(key)||extra||raw;
   }
   function initialize(heroes=[]){
     catalogue=Array.isArray(heroes)?heroes.slice():[];
@@ -123,7 +124,7 @@
       damage:traits.includes("damage")||traits.includes("burst")||traits.includes("dps"),
       poke:traits.includes("poke"),waveclear:traits.includes("waveclear"),
       mobility:traits.includes("mobility"),splitpush:traits.includes("splitpush"),
-      evidence:Object.hasOwn(HERO_OVERRIDES,name)?"hero-specific override":"archetype estimate"
+      evidence:Object.prototype.hasOwnProperty.call(HERO_OVERRIDES,name)?"hero-specific override":"archetype estimate"
     });
   }
   function traits(input){return [...get(input).traits]}
