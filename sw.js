@@ -1,6 +1,6 @@
 /* v0.23.0 offline shell: canonical hero function profiles. */
-const CACHE="solo-draft-v0230-canonical-profiles";
-const APP_SHELL=["./","./index.html","./hero-profiles.js?v=0230-canonical-profiles","./draft-safety.js?v=0230-canonical-profiles","./compDetector.js?v=0230-canonical-profiles","./hero-classes.js?v=0200-ordered-class-tags","./challenge-mode.js?v=0220-roam-synergy-catalogue","./app.js?v=0230-canonical-profiles","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
+const CACHE="solo-draft-v0231-versatile-role-assignment";
+const APP_SHELL=["./","./index.html","./hero-profiles.js?v=0230-canonical-profiles","./draft-safety.js?v=0230-canonical-profiles","./compDetector.js?v=0230-canonical-profiles","./hero-classes.js?v=0200-ordered-class-tags","./challenge-mode.js?v=0220-roam-synergy-catalogue","./app.js?v=0231-versatile-role-assignment","./game-switch.js","./game-switch.css","./manifest.webmanifest","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./mlbb/index.html"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(APP_SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("hok-draft-")||k.startsWith("solo-draft-")).filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",event=>{
