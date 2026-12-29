@@ -1,3 +1,14 @@
+## v0.23.0 — Canonical Hero Function Profiles
+
+- Added a shared, account-independent hero-profile module covering the complete 121-hero catalogue. It centralizes combat-function traits and distinguishes **durable frontline anchors**, **secondary frontline bruisers**, and heroes that do not provide frontline durability.
+- Removed the app's duplicated archetype trait table. Solo Queue composition scoring, Quick Decision role labels, Roam safety, and the Team Composition Detector now consume the same canonical profile.
+- Corrected the Defensive Support archetype so it no longer automatically grants frontline status. Annette is classified as peel / disengage utility; Zhang Fei is a frontline anchor; Allain is secondary frontline rather than a tank anchor.
+- Roam safety now requires an actual frontline anchor before approving non-anchor Roam picks. Secondary bruiser durability is reported separately and cannot silently satisfy the anchor requirement.
+- The Team Composition Detector distinguishes anchor count from secondary frontline count and flags teams without a durable anchor.
+- Added a versioned profile API and regression coverage for all 121 heroes, representative support / bruiser / tank distinctions, safety behavior, and PWA loading.
+- Preserved account data and schema. The new profile catalogue and classifications are global to every account; personal roster, rank, preferences, and Hero Power remain account-specific.
+- Updated the PWA cache and app assets to **v0.23.0**.
+
 ## v0.22.0 — Partner-Specific Roam Synergy Catalogue
 
 - Added a data-driven partner catalogue for all **26 Support / Roam Challenge candidates**: 21 standard Support / flex-Roam picks and all five Challenge-only off-meta roam experiments.
