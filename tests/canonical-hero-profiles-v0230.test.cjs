@@ -90,7 +90,7 @@ test("the profile module loads globally before safety, composition, and app modu
  assert.ok(profileAt<html.indexOf('compDetector.js?v=0230-canonical-profiles'));
  assert.ok(profileAt<html.indexOf('app.js?v=0231-versatile-role-assignment'));
  assert.match(sw,/hero-profiles\.js\?v=0230-canonical-profiles/);
- assert.match(sw,/solo-draft-v0230-canonical-profiles/);
+ assert.match(sw,/solo-draft-v0231-versatile-role-assignment/);
  assert.match(app,/function heroProfile\(h\)/);
  assert.doesNotMatch(app,/const TYPE_TRAITS=/);
 });
