@@ -51,8 +51,8 @@ test("The map and Macro / Roam note remain outside the collapsible content",()=>
 
 test("v0.18.9 PWA app and service-worker assets are synchronized",()=>{
  assert.match(html,/v0\.22\.0/);
- assert.match(html,/app\.js\?v=0220-roam-synergy-catalogue/);
- assert.match(sw,/solo-draft-v0220-roam-synergy-catalogue/);
- assert.match(sw,/app\.js\?v=0220-roam-synergy-catalogue/);
+ assert.match(html,/app\.js\?v=0230-canonical-profiles/);
+ assert.match(sw,/solo-draft-v0230-canonical-profiles/);
+ assert.match(sw,/app\.js\?v=0230-canonical-profiles/);
  assert.match(readme,/v0\.18\.9 — Collapsible Draft advantage/);
 });
