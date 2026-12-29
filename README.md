@@ -1,3 +1,12 @@
+## v0.23.1 — Versatile Matchmaking Role Assignment
+
+- Added **Versatile** to the account-specific **Your role** selector. This represents the game's matchmaking preference that assigns whichever of the five lanes remains; it is not a sixth lane or a hero role.
+- When Versatile is selected, a separate **Role assigned by matchmaking** section appears. Choose the actual lane granted by matchmaking after entering the match; Solo Queue recommendations, Quick Decision, hero eligibility, builds, counters and composition checks then use that assigned lane.
+- Lane-specific recommendations and My Slot selection stay paused while the assignment is unknown, preventing stale recommendations for the previously selected lane.
+- The preference and assigned lane are saved separately in each account workspace. Existing account backups and saved data remain compatible; no schema migration or roster changes are required.
+- Support / Roam Challenge disables Versatile because that mode only permits Roam and Mid Lane.
+- Updated app and offline PWA cache versions to v0.23.1.
+
 ## v0.23.0 — Canonical Hero Function Profiles
 
 - Added a shared, account-independent hero-profile module covering the complete 121-hero catalogue. It centralizes combat-function traits and distinguishes **durable frontline anchors**, **secondary frontline bruisers**, and heroes that do not provide frontline durability.
